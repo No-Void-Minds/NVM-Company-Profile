@@ -36,10 +36,10 @@ Acuan kebutuhan: SRS v1.3 (`docs/SRS-NVM-CompanyProfile-v1.3.docx`). Bagian 15 (
 | 20 | Dokumentasi API OpenAPI 3.1, test kesesuaian spec, Swagger UI khusus dev | S | selesai |
 | 21 | Audit dan revisi dengan ponytail, anti-slop, ui-ux-pro-max | S | selesai (commit oleh user) |
 | 22 | Perbaikan UI/UX dari audit Sprint 22 | S | selesai (commit oleh user) |
-| 23 | v1.3: database dev lokal, migrasi 0006 (gender, kanal, url_shopify, saklar, host), API publik dan admin, OpenAPI | M | selesai, uji migrasi AC-33 menunggu database uji lokal |
+| 23 | v1.3: database dev lokal, migrasi 0006 (gender, kanal, url_shopify, saklar, host), API publik dan admin, OpenAPI | M | selesai |
 | 24 | v1.3: pemilih bertingkat Produk, filter gender di Teknologi, Beranda, dan Size, istilah Cut dan Potongan, label tombol per kanal | M | selesai |
 | 25 | v1.3: penghapusan copy D-03, judul Beranda, halaman Brand, JSON-LD, admin Pengaturan saklar dan host, Katalog gender dan link Shopify | M | selesai |
-| 26 | v1.3: pengujian menyeluruh AC-01 sampai AC-33 dan Delivery Gate | M | sebagian, Playwright dan axe menunggu database uji lokal |
+| 26 | v1.3: pengujian menyeluruh AC-01 sampai AC-33 dan Delivery Gate | M | selesai (commit oleh user) |
 | 27 | v1.3: deploy ke VM (backup, git pull, migrate up 0006, compose up --build, cek ulang) | M | belum |
 
 ---
@@ -535,9 +535,13 @@ Dikerjakan user di `nvm-server`, laporan dicatat dari keterangan user.
 
 ### Sprint 26
 
-- Hasil: `check.sh` lolos (go test, Vitest 126 tes, lint, tipe), build produksi bersih, AC-24 grep kosong di `dist` dan `dist-ssr`.
+- Hasil: `check.sh` lolos (go test, Vitest 126 tes, lint, tipe), build produksi bersih, AC-24 grep kosong di `dist` (prerender kedua bahasa ada di sana, `dist-ssr` dihapus oleh `prerender.mjs`).
 - Dibuat: test Go baru untuk saklar dan fallback, cache, CSRF, audit, migrasi 0006, gender, host. `e2e/v13.spec.ts` (AC-24 sampai AC-31, keyboard pemilih, filter gender), spec lama disesuaikan dengan pemilih dan istilah Cut.
-- Menunggu: Playwright, axe, dan pembersihan data uji belum dijalankan karena database uji lokal menolak login.
+- D-02: tombol hero Beranda dan tombol Galeri ikut saklar lewat `GET /api/store` (`channel`, `url`: null untuk Shopee, `https://<shopify_host>` untuk Shopify), `no-cache`, tercatat di OpenAPI, diuji `TestStoreLinkFollowsSwitch`. Frontend memakai `VITE_SHOPEE_URL` untuk Shopee dan label FR-154. Menggantikan keputusan hero di Sprint 25.
+- AC-33: migrasi 0006 up, down, up di `nvm_compro_test` berisi data. Hash 21 link Shopee dan hash `on_rack`/`visible` techs sama di keempat titik, kolom baru muncul dan hilang sesuai arah, versi akhir 6.
+- Playwright lokal saja: dev 150 lolos (30 khusus produksi dilewati), build produksi 180/180. Pembersihan `90-cleanup-test-data.sql`: semua kolom cek 0.
+- Bentol aplikasi yang diperbaiki: (1) query tidak valid seperti `g=kids` tidak dibersihkan, watch kini membandingkan query mentah dan jalan lagi setelah daftar dimuat; (2) axe `label-content-name-mismatch` di tombol jejak, `aria-label` diganti teks sr-only setelah teks terlihat; (3) hydration mismatch di `/produk` dan `/size` build produksi, query baru dibaca setelah mount.
+- Test yang dibetulkan (selector, bukan assertion): dialog memakai `alertdialog`, nama tombol jejak dengan regex spasi, AC-24 hanya memindai `dist`.
 
 Delivery Gate anti-slop Sprint 26:
 
@@ -545,10 +549,10 @@ Delivery Gate anti-slop Sprint 26:
 |---|---|---|
 | R-02 em dash, emoji | PASS | Pindai 57 file yang berubah: 0 temuan |
 | R-17, R-36, R-38, FR-164 fakta baru | PASS | Tidak ada angka, tahun, alamat, atau klaim baru. Teks baru hanya label pemilih, kanal, dan gender |
-| AC-24 copy D-03 | PASS | grep "Fabric first", "Bandung", "2021", "Alphas", "Angels" di `dist` dan `dist-ssr`: 0 file |
+| AC-24 copy D-03 | PASS | grep "Fabric first", "Bandung", "2021", "Alphas", "Angels" di `dist` (termasuk prerender kedua bahasa): 0 file, test AC-24 lolos |
 | R-25 kontras, R-29 warna | PASS | Komponen baru hanya memakai token. Pindai hex dan rgb di `frontend/src` selain `tokens.css`: 0 |
 | R-39 semantik | PASS | Pilihan berupa `button` dengan `aria-pressed`, jejak pilihan di `nav` berlabel, link beli diawali teks yang terlihat (cek kode) |
 | R-27 state | PASS | Pemilih, Size, dan Lab index memakai loading, kosong, dan error dari `components/state/` |
 | R-19 gerak | PASS | Transisi 160 ms hanya di baris pilihan, `transition: none` saat reduced motion |
-| R-03 mobile, R-32 keyboard, R-34 dua tema, AC-30, AC-31 | FAIL (tertahan) | Test ditulis di `e2e/v13.spec.ts`, belum dijalankan karena database uji lokal menolak login |
-| R-35 dijalankan dan diklik | FAIL (tertahan) | Build dan check.sh lolos, klik di browser menunggu database uji |
+| R-03 mobile, R-32 keyboard, R-34 dua tema, AC-30, AC-31 | PASS | `e2e/v13.spec.ts` lolos di dev dan build produksi: lebar 320, 375, 768, 1024, 1440, tema light dan dark, ID dan EN, overflow horizontal 0, target di bawah 44 px 0, axe 0 pelanggaran, Tab lalu Enter dan Space di pemilih |
+| R-35 dijalankan dan diklik | PASS | Playwright mengeklik pemilih, saklar admin (AC-27 sampai AC-29), dan tombol beli di server dev dan build produksi lokal |

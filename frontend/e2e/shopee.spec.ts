@@ -27,7 +27,7 @@ test.describe('FR-130, FR-131 tanpa Shopify', () => {
       await expect(
         header.getByRole('link', { name: /Shopify|Shopee|Belanja|Shop on/ }),
       ).toHaveCount(0)
-      const name = path === '/' ? 'Belanja di Shopee' : 'Shop on Shopee'
+      const name = path === '/' ? 'Beli di Shopee' : 'Buy on Shopee'
       const hero = page.getByRole('main').getByRole('link', { name })
       await expect(hero).toHaveAttribute('href', 'https://shopee.co.id/novoidminds')
       await expect(hero).toHaveAttribute('target', '_blank')

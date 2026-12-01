@@ -113,7 +113,7 @@ test.describe('AC-19 dua bahasa', () => {
       await expect(page.getByRole('contentinfo')).toContainText('Privacy policy')
       // No Indonesian UI text from the dictionary leaks into the English page
       const body = await page.locator('body').innerText()
-      for (const word of ['Lewati ke konten', 'Belanja di Shopee', 'Kebijakan privasi', 'Memuat']) {
+      for (const word of ['Lewati ke konten', 'Beli di Shopee', 'Kebijakan privasi', 'Memuat']) {
         expect(body, word).not.toContain(word)
       }
     })

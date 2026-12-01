@@ -246,7 +246,7 @@ export const en: Messages = {
       graphic: 'Licensed character collab products.',
     },
     trail: 'Product choices',
-    change: (level: string, value: string) => `${level}: ${value}, change`,
+    change: (level: string) => `change ${level.toLowerCase()}`,
     loading: 'Loading products',
     empty: 'There are no products for this choice yet',
     emptyBody: 'Another option on the previous level may have some.',

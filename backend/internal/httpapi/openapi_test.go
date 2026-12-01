@@ -423,6 +423,7 @@ func TestPublicResponsesMatchSpec(t *testing.T) {
 		{method: http.MethodGet, path: "/api/collabs?gender=men", want: http.StatusOK},
 		{method: http.MethodGet, path: "/api/collabs?gender=", want: http.StatusBadRequest},
 		{method: http.MethodGet, path: "/api/lab-stats?gender=women", want: http.StatusOK},
+		{method: http.MethodGet, path: "/api/store", want: http.StatusOK},
 		{method: http.MethodGet, path: "/api/collabs", want: http.StatusOK},
 		{method: http.MethodGet, path: "/api/lab-stats", want: http.StatusOK},
 		{method: http.MethodGet, path: "/api/gallery?lang=en", want: http.StatusOK},

@@ -282,6 +282,34 @@ paths:
         '401': { $ref: '#/components/responses/Locked' }
         '500': { $ref: '#/components/responses/Internal' }
 
+  /api/store:
+    get:
+      tags: [Publik]
+      summary: Toko tujuan tombol belanja di Beranda dan Galeri
+      description: |
+        Mengikuti saklar `buy_channel` seperti tombol beli lain (D-02). Kanal shopee tanpa `url`,
+        frontend memakai alamat toko Shopee dari `VITE_SHOPEE_URL`. Kanal shopify memberi
+        `https://<shopify_host>`.
+      operationId: storeLink
+      responses:
+        '200':
+          description: Kanal dan alamat toko.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/FreshCache' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [channel, url]
+                properties:
+                  channel: { $ref: '#/components/schemas/Channel' }
+                  url:
+                    type: [string, 'null']
+                    description: Null untuk shopee, `https://<shopify_host>` untuk shopify.
+                    examples: ['https://novoidminds.id']
+        '401': { $ref: '#/components/responses/Locked' }
+        '500': { $ref: '#/components/responses/Internal' }
+
   /api/gallery:
     get:
       tags: [Publik]

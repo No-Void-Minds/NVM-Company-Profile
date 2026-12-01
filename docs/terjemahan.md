@@ -232,7 +232,7 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `product.lines.core` | Every product except collabs. | Semua produk selain collab. |
 | `product.lines.graphic` | Licensed character collab products. | Produk collab karakter berlisensi. |
 | `product.trail` | Product choices | Pilihan produk |
-| `product.change` | {level}: {value}, change | {level}: {value}, ubah pilihan |
+| `product.change` | change {level} | ubah {level} |
 | `product.loading` | Loading products | Memuat produk |
 | `product.empty` | There are no products for this choice yet | Belum ada produk untuk pilihan ini |
 | `product.emptyBody` | Another option on the previous level may have some. | Pilihan lain di tingkat sebelumnya mungkin punya isi. |

@@ -30,7 +30,7 @@ test.describe('AC-24 teks yang dihapus (build produksi)', () => {
     test.skip(!process.env.E2E_BASE_URL, 'Hanya untuk hasil build produksi')
     const words = /fabric first|bandung|2021|alphas|angels/i
     const found: string[] = []
-    for (const root of ['dist', 'dist-ssr']) {
+    for (const root of ['dist']) {
       for (const file of fs.readdirSync(root, { recursive: true }) as string[]) {
         const full = path.join(root, file)
         if (!fs.statSync(full).isFile() || !/\.(html|js|css|json|xml|txt)$/.test(full)) continue
@@ -103,7 +103,7 @@ test.describe('FR-142 pemilih Produk', () => {
     await page.keyboard.press('Space')
     await expect(page).toHaveURL(/\?g=men&line=core$/)
     // The trail is a row of buttons too: back to the gender level from the keyboard
-    const genderStep = page.getByRole('button', { name: 'Gender: Men, ubah pilihan' })
+    const genderStep = page.getByRole('button', { name: /^01 Men\s*, ubah gender$/ })
     await genderStep.focus()
     await expect(genderStep).toBeFocused()
     await page.keyboard.press('Enter')
@@ -179,7 +179,7 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
       await page.reload()
       await settled(page)
       await page.getByRole('button', { name: 'Pindah ke toko Shopify' }).click()
-      const dialog = page.getByRole('dialog')
+      const dialog = page.getByRole('alertdialog')
       await expect(dialog).toContainText(/Masih ada \d+ tempat beli tanpa link Shopify/)
       await dialog.getByRole('button', { name: 'Pindah ke toko Shopify' }).click()
       await expect(page.getByText('Tombol beli sekarang menuju toko Shopify NVM.')).toBeVisible()

@@ -254,7 +254,7 @@ export const id = {
       graphic: 'Produk collab karakter berlisensi.',
     },
     trail: 'Pilihan produk',
-    change: (level: string, value: string) => `${level}: ${value}, ubah pilihan`,
+    change: (level: string) => `ubah ${level.toLowerCase()}`,
     loading: 'Memuat produk',
     empty: 'Belum ada produk untuk pilihan ini',
     emptyBody: 'Pilihan lain di tingkat sebelumnya mungkin punya isi.',

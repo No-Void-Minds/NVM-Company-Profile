@@ -84,6 +84,7 @@ func (s *server) routes() (*gin.Engine, error) {
 	fresh.GET("/techs", s.listTechs)
 	fresh.GET("/collabs", s.listCollabs)
 	fresh.GET("/lab-stats", s.labStats)
+	fresh.GET("/store", s.storeLink)
 
 	public := api.Group("", publicCache(), s.gateHeaders())
 	public.GET("/gallery", s.listGallery)

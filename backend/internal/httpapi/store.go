@@ -212,3 +212,29 @@ func hasShopify(links []content.TechLink, fit *string) bool {
 	}
 	return false
 }
+
+type storeLink struct {
+	Channel string  `json:"channel"`
+	URL     *string `json:"url"`
+}
+
+// The store behind the hero button follows the switch like every buy button (D-02). Shopee has
+// no url here, the frontend keeps the Shopee store address in VITE_SHOPEE_URL.
+func (s *server) storeLink(c *gin.Context) {
+	channel, err := s.buyChannel(c)
+	if err != nil {
+		s.internalError(c, err)
+		return
+	}
+	out := storeLink{Channel: channel}
+	if channel == content.ChannelShopify {
+		host, err := s.shopifyHost(c)
+		if err != nil {
+			s.internalError(c, err)
+			return
+		}
+		url := "https://" + host
+		out.URL = &url
+	}
+	c.JSON(http.StatusOK, out)
+}

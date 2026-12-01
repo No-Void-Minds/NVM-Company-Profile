@@ -118,6 +118,7 @@ export const api = {
     request<Tech[]>(`/api/techs?lang=${lang}${gender ? `&gender=${gender}` : ''}`),
   collabs: (gender?: Gender) =>
     request<Collab[]>(`/api/collabs${gender ? `?gender=${gender}` : ''}`),
+  store: () => request<{ channel: Channel; url: string | null }>('/api/store'),
   labStats: (gender?: Gender) =>
     request<LabStats>(`/api/lab-stats${gender ? `?gender=${gender}` : ''}`),
   gallery: (lang: 'id' | 'en') => request<GalleryItem[]>(`/api/gallery?lang=${lang}`),

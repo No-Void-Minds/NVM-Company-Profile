@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter, type LocationQuery } from 'vue-router'
 import { api } from '@/api/client'
 import type { Channel, Collab, Tech } from '@/api/types'
 import ExternalLink from '@/components/ExternalLink.vue'
@@ -11,6 +11,7 @@ import StateLoading from '@/components/state/StateLoading.vue'
 import SwatchView from '@/components/SwatchView.vue'
 import {
   GENDERS,
+  LEVELS,
   LINES,
   choose,
   isGender,
@@ -27,8 +28,14 @@ const route = useRoute()
 const router = useRouter()
 const { lang, t } = useI18n()
 
+// The prerendered page has no query, so the first client render ignores it too (no hydration mismatch).
+// Registered before useAsync, so the first fetch already sees the query.
+const mounted = ref(false)
+onMounted(() => (mounted.value = true))
+const query = computed(() => (mounted.value ? route.query : ({} as LocationQuery)))
+
 // Both lists follow the gender, so a shared link only offers what that gender has (FR-141)
-const gender = computed(() => (isGender(route.query.g) ? route.query.g : undefined))
+const gender = computed(() => (isGender(query.value.g) ? query.value.g : undefined))
 const techs = useAsync(() =>
   gender.value ? api.techs(lang.value, gender.value) : Promise.resolve([] as Tech[]),
 )
@@ -43,16 +50,21 @@ watch([gender, lang], () => {
 const loaded = computed(() => !techs.loading.value && !collabs.loading.value)
 const pick = computed(() =>
   readPick(
-    route.query,
+    query.value,
     loaded.value ? techs.data.value : null,
     loaded.value ? collabs.data.value : null,
   ),
 )
 
 // A broken or outdated link is cleaned to its last valid level without a new history entry
-watch(pick, (next) => {
-  const current = JSON.stringify(toQuery(readPick(route.query, null, null)))
-  if (loaded.value && JSON.stringify(toQuery(next)) !== current) {
+// Compared with the raw query, so a value that is invalid from the start (g=kids) is dropped too,
+// and run again once the lists load, when a tech or cut can first be ruled out
+watch([pick, loaded], ([next, ready]) => {
+  const raw = LEVELS.filter((level) => query.value[level] !== undefined).map((level) => [
+    level,
+    query.value[level],
+  ])
+  if (ready && JSON.stringify(Object.entries(toQuery(next))) !== JSON.stringify(raw)) {
     void router.replace({ query: toQuery(next) })
   }
 })
@@ -190,11 +202,12 @@ const otherCollabs = computed(() =>
           <button
             type="button"
             class="tap inline-flex items-center gap-1 text-link"
-            :aria-label="t.product.change(levelName(step.level), step.label)"
             @click="back(step.level)"
           >
+            <!-- The name starts with the visible text, the rest is for screen readers (WCAG 2.5.3) -->
             <span class="spec-label">{{ pad2(index + 1) }}</span>
             {{ step.label }}
+            <span class="sr-only">, {{ t.product.change(levelName(step.level)) }}</span>
           </button>
         </li>
       </ol>

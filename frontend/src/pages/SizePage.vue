@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, ApiError } from '@/api/client'
 import type { Gender, Tech } from '@/api/types'
@@ -26,7 +26,11 @@ type Mode = 'height' | 'garment'
 const route = useRoute()
 const { lang, t } = useI18n()
 // Gender comes first, then only that gender's techs and cuts (FR-146)
-const gender = ref<Gender | null>(isGender(route.query.g) ? route.query.g : null)
+const gender = ref<Gender | null>(null)
+// Read after mount to match the prerendered page, and before useAsync so the first fetch sees it
+onMounted(() => {
+  if (isGender(route.query.g)) gender.value = route.query.g
+})
 const techs = useAsync(async () => {
   // A link with ?tech= but no ?g= (from before v1.3) takes the gender of that tech
   if (!gender.value && typeof route.query.tech === 'string') {

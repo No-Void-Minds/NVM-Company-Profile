@@ -12,6 +12,7 @@ import StateLoading from '@/components/state/StateLoading.vue'
 import { GENDERS } from '@/composables/productPicker'
 import { pad2, SHOPEE_URL } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
+import { useStore } from '@/composables/useStore'
 import { formatDate, useI18n } from '@/i18n'
 import { KnitField } from '@/motion/KnitField'
 
@@ -41,6 +42,7 @@ const testimonialPreview = computed(() => (testimonials.data.value ?? []).slice(
 
 const SOURCE_LABEL = { shopee: 'Shopee', tiktok_shop: 'TikTok Shop' }
 const systemCount = useSystemCount()
+const { channel: storeChannel, url: storeUrl } = useStore()
 </script>
 
 <template>
@@ -52,7 +54,7 @@ const systemCount = useSystemCount()
       <p class="mt-3 max-w-[44ch] bg-bg text-h3">{{ t.home.lead }}</p>
       <div class="pointer-events-auto mt-4 flex flex-wrap gap-2">
         <AppButton :to="to('/teknologi')">{{ t.cta.seeSystems(systemCount) }}</AppButton>
-        <AppButton variant="secondary" :href="SHOPEE_URL">{{ t.layout.shop }}</AppButton>
+        <AppButton variant="secondary" :href="storeUrl">{{ t.buy[storeChannel] }}</AppButton>
       </div>
     </div>
   </section>

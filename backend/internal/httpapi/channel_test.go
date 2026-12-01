@@ -96,3 +96,22 @@ func TestNewAdminMutationsAuditedAndCSRF(t *testing.T) {
 		}
 	}
 }
+
+// D-02: the hero store link follows the switch, Shopee leaves the address to the frontend.
+func TestStoreLinkFollowsSwitch(t *testing.T) {
+	for _, tc := range []struct {
+		db   fakeDB
+		want string
+	}{
+		{seedDB(t), `{"channel":"shopee","url":null}`},
+		{shopifyDB(t), `{"channel":"shopify","url":"https://novoidminds.id"}`},
+	} {
+		rec := run(t, fakeServer(t, tc.db), specCase{method: http.MethodGet, path: "/api/store", want: http.StatusOK})
+		if got := strings.TrimSpace(rec.Body.String()); got != tc.want {
+			t.Errorf("store: %s, seharusnya %s", got, tc.want)
+		}
+		if got := rec.Header().Get("Cache-Control"); got != "no-cache" {
+			t.Errorf("store: Cache-Control %q", got)
+		}
+	}
+}
