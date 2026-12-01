@@ -165,7 +165,7 @@ func TestHiddenTechsLeftOutOfPublicQueries(t *testing.T) {
 }
 
 // 0006 runs on production data (AC-33): it only adds, keeps Shopee links, on_rack and visible,
-// and its genders match the seeds and SRS 15.3. Down removes only what up added.
+// and its genders plus 0007 match the seeds and SRS 15.3. Down removes only what up added.
 func TestMigration0006(t *testing.T) {
 	up := readFile(t, "../../migrations/0006_gender_channel.up.sql")
 	upper := strings.ToUpper(up)
@@ -201,7 +201,7 @@ func TestMigration0006(t *testing.T) {
 		}
 		for _, r := range rows {
 			want := "men"
-			if r.Key == "curflex" || r.Key == "meltwrap" {
+			if r.Key == "curflex" || r.Key == "meltwrap" || r.Key == "therco" || r.Key == "flexe" {
 				want = "women"
 			}
 			if len(r.Genders) != 1 || r.Genders[0] != want {
@@ -219,5 +219,21 @@ func TestMigration0006(t *testing.T) {
 		if !strings.Contains(down, want) {
 			t.Errorf("0006 down tidak memuat %q", want)
 		}
+	}
+}
+
+// 0007 (SRS 15.3 v1.3.2) moves only THERCO and FLEXE, and only while they still hold the
+// value 0006 gave them, so a gender changed in admin survives both up and down.
+func TestMigration0007(t *testing.T) {
+	up := readFile(t, "../../migrations/0007_gender_fix.up.sql")
+	down := readFile(t, "../../migrations/0007_gender_fix.down.sql")
+	statements := regexp.MustCompile(`(?m)^[A-Z]+ .*$`)
+	if got := statements.FindAllString(up, -1); len(got) != 1 ||
+		got[0] != "UPDATE techs SET genders = '{women}' WHERE key IN ('therco', 'flexe') AND genders = '{men}';" {
+		t.Errorf("0007 up: %q", got)
+	}
+	if got := statements.FindAllString(down, -1); len(got) != 1 ||
+		got[0] != "UPDATE techs SET genders = '{men}' WHERE key IN ('therco', 'flexe') AND genders = '{women}';" {
+		t.Errorf("0007 down: %q", got)
 	}
 }

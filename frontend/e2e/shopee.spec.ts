@@ -52,9 +52,9 @@ test.describe('FR-132 kartu Produk', () => {
   test('tombol beli hanya bila ada link, potongan tanpa link ditandai', async ({ page }) => {
     await page.goto('/produk')
     await settled(page)
-    const card = page.getByRole('article', { name: 'AEZY™', exact: true })
+    const card = page.getByRole('article', { name: 'AEZY', exact: true })
     const regular = card.getByRole('link', {
-      name: 'Beli di Shopee, Regular AEZY™ (buka di tab baru)',
+      name: 'Beli di Shopee, Regular AEZY (buka di tab baru)',
     })
     await expect(regular).toHaveAttribute('href', AEZY_REGULAR)
     await expect(regular).toHaveAttribute('target', '_blank')
@@ -66,8 +66,8 @@ test.describe('FR-132 kartu Produk', () => {
 
     await expect(
       page
-        .getByRole('article', { name: 'THERCO™', exact: true })
-        .getByRole('link', { name: 'Beli di Shopee, THERCO™ (buka di tab baru)' }),
+        .getByRole('article', { name: 'THERCO', exact: true })
+        .getByRole('link', { name: 'Beli di Shopee, THERCO (buka di tab baru)' }),
     ).toHaveAttribute('href', THERCO)
     await expect(page.getByText('MELTWRAP')).toHaveCount(0)
     // Seeded collabs have no link: no buy button
@@ -78,7 +78,7 @@ test.describe('FR-132 kartu Produk', () => {
     await page.goto('/en/produk')
     await settled(page)
     await expect(
-      page.getByRole('link', { name: 'Buy on Shopee, Polo AEZY™ (opens in a new tab)' }),
+      page.getByRole('link', { name: 'Buy on Shopee, Polo AEZY (opens in a new tab)' }),
     ).toHaveAttribute('href', AEZY_POLO)
     await expect(page.getByText('No buy link yet').first()).toBeAttached()
   })
@@ -94,7 +94,7 @@ test.describe('FR-133 link per fit di Teknologi', () => {
     const links = panel.getByRole('link', { name: /di toko Shopee/ })
     await expect(links).toHaveText(['Regular', 'Polo'])
     await expect(
-      panel.getByRole('link', { name: 'Regular AEZY™ di toko Shopee (buka di tab baru)' }),
+      panel.getByRole('link', { name: 'Regular AEZY di toko Shopee (buka di tab baru)' }),
     ).toHaveAttribute('href', AEZY_REGULAR)
 
     await page.goto('/teknologi#lab-therco')
@@ -110,7 +110,7 @@ test.describe('FR-133 link per fit di Teknologi', () => {
     await settled(page)
     await expect(page.locator('article').getByText('Buy', { exact: true })).toBeVisible()
     await expect(
-      page.getByRole('link', { name: 'Polo AEZY™ at the Shopee store (opens in a new tab)' }),
+      page.getByRole('link', { name: 'Polo AEZY at the Shopee store (opens in a new tab)' }),
     ).toHaveAttribute('href', AEZY_POLO)
   })
 })
@@ -137,7 +137,11 @@ test.describe('FR-134 MELTWRAP tersembunyi', () => {
     // MELTWRAP is a women tech, hidden from the Women list as well
     await page.goto('/size?g=women')
     await settled(page)
-    await expect(page.getByLabel('Tech').locator('option')).toHaveText(['CURFLEX™'])
+    await expect(page.getByLabel('Tech').locator('option')).toHaveText([
+      'CURFLEX',
+      'THERCO',
+      'FLEXE',
+    ])
 
     await page.goto('/')
     await settled(page)
@@ -221,7 +225,7 @@ test.describe('FR-136, FR-137 admin link Shopee', () => {
     await expect(aezy.getByLabel('Link Shopee Regular')).toHaveValue(AEZY_REGULAR)
     await expect(aezy.getByLabel('Link Shopee Fitted')).toHaveValue('')
     await aezy.getByLabel('Link Shopee Fitted').fill('http://shopee.co.id/x')
-    await aezy.getByRole('button', { name: 'Simpan link AEZY™' }).click()
+    await aezy.getByRole('button', { name: 'Simpan link AEZY' }).click()
     await expect(aezy.getByText('Link harus diawali https://')).toBeVisible()
     await aezy.getByLabel('Link Shopee Fitted').fill('')
 

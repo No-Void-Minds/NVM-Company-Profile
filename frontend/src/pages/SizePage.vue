@@ -11,14 +11,7 @@ import SizeRuler from '@/components/SizeRuler.vue'
 import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
-import {
-  GENDERS,
-  isGender,
-  sizeChartKey,
-  techLink,
-  techName,
-  whatsappUrl,
-} from '@/composables/site'
+import { GENDERS, isGender, sizeChartKey, techLink, whatsappUrl } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
 import { useI18n } from '@/i18n'
 import {
@@ -75,7 +68,7 @@ watch(tech, (current) => {
 
 const chartKey = computed(() => (tech.value ? sizeChartKey(tech.value.key, fit.value || null) : ''))
 const comboLabel = computed(() =>
-  tech.value ? [techName(tech.value.name), fit.value].filter(Boolean).join(' ') : '',
+  tech.value ? [tech.value.name, fit.value].filter(Boolean).join(' ') : '',
 )
 
 // A 404 is an answer here (FR-75), only other failures count as errors.
@@ -215,7 +208,7 @@ if (!import.meta.env.SSR) {
             :aria-describedby="f.describedby"
           >
             <option v-for="item in techs.data.value" :key="item.key" :value="item.key">
-              {{ techName(item.name) }}
+              {{ item.name }}
             </option>
           </select>
         </FormField>
@@ -225,7 +218,7 @@ if (!import.meta.env.SSR) {
             <option v-for="item in tech.fits" :key="item" :value="item">{{ item }}</option>
           </select>
         </FormField>
-        <p v-else class="text-muted">{{ t.size.noFit(techName(tech.name)) }}</p>
+        <p v-else class="text-muted">{{ t.size.noFit(tech.name) }}</p>
 
         <div>
           <div role="tablist" :aria-label="t.size.modes" class="flex border-b border-line">

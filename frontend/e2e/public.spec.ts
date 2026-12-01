@@ -87,7 +87,7 @@ test.describe('AC-02, AC-03 Teknologi', () => {
     )
     await expect(page.getByText('03 cocok')).toBeVisible()
     const bright = page.locator('.index-row:not(.index-row-dim)')
-    await expect(bright).toHaveText([/AEZY™/, /AEZY COTTON™/, /AEZY 2™/])
+    await expect(bright).toHaveText([/AEZY/, /AEZY COTTON/, /AEZY 2/])
     await expect(page.locator('.index-row-dim')).toHaveCount(7)
   })
 
@@ -97,11 +97,11 @@ test.describe('AC-02, AC-03 Teknologi', () => {
       await page.goto('/teknologi#lab-formlock')
       await settled(page)
       await expect(
-        page.getByRole('heading', { level: 2, name: 'FORMLOCK™', exact: true }),
+        page.getByRole('heading', { level: 2, name: 'FORMLOCK', exact: true }),
       ).toBeVisible()
       await expect(page.getByText('Untuk potongan yang menolak melorot.')).toBeVisible()
       await expect(
-        page.getByRole('heading', { level: 2, name: 'FORMLOCK™', exact: true }),
+        page.getByRole('heading', { level: 2, name: 'FORMLOCK', exact: true }),
       ).toBeInViewport({ ratio: 1 })
       if (width >= 1024) {
         // The panel top must clear the fixed header, and the panel must fit the screen.
@@ -207,11 +207,9 @@ test.describe('Produk', () => {
   test('kartu tech dengan tombol beli per potongan, BR-04 Coming soon', async ({ page }) => {
     await page.goto('/produk')
     await settled(page)
-    const card = page.getByRole('article', { name: 'AEZY™', exact: true })
-    await expect(card.getByRole('heading', { name: 'AEZY™' })).toBeVisible()
-    await expect(
-      card.getByRole('link', { name: /^Beli di Shopee, Regular AEZY™/ }),
-    ).toHaveAttribute(
+    const card = page.getByRole('article', { name: 'AEZY', exact: true })
+    await expect(card.getByRole('heading', { name: 'AEZY' })).toBeVisible()
+    await expect(card.getByRole('link', { name: /^Beli di Shopee, Regular AEZY/ })).toHaveAttribute(
       'href',
       'https://shopee.co.id/No-Void-Minds-AEZY-Regular-T-Shirt-Core-i.462123491.25438116155',
     )
@@ -462,7 +460,7 @@ test.describe('AC-12 keyboard publik', () => {
     await page.goto('/teknologi')
     await settled(page)
     await page.locator('.index-row').nth(5).focus()
-    await expect(page.getByRole('heading', { level: 2, name: 'CURFLEX™' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'CURFLEX' })).toBeVisible()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/#lab-curflex$/)
 

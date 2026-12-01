@@ -7,7 +7,6 @@ import FormField from '@/components/FormField.vue'
 import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
-import { techName } from '@/composables/site'
 import { formatDate } from '@/i18n'
 import { useAsync } from '@/composables/useAsync'
 import { useDeleteConfirm } from '@/composables/useDeleteConfirm'
@@ -205,7 +204,7 @@ async function togglePublished(item: AdminTestimonial) {
         >
           <option value="">Tidak disebut</option>
           <option v-for="tech in techs.data.value" :key="tech.key" :value="tech.key">
-            {{ techName(tech.name) }}
+            {{ tech.name }}
           </option>
         </select>
       </FormField>

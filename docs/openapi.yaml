@@ -1473,7 +1473,7 @@ components:
       required: [key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, visible, sort, genders, links]
       properties:
         key: { type: string, description: 'Tanpa simbol merek dagang.', examples: [aezy] }
-        name: { type: string, description: 'UI menambahkan simbol merek dagang di belakangnya.', examples: [AEZY] }
+        name: { type: string, description: 'Tampil apa adanya, tanpa simbol merek dagang (FR-165).', examples: [AEZY] }
         family: { type: string, examples: [AEZY] }
         generation: { type: integer, examples: [1] }
         needs:

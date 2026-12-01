@@ -45,10 +45,6 @@ export function whatsappUrl(message: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
 }
 
-export function techName(name: string): string {
-  return `${name}™`
-}
-
 export function pad2(value: number): string {
   return String(value).padStart(2, '0')
 }

@@ -6,7 +6,7 @@ import FormField from '@/components/FormField.vue'
 import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
-import { GENDERS, handleize, techLink, techName } from '@/composables/site'
+import { GENDERS, handleize, techLink } from '@/composables/site'
 import { shopeeUrlError, shopifyUrlError } from '@/composables/shopeeUrl'
 import { useAsync } from '@/composables/useAsync'
 
@@ -158,7 +158,7 @@ async function saveTechLinks(tech: Tech) {
   )
   if (row) {
     fillTechDraft(row)
-    savedNote.value = `Link ${techName(row.name)} tersimpan.`
+    savedNote.value = `Link ${row.name} tersimpan.`
   }
   // The backend names fields links.<fit> or links for Shopee, links_shopify.<fit> or links_shopify
   if (error instanceof ApiError) {
@@ -235,7 +235,7 @@ async function saveCollabLinks(collab: AdminCollab) {
         <ul class="flex flex-wrap gap-x-3">
           <li v-for="tech in techs.data.value" :key="tech.key">
             <a :href="`#tech-${tech.key}`" class="text-link inline-flex min-h-[44px] items-center">
-              {{ techName(tech.name) }}
+              {{ tech.name }}
             </a>
           </li>
           <li>
@@ -255,7 +255,7 @@ async function saveCollabLinks(collab: AdminCollab) {
         >
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-h3">
-              {{ techName(tech.name) }}
+              {{ tech.name }}
               <span v-if="!tech.visible" class="spec-label ml-1">Tersembunyi</span>
             </h3>
             <div class="flex flex-wrap items-center gap-2">
@@ -281,7 +281,7 @@ async function saveCollabLinks(collab: AdminCollab) {
           </div>
 
           <fieldset class="mt-2 flex flex-wrap items-center gap-x-4">
-            <legend class="field-label">Gender {{ techName(tech.name) }}</legend>
+            <legend class="field-label">Gender {{ tech.name }}</legend>
             <label v-for="gender in GENDERS" :key="gender" class="check-row">
               <input
                 type="checkbox"
@@ -330,7 +330,7 @@ async function saveCollabLinks(collab: AdminCollab) {
                 class="btn btn-primary"
                 :aria-busy="saving.has(`tech:${tech.key}`)"
               >
-                Simpan link {{ techName(tech.name) }}
+                Simpan link {{ tech.name }}
               </button>
             </div>
           </form>

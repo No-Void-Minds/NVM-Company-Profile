@@ -141,7 +141,7 @@ test.describe('AC-19 dua bahasa', () => {
     await expect(page).toHaveURL(/\/en\/teknologi#lab-formlock$/)
     await settled(page)
     await expect(
-      page.getByRole('heading', { level: 2, name: 'FORMLOCK™', exact: true }),
+      page.getByRole('heading', { level: 2, name: 'FORMLOCK', exact: true }),
     ).toBeVisible()
     await expect(page.getByText('For cuts that refuse to sag.')).toBeVisible()
     await page.getByRole('link', { name: /Bahasa Indonesia/ }).click()

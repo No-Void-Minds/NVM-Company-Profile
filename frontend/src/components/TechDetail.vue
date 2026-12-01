@@ -6,7 +6,8 @@ import ExternalLink from '@/components/ExternalLink.vue'
 import FabricProbeView from '@/components/FabricProbeView.vue'
 import SpecLabel from '@/components/SpecLabel.vue'
 import SwatchView from '@/components/SwatchView.vue'
-import { isNeedKey, pad2, techName } from '@/composables/site'
+import TechMark from '@/components/TechMark.vue'
+import { isNeedKey, pad2 } from '@/composables/site'
 import { useI18n } from '@/i18n'
 
 const props = defineProps<{ tech: Tech; number: number }>()
@@ -39,7 +40,9 @@ const sizeLink = computed(() => ({
       </SpecLabel>
     </div>
 
-    <h2 class="mt-2 text-h2">{{ techName(tech.name) }}</h2>
+    <h2 class="mt-2 text-h2">
+      <TechMark :tech-key="tech.key" :name="tech.name" size="title" />
+    </h2>
 
     <!-- Remounted per tech, so weave plays the Re-weave whenever the tech changes -->
     <figure class="mt-2" data-swatch-host>
@@ -96,9 +99,7 @@ const sizeLink = computed(() => ({
           <ExternalLink
             :href="link.url"
             :label="
-              link.fit
-                ? t.tech.buyLabel(techName(tech.name), link.fit, t.store[link.channel])
-                : undefined
+              link.fit ? t.tech.buyLabel(tech.name, link.fit, t.store[link.channel]) : undefined
             "
             class="tap inline-flex items-center text-link"
           >

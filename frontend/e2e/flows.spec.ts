@@ -33,7 +33,7 @@ test('AC-06 inquiry valid, klik ganda, muncul di admin', async ({ page, browser 
   await page.getByLabel('Nama usaha atau komunitas').fill('Toko UJI')
   await page.getByLabel('Kota').fill('Bandung')
   await page.getByLabel('WhatsApp').fill('0812-3456-7890')
-  await page.getByLabel('AEZY™', { exact: true }).check()
+  await page.getByLabel('AEZY', { exact: true }).check()
   await page.getByLabel('Pesan').fill('UJI pesan inquiry dari Playwright.')
   await page.getByRole('checkbox', { name: /Saya setuju/ }).check()
   await page.getByRole('button', { name: 'Kirim inquiry wholesale' }).dblclick()

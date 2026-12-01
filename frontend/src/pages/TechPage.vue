@@ -10,7 +10,8 @@ import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
 import TechDetail from '@/components/TechDetail.vue'
-import { GENDERS, NEED_KEYS, pad2, SHOPEE_URL, techName } from '@/composables/site'
+import TechMark from '@/components/TechMark.vue'
+import { GENDERS, NEED_KEYS, pad2, SHOPEE_URL } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import { useI18n } from '@/i18n'
@@ -171,7 +172,9 @@ function choose(key: string) {
               >
                 {{ pad2(index + 1) }}
               </span>
-              <span class="flex-1 text-h3">{{ techName(tech.name) }}</span>
+              <span class="flex-1 text-h3"
+                ><TechMark :tech-key="tech.key" :name="tech.name"
+              /></span>
               <span class="spec-label">{{ genderLabels(tech) }}</span>
               <IconSvg
                 v-if="!isDesktop"

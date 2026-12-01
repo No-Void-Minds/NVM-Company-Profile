@@ -10,7 +10,8 @@ import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
 import SwatchView from '@/components/SwatchView.vue'
-import { SHOPEE_URL, techLink, techName } from '@/composables/site'
+import TechMark from '@/components/TechMark.vue'
+import { SHOPEE_URL, techLink } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
 import { useI18n } from '@/i18n'
 
@@ -95,7 +96,7 @@ const stop = watch(loaded, async (ready) => {
               <div class="mt-1 flex flex-wrap items-center justify-between gap-x-2">
                 <h3 :id="`produk-${tech.key}-name`" class="text-h3">
                   <RouterLink :to="`${to('/teknologi')}#lab-${tech.key}`" class="text-link">
-                    {{ techName(tech.name) }}
+                    <TechMark :tech-key="tech.key" :name="tech.name" />
                   </RouterLink>
                 </h3>
                 <span class="spec-label">{{ genderLabels(tech.genders) }}</span>
@@ -117,7 +118,7 @@ const stop = watch(loaded, async (ready) => {
                       :label="
                         t.product.buyLabel(
                           t.buy[techLink(tech, fit)!.channel],
-                          `${fit} ${techName(tech.name)}`,
+                          `${fit} ${tech.name}`,
                         )
                       "
                       class="btn btn-secondary"
@@ -137,9 +138,7 @@ const stop = watch(loaded, async (ready) => {
                 <ExternalLink
                   v-if="techLink(tech, null)"
                   :href="techLink(tech, null)!.url"
-                  :label="
-                    t.product.buyLabel(t.buy[techLink(tech, null)!.channel], techName(tech.name))
-                  "
+                  :label="t.product.buyLabel(t.buy[techLink(tech, null)!.channel], tech.name)"
                   class="btn btn-secondary"
                 >
                   {{ t.buy[techLink(tech, null)!.channel] }}

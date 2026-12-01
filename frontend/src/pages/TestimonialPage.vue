@@ -7,7 +7,6 @@ import SectionHeading from '@/components/SectionHeading.vue'
 import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
-import { techName } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
 import { formatDate, formatNumber, useI18n } from '@/i18n'
 
@@ -29,7 +28,7 @@ const tech = ref('')
 
 const techLabel = (key: string | null) => {
   const found = techs.value.find((t) => t.key === key)
-  return found ? techName(found.name) : ''
+  return found ? found.name : ''
 }
 
 const techOptions = computed(() => [

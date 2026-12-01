@@ -28,7 +28,8 @@ async function csrfOf(page: Page): Promise<string> {
 test.describe('AC-24 teks yang dihapus (build produksi)', () => {
   test('dist dan prerender kedua bahasa bersih', () => {
     test.skip(!process.env.E2E_BASE_URL, 'Hanya untuk hasil build produksi')
-    const words = /fabric first|bandung|2021|alphas|angels/i
+    // FR-165: no trademark sign, written literally, escaped, or as an entity
+    const words = /fabric first|bandung|2021|alphas|angels|™|\\u2122|&trade;|&#8482;/i
     const found: string[] = []
     for (const root of ['dist']) {
       for (const file of fs.readdirSync(root, { recursive: true }) as string[]) {
@@ -52,8 +53,10 @@ test.describe('FR-142 Produk sebagai landing', () => {
     await expect(core.getByRole('article')).toHaveCount(10)
     const label = (name: string) =>
       page.getByRole('article', { name, exact: true }).locator('.spec-label').first()
-    await expect(label('AEZY™')).toHaveText('Men')
-    await expect(label('CURFLEX™')).toHaveText('Women')
+    await expect(label('AEZY')).toHaveText('Men')
+    await expect(label('CURFLEX')).toHaveText('Women')
+    await expect(label('THERCO')).toHaveText('Women')
+    await expect(label('FLEXE')).toHaveText('Women')
     await expect(page.getByText('MELTWRAP')).toHaveCount(0)
     const graphic = page.getByRole('region', { name: 'Graphic' })
     await expect(graphic.getByRole('article')).toHaveCount(10)
@@ -88,22 +91,97 @@ test.describe('FR-142 Produk sebagai landing', () => {
   test('keyboard: dari nama tech, Tab menuju tombol beli potongan pertama', async ({ page }) => {
     await page.goto('/produk')
     await settled(page)
-    const card = page.getByRole('article', { name: 'AEZY™', exact: true })
-    await card.getByRole('link', { name: 'AEZY™', exact: true }).focus()
+    const card = page.getByRole('article', { name: 'AEZY', exact: true })
+    await card.getByRole('link', { name: 'AEZY', exact: true }).focus()
     await page.keyboard.press('Tab')
-    await expect(card.getByRole('link', { name: /^Beli di Shopee, Regular AEZY™/ })).toBeFocused()
+    await expect(card.getByRole('link', { name: /^Beli di Shopee, Regular AEZY/ })).toBeFocused()
   })
 
   test('versi Inggris memakai Cut dan label kanal', async ({ page }) => {
     await page.goto('/en/produk')
     await settled(page)
-    const card = page.getByRole('article', { name: 'AEZY™', exact: true })
+    const card = page.getByRole('article', { name: 'AEZY', exact: true })
     await expect(card.getByText('Available cuts')).toBeVisible()
     await expect(card.getByRole('link', { name: /^Buy on Shopee/ })).toHaveCount(2)
-    await expect(page.getByRole('article', { name: 'THERCO™', exact: true })).toContainText(
+    await expect(page.getByRole('article', { name: 'THERCO', exact: true })).toContainText(
       'No cut options',
     )
   })
+})
+
+test.describe('FR-165, FR-166 nama dan logo tech', () => {
+  const WITH_LOGO = ['aezy', 'formlock', 'puffmax', 'antshell', 'curflex', 'therco']
+
+  test('Produk dan Teknologi memakai logo bila ada, teks D-DIN bila tidak, nama tetap terbaca', async ({
+    page,
+  }) => {
+    await page.goto('/produk')
+    await settled(page)
+    const aezy = page.getByRole('article', { name: 'AEZY', exact: true })
+    const logo = aezy.locator('h3 .tech-mark-logo')
+    await expect(logo).toHaveAttribute('aria-hidden', 'true')
+    await expect(aezy.getByRole('link', { name: 'AEZY', exact: true })).toBeVisible()
+    const flexe = page.getByRole('article', { name: 'FLEXE', exact: true })
+    await expect(flexe.locator('.tech-mark-logo')).toHaveCount(0)
+    await expect(flexe.locator('h3')).toHaveText('FLEXE')
+    await expect(page.getByTestId('tech-list').locator('.tech-mark-logo')).toHaveCount(6)
+
+    // Every listed file exists, so no logo is a broken mask
+    for (const key of WITH_LOGO) {
+      const res = await page.request.get(`/brand/tech/${key}.png`)
+      expect(res.ok(), key).toBe(true)
+      expect(res.headers()['content-type']).toContain('image/png')
+    }
+
+    await page.goto('/teknologi#lab-formlock')
+    await settled(page)
+    await expect(page.locator('.index-row .tech-mark-logo')).toHaveCount(6)
+    const title = page.getByRole('heading', { level: 2, name: 'FORMLOCK', exact: true })
+    await expect(title.locator('.tech-mark-logo')).toBeVisible()
+    expect((await title.locator('.tech-mark-logo').boundingBox())!.height).toBeGreaterThan(24)
+  })
+
+  test('kotak logo berukuran tetap sebelum file dimuat, jadi layout tidak bergeser', async ({
+    page,
+  }) => {
+    // Hold the files back until the box is measured
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route('**/brand/tech/*.png', async (route) => {
+      await held
+      await route.continue()
+    })
+    await page.goto('/produk', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByRole('article', { name: 'CURFLEX', exact: true })).toBeVisible()
+    const box = await page
+      .getByRole('article', { name: 'CURFLEX', exact: true })
+      .locator('.tech-mark-logo')
+      .boundingBox()
+    expect(box!.height).toBe(24)
+    expect(Math.round(box!.width)).toBe(Math.round((24 * 946) / 160))
+    release()
+    await settled(page)
+  })
+
+  for (const theme of THEMES) {
+    test(`forced-colors: logo tetap terlihat, tema ${theme}`, async ({ page }) => {
+      await useTheme(page, theme)
+      await page.emulateMedia({ forcedColors: 'active' })
+      await page.goto('/teknologi#lab-aezy')
+      await settled(page)
+      const look = await page.locator('.tech-panel .tech-mark-logo').evaluate((el) => {
+        const style = getComputedStyle(el)
+        return {
+          fill: style.backgroundColor,
+          text: getComputedStyle(el.parentElement!).color,
+          mask: style.maskImage || style.getPropertyValue('-webkit-mask-image'),
+        }
+      })
+      expect(look.fill).toBe(look.text)
+      expect(look.fill).not.toBe('rgba(0, 0, 0, 0)')
+      expect(look.mask).toContain('/brand/tech/aezy.png')
+    })
+  }
 })
 
 test.describe('FR-145, FR-146, FR-183 filter gender', () => {
@@ -112,9 +190,10 @@ test.describe('FR-145, FR-146, FR-183 filter gender', () => {
     await page.goto('/teknologi#lab-curflex')
     await settled(page)
     await page.getByRole('group', { name: 'Gender' }).getByRole('button', { name: 'Women' }).click()
-    await expect(page.getByText('01 cocok')).toBeVisible()
+    // SRS 15.3 v1.3.2: CURFLEX, THERCO, and FLEXE
+    await expect(page.getByText('03 cocok')).toBeVisible()
     await expect(page.locator('#lab-curflex .spec-label')).toHaveText('Women')
-    await expect(page.locator('.tech-panel')).toContainText('CURFLEX™')
+    await expect(page.locator('.tech-panel')).toContainText('CURFLEX')
 
     await page.goto('/')
     await settled(page)
@@ -122,7 +201,7 @@ test.describe('FR-145, FR-146, FR-183 filter gender', () => {
       .getByRole('group', { name: 'Saring Lab index menurut gender' })
       .getByRole('button', { name: 'Women' })
       .click()
-    await expect(page.locator('dd').first()).toHaveText('01')
+    await expect(page.locator('dd').first()).toHaveText('03')
 
     await page.goto('/size')
     await settled(page)
@@ -130,7 +209,11 @@ test.describe('FR-145, FR-146, FR-183 filter gender', () => {
       page.getByText('Pilih gender dulu untuk melihat tech dan potongannya.'),
     ).toBeVisible()
     await page.getByRole('button', { name: 'Women' }).click()
-    await expect(page.getByLabel('Tech').locator('option')).toHaveText(['CURFLEX™'])
+    await expect(page.getByLabel('Tech').locator('option')).toHaveText([
+      'CURFLEX',
+      'THERCO',
+      'FLEXE',
+    ])
     await expect(page.getByLabel('Potongan').locator('option')).toHaveText([
       'Regular',
       'Fitted',
@@ -176,7 +259,7 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
       const pub = await visitor.newPage()
       await pub.goto('/produk')
       await settled(pub)
-      const card = pub.getByRole('article', { name: 'AEZY™', exact: true })
+      const card = pub.getByRole('article', { name: 'AEZY', exact: true })
       await expect(card.getByRole('link', { name: /^Beli di toko NVM, Regular/ })).toHaveAttribute(
         'href',
         SHOPIFY_REGULAR,
@@ -256,7 +339,7 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
       const saved = page.waitForResponse(
         (res) => res.url().endsWith('/api/admin/techs/flexe') && res.request().method() === 'PATCH',
       )
-      await flexe.getByRole('checkbox', { name: 'Women' }).check()
+      await flexe.getByRole('checkbox', { name: 'Men', exact: true }).check()
       expect((await saved).ok()).toBe(true)
 
       const visitor = await browser.newContext({
@@ -266,7 +349,7 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
       await pub.goto('/produk')
       await settled(pub)
       await expect(
-        pub.getByRole('article', { name: 'FLEXE™', exact: true }).locator('.spec-label').first(),
+        pub.getByRole('article', { name: 'FLEXE', exact: true }).locator('.spec-label').first(),
       ).toHaveText('Men, Women')
       await visitor.close()
 
@@ -276,7 +359,7 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
     } finally {
       const res = await page.request.patch('/api/admin/techs/flexe', {
         headers: { 'X-CSRF-Token': csrf },
-        data: { genders: ['men'] },
+        data: { genders: ['women'] },
       })
       expect(res.ok()).toBe(true)
       await context.close()

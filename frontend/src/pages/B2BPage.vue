@@ -12,7 +12,7 @@ import {
   validateInquiry,
   type InquiryErrorKey,
 } from '@/composables/inquiryValidation'
-import { newUuid, techName, whatsappUrl } from '@/composables/site'
+import { newUuid, whatsappUrl } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
 import { apiErrorText, useI18n } from '@/i18n'
 
@@ -244,7 +244,7 @@ async function submit() {
           <div class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-x-2">
             <label v-for="tech in techs.data.value" :key="tech.key" class="check-row">
               <input v-model="form.techs" type="checkbox" :value="tech.key" />
-              {{ techName(tech.name) }}
+              {{ tech.name }}
             </label>
           </div>
           <p v-if="errors.techs" class="field-error">{{ errors.techs }}</p>

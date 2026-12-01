@@ -6,13 +6,13 @@ test.describe('Sprint 22 layout HP', () => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto('/produk')
     await settled(page)
-    const card = page.getByRole('article', { name: 'AEZY™', exact: true })
+    const card = page.getByRole('article', { name: 'AEZY', exact: true })
     await expect(card.getByRole('link', { name: /^Beli di Shopee, Regular/ })).toBeVisible()
     await expect(card.getByRole('link', { name: /^Beli di Shopee, Polo/ })).toBeVisible()
     // Fitted has no link yet and still shows, with a visible mark
     const fitted = card.locator('li').filter({ hasText: 'Fitted' })
     await expect(fitted.getByText('Belum ada link beli')).toBeVisible()
-    await expect(page.getByRole('article', { name: 'THERCO™', exact: true })).toContainText(
+    await expect(page.getByRole('article', { name: 'THERCO', exact: true })).toContainText(
       'Tanpa pilihan potongan',
     )
   })
@@ -24,7 +24,7 @@ test.describe('Sprint 22 layout HP', () => {
     await page.goto('/produk')
     await settled(page)
     const button = page
-      .getByRole('article', { name: 'FORMLOCK™', exact: true })
+      .getByRole('article', { name: 'FORMLOCK', exact: true })
       .getByRole('link', { name: /^Beli di Shopee, Oversized/ })
     const box = await button.boundingBox()
     expect(box && box.x + box.width).toBeLessThanOrEqual(320)

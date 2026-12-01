@@ -252,7 +252,7 @@ test.describe('FR-121, FR-122 situs terkunci (build produksi)', () => {
     await expect(page).toHaveURL(/\/teknologi#lab-formlock$/)
     await settled(page)
     await expect(
-      page.getByRole('heading', { level: 2, name: 'FORMLOCK™', exact: true }),
+      page.getByRole('heading', { level: 2, name: 'FORMLOCK', exact: true }),
     ).toBeVisible()
 
     // Unlocked for this browser, but still kept out of caches and indexes while the gate is on

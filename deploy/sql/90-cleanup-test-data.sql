@@ -37,4 +37,4 @@ SELECT
   (SELECT count(*) FROM collabs WHERE key = 'moana' AND available) AS moana_available,
   (SELECT count(*) FROM tech_links WHERE url LIKE '%/uji-%') AS link_uji,
   (SELECT count(*) FROM site_settings WHERE key = 'buy_channel' AND value->>'channel' <> 'shopee') AS saklar_bukan_shopee,
-  (SELECT count(*) FROM techs WHERE key = 'flexe' AND genders <> '{men}') AS gender_flexe_berubah;
+  (SELECT count(*) FROM techs WHERE key = 'flexe' AND genders <> '{women}') AS gender_flexe_berubah;

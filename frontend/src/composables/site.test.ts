@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Tech } from '@/api/types'
-import { handleize, newUuid, sizeChartKey, techLink, techName, whatsappUrl } from './site'
+import { handleize, newUuid, sizeChartKey, techLink, whatsappUrl } from './site'
 
 describe('handleize', () => {
   it('turns names into lowercase keys', () => {
@@ -37,10 +37,6 @@ describe('size chart keys', () => {
 })
 
 describe('brand text', () => {
-  it('puts the trademark after the tech name', () => {
-    expect(techName('AEZY')).toBe('AEZY™')
-  })
-
   it('encodes the WhatsApp message', () => {
     expect(whatsappUrl('Halo NVM, B2B-7KQ4M2')).toBe(
       'https://wa.me/6282111228700?text=Halo%20NVM%2C%20B2B-7KQ4M2',

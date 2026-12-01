@@ -42,6 +42,7 @@ Acuan kebutuhan: SRS v1.3 (`docs/SRS-NVM-CompanyProfile-v1.3.docx`). Bagian 15 (
 | 26 | v1.3: pengujian menyeluruh AC-01 sampai AC-33 dan Delivery Gate | M | selesai (commit oleh user) |
 | 27 | v1.3: deploy ke VM (backup, git pull, migrate up 0006, compose up --build, cek ulang) | M | belum |
 | 28 | v1.3.1: Produk kembali landing (semua tech dan collab sekaligus, label gender), pemilih bertingkat dihapus | S | selesai (commit oleh user) |
+| 29 | v1.3.2: nama tech tanpa simbol merek dagang (FR-165), logo tech (FR-166), migrasi 0007 THERCO dan FLEXE ke Women | S | selesai (commit oleh user), deploy menunggu |
 
 ---
 
@@ -275,6 +276,13 @@ Backup, `git pull`, `migrate up` (0006) ke `nvm_compro`, `compose up -d --build`
 2. Link lama `?tech=<key>` menggulir ke item itu setelah data tampil, `g`, `line`, `cut` diabaikan.
 3. Pemilih bertingkat, `productPicker.ts` dan test-nya, serta kunci kamus pemilih dihapus. Filter gender Teknologi, Beranda, Size tetap.
 4. AC-25 dan AC-26 baru di `e2e/v13.spec.ts`, Playwright dan axe lokal, data uji dibersihkan.
+
+## Sprint 29: Tanpa simbol merek dagang, logo tech, koreksi gender (v1.3.2)
+
+1. FR-165: nama tech tampil tanpa simbol merek dagang di UI, meta, JSON-LD, prerender, OpenAPI, dan dokumen. AC-24 ditambah: build tidak berisi karakter itu.
+2. FR-166: komponen `TechMark` menampilkan logo (mask satu warna) di Produk, Teknologi (daftar dan panel detail), nama tetap terbaca pembaca layar, forced-colors tetap terlihat, ukuran tetap sebelum file dimuat.
+3. Tabel 15.3: migrasi 0007 memindah THERCO dan FLEXE ke Women hanya bila masih `{men}`, down dengan syarat sama. Seed dan test ikut, diuji up, down, up.
+4. Playwright dan axe lokal, data uji dibersihkan. Deploy berikutnya menjalankan `migrate up` (0007).
 
 ## Pekerjaan berikutnya
 
@@ -573,3 +581,13 @@ Delivery Gate anti-slop Sprint 26:
 - Keputusan: `docs/SRS-NVM-CompanyProfile-v1.3.docx` di repo masih teks 1.3 (FR-142 pemilih), jadi AC-25 dan AC-26 baru ditulis dari instruksi sprint: AC-25 semua tech dan collab tampil sekaligus dengan label gender, AC-26 `?tech=` menggulir ke item, query lain diabaikan. Deskripsi meta Produk ditulis ulang tanpa pemilih, kunci baru `techLoading`, `techEmpty`, `collabLoading`, `collabEmpty` memakai teks v1.2.
 - Test: spec lama disesuaikan ke `getByRole('article', { name })`. Test hover swatch kini mengambil frame diam setelah satu peragaan, karena kanvas sebesar ini mulai di GPU dan pembacaan pertama memindahnya ke CPU dengan antialias sedikit berbeda (dibuktikan dengan probe, bukan bentol aplikasi).
 - Hasil: `check.sh` lolos (Vitest 113), build bersih, Playwright dev 149 lolos (30 khusus produksi), build produksi 179/179 (lebar 320 sampai 1440, dua tema, dua bahasa, axe 0, target 44 px). Pembersihan data uji: semua kolom cek 0.
+
+### Sprint 29
+
+- FR-165: `techName()` dihapus (nilainya sama dengan nama), semua pemanggil memakai `tech.name`. OpenAPI dan CLAUDE.md diperbarui. Kamus, meta, JSON-LD, prerender, dan `docs/terjemahan.md` sudah tanpa simbol. AC-24 kini juga mencari simbol itu (huruf, escape \u2122, entitas) di `dist`.
+- FR-166: file mentah dari toko dipindah ke `frontend/brand-src/tech/` (tidak ikut dist). `node scripts/tech-logos.mjs` memangkas tepi kosong dan menulis `public/brand/tech/<key>.png` setinggi 160 px (6 file, 5 sampai 25 KB). Rasio lebar per key ada di konstanta `TECH_LOGOS` di `TechMark.vue`, jadi tech lain tidak pernah meminta file.
+- `TechMark`: span mask ber-`aria-hidden` plus nama `sr-only`, tinggi 1.5rem di daftar dan `clamp(2rem, ..., 3rem)` di judul detail, lebar dari aspect-ratio. Tanpa logo: teks nama seperti sebelumnya. Dropdown, admin, ticker, dan label tombol beli tetap teks.
+- Keputusan: Lab index Beranda hanya menampilkan angka (jumlah system dan on rack), tanpa nama tech, jadi tidak ada yang diganti logo di sana. Forced-colors memakai `CanvasText` seperti BrandLogo, karena `currentColor` setelah `forced-color-adjust: none` memakai warna tema dan hilang di Canvas (tertangkap test).
+- Migrasi 0007: up dan down satu `UPDATE` bersyarat. Diuji di `nvm_compro_test`: up, down, up, dan nilai admin `{men,women}` tidak berubah oleh up maupun down. `TestMigration0007` dan cek seed di `TestMigration0006` ikut. Cek akhir `90-cleanup-test-data.sql` kini mengharapkan FLEXE `{women}`.
+- Test: selector e2e tanpa simbol, ekspektasi gender Women menjadi CURFLEX, THERCO, FLEXE (03 cocok, Size 3 tech), AC-29 kini mencentang Men pada FLEXE. Test baru: logo dan nama terbaca, 6 file ada, kotak tetap saat file ditahan, forced-colors di dua tema.
+- Hasil: `check.sh` lolos (Vitest 112), build bersih, Playwright dev 153 lolos (30 khusus produksi), build produksi 183/183. Pembersihan data uji: semua kolom cek 0.

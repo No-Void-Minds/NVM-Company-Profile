@@ -69,7 +69,7 @@ Jangan pakai 8080, 8081, 8090, 5173, 5174 (dipakai NVM-Internal dan nvm-doomsday
 - Produk tersusun Gender (Men, Women), Lini (Core, Graphic), Tech atau Collab, lalu Cut (SRS 15.3). Gender di `techs.genders` dan `collabs.genders`, diubah lewat admin.
 - Istilah fit di UI publik ditulis Cut (EN) dan Potongan (ID). Nama data dan field API tetap `fits`.
 - Copy D-03 tidak dipakai: "Fabric first", "Built in Bandung", tahun berdiri, dan kata Bandung. Judul Beranda "Engineered to perfection." (bahasa Inggris di kedua bahasa).
-- Nama tech di UI memakai simbol merek dagang di belakang nama (AEZY™). Di data dan URL tanpa simbol.
+- Nama tech tampil tanpa simbol merek dagang di UI, meta, JSON-LD, prerender, dan dokumen (FR-165). Tech yang punya logo tampil lewat komponen `TechMark` (FR-166), file di `frontend/public/brand/tech/<key>.png` dibuat dengan `node scripts/tech-logos.mjs` dari `frontend/brand-src/tech/`.
 - Domain compro: `https://novoidminds.id` (keputusan final 4 November 2026). `novoidminds.com` milik toko Shopify, jangan dipakai sebagai alamat compro.
 - WhatsApp: `6282111228700`, tampil `+62 821-1122-8700`.
 - UI publik dua bahasa (SRS 14.4): Indonesia di path tanpa awalan, Inggris di `/en`. Teks UI di kamus `id.ts` dan `en.ts`. Versi Inggris memakai teks asli toko, versi Indonesia terjemahan setia tanpa menambah klaim, dicatat di `docs/terjemahan.md`. Admin tetap Indonesia.
