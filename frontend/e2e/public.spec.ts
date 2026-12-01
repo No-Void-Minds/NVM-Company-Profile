@@ -204,10 +204,10 @@ test.describe('AC-04, AC-05 Size', () => {
 })
 
 test.describe('Produk', () => {
-  test('FR-182 kartu tech dengan tombol beli per potongan, BR-04 Coming soon', async ({ page }) => {
-    await page.goto('/produk?g=men&line=core&tech=aezy&cut=regular')
+  test('kartu tech dengan tombol beli per potongan, BR-04 Coming soon', async ({ page }) => {
+    await page.goto('/produk')
     await settled(page)
-    const card = page.locator('article')
+    const card = page.getByRole('article', { name: 'AEZY™', exact: true })
     await expect(card.getByRole('heading', { name: 'AEZY™' })).toBeVisible()
     await expect(
       card.getByRole('link', { name: /^Beli di Shopee, Regular AEZY™/ }),
@@ -215,12 +215,10 @@ test.describe('Produk', () => {
       'href',
       'https://shopee.co.id/No-Void-Minds-AEZY-Regular-T-Shirt-Core-i.462123491.25438116155',
     )
-    await expect(card.locator('li[aria-current="true"]')).toContainText('Regular')
+    await expect(card.locator('.spec-label').first()).toHaveText('Men')
     await expect(card.getByText('Belum ada link beli')).toHaveCount(1)
 
-    await page.goto('/produk?g=men&line=graphic&tech=moana')
-    await settled(page)
-    const moana = page.locator('article')
+    const moana = page.getByRole('article', { name: 'Moana' })
     await expect(moana.getByText('Coming soon')).toBeVisible()
     await expect(moana.getByRole('link')).toHaveCount(0)
   })
@@ -265,7 +263,7 @@ test.describe('AC-10 state', () => {
   for (const [route, pattern, message] of [
     ['/', '**/api/lab-stats', 'Tidak bisa terhubung'],
     ['/teknologi', TECHS_API, 'Tidak bisa terhubung'],
-    ['/produk?g=men&line=core', TECHS_API, 'Tidak bisa terhubung'],
+    ['/produk', TECHS_API, 'Tidak bisa terhubung'],
     ['/galeri', GALLERY_API, 'Tidak bisa terhubung'],
     ['/testimoni', '**/api/testimonials', 'Tidak bisa terhubung'],
     ['/size?g=men', TECHS_API, 'Tidak bisa terhubung'],

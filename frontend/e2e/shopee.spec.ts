@@ -50,9 +50,9 @@ test.describe('FR-130, FR-131 tanpa Shopify', () => {
 
 test.describe('FR-132 kartu Produk', () => {
   test('tombol beli hanya bila ada link, potongan tanpa link ditandai', async ({ page }) => {
-    await page.goto('/produk?g=men&line=core&tech=aezy')
+    await page.goto('/produk')
     await settled(page)
-    const card = page.locator('article')
+    const card = page.getByRole('article', { name: 'AEZY™', exact: true })
     const regular = card.getByRole('link', {
       name: 'Beli di Shopee, Regular AEZY™ (buka di tab baru)',
     })
@@ -64,22 +64,18 @@ test.describe('FR-132 kartu Produk', () => {
     await expect(card.getByText('Belum ada link beli')).toHaveCount(1)
     await expect(card.getByRole('link', { name: /^Beli di Shopee/ })).toHaveCount(2)
 
-    await page.goto('/produk?g=men&line=core&tech=therco')
-    await settled(page)
     await expect(
       page
-        .locator('article')
+        .getByRole('article', { name: 'THERCO™', exact: true })
         .getByRole('link', { name: 'Beli di Shopee, THERCO™ (buka di tab baru)' }),
     ).toHaveAttribute('href', THERCO)
     await expect(page.getByText('MELTWRAP')).toHaveCount(0)
     // Seeded collabs have no link: no buy button
-    await page.goto('/produk?g=men&line=graphic&tech=marvel')
-    await settled(page)
-    await expect(page.locator('article').getByRole('link')).toHaveCount(0)
+    await expect(page.getByRole('article', { name: 'Marvel' }).getByRole('link')).toHaveCount(0)
   })
 
   test('versi Inggris', async ({ page }) => {
-    await page.goto('/en/produk?g=men&line=core&tech=aezy&cut=polo')
+    await page.goto('/en/produk')
     await settled(page)
     await expect(
       page.getByRole('link', { name: 'Buy on Shopee, Polo AEZY™ (opens in a new tab)' }),
@@ -191,7 +187,7 @@ test.describe('FR-136, FR-137 admin link Shopee', () => {
         baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5175',
       })
       const pub = await visitor.newPage()
-      await pub.goto('/produk?g=men&line=graphic&tech=marvel')
+      await pub.goto('/produk')
       await settled(pub)
       const link = pub.getByRole('link', { name: 'Beli di Shopee, Marvel (buka di tab baru)' })
       // Stored as typed, the collection query stays

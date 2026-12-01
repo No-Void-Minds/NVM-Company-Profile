@@ -225,22 +225,13 @@ test.describe('AC-21 prerender dan sitemap', () => {
 })
 
 test.describe('AC-22 swatch', () => {
-  // Produk shows the 9 men techs on the Men Core card and list, CURFLEX on the Women one
+  // Produk shows every visible tech at once, each with its own swatch
   async function swatchImages(page: import('@playwright/test').Page) {
-    const images: string[] = []
-    for (const path of [
-      '/produk?g=men&line=core&tech=aezy',
-      '/produk?g=women&line=core&tech=curflex',
-    ]) {
-      await page.goto(path)
-      await settled(page)
-      images.push(
-        ...(await page
-          .locator('[data-swatch-host] canvas')
-          .evaluateAll((all) => all.map((c) => (c as HTMLCanvasElement).toDataURL()))),
-      )
-    }
-    return images
+    await page.goto('/produk')
+    await settled(page)
+    return page
+      .locator('[data-swatch-host] canvas')
+      .evaluateAll((all) => all.map((c) => (c as HTMLCanvasElement).toDataURL()))
   }
 
   test('10 swatch berbeda di kedua tema', async ({ page }) => {
@@ -257,9 +248,15 @@ test.describe('AC-22 swatch', () => {
 
   test('hover memperagakan sekali lalu kembali diam', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/produk?g=men&line=core&tech=aezy')
+    await page.goto('/produk')
     await settled(page)
-    const link = page.locator('.other-row[data-swatch-host]').first()
+    const link = page.locator('article[data-swatch-host]').first()
+    // A canvas this large starts on the GPU, and the first readback moves it to CPU drawing with
+    // slightly different antialiasing. So read once, play once, and take the rest frame after.
+    await link.evaluate(canvasImage, 'canvas')
+    await link.hover()
+    await page.waitForTimeout(1700)
+    await page.mouse.move(0, 0)
     const rest = await link.evaluate(canvasImage, 'canvas')
     await link.hover()
     await page.waitForTimeout(500)
@@ -326,9 +323,9 @@ test.describe('AC-22 swatch', () => {
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 900 })
-      await page.goto('/produk?g=men&line=core&tech=aezy')
+      await page.goto('/produk')
       await settled(page)
-      const link = page.locator('.other-row[data-swatch-host]').first()
+      const link = page.locator('article[data-swatch-host]').first()
       const rest = await link.evaluate(canvasImage, 'canvas')
       await link.hover()
       await page.waitForTimeout(300)

@@ -1,5 +1,5 @@
 // Link building and brand constants shared across pages.
-import type { Channel, Tech, TechLink } from '@/api/types'
+import type { Channel, Gender, Tech, TechLink } from '@/api/types'
 
 // The NVM store on Shopee, where every buy link leads (FR-131)
 export const SHOPEE_URL =
@@ -20,6 +20,12 @@ export type NeedKey = (typeof NEED_KEYS)[number]
 
 export function isNeedKey(value: string): value is NeedKey {
   return (NEED_KEYS as readonly string[]).includes(value)
+}
+
+export const GENDERS: Gender[] = ['men', 'women']
+
+export function isGender(value: unknown): value is Gender {
+  return value === 'men' || value === 'women'
 }
 
 export function handleize(value: string): string {

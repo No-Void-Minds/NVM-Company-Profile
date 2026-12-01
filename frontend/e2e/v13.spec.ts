@@ -42,80 +42,66 @@ test.describe('AC-24 teks yang dihapus (build produksi)', () => {
   })
 })
 
-test.describe('FR-142 pemilih Produk', () => {
-  test('AC-25 Women Core hanya CURFLEX, Women Graphic kosong dengan tombol kembali', async ({
+test.describe('FR-142 Produk sebagai landing', () => {
+  test('AC-25 semua tech dan collab tampil sekaligus, masing-masing dengan label gender', async ({
     page,
   }) => {
-    await page.goto('/produk?g=women&line=core')
+    await page.goto('/produk')
     await settled(page)
-    const row = page.getByRole('group', { name: 'Pilih tech' })
-    await expect(row.getByRole('button')).toHaveText(['CURFLEX™'])
-
-    await page.goto('/produk?g=women&line=graphic')
-    await settled(page)
-    await expect(page.getByText('Belum ada produk untuk pilihan ini')).toBeVisible()
-    await page.getByRole('button', { name: 'Kembali ke pilihan sebelumnya' }).click()
-    await expect(page).toHaveURL(/\/produk\?g=women$/)
-    await expect(page.getByRole('group', { name: 'Pilih lini' })).toBeVisible()
+    const core = page.getByRole('region', { name: 'Core' })
+    await expect(core.getByRole('article')).toHaveCount(10)
+    const label = (name: string) =>
+      page.getByRole('article', { name, exact: true }).locator('.spec-label').first()
+    await expect(label('AEZY™')).toHaveText('Men')
+    await expect(label('CURFLEX™')).toHaveText('Women')
+    await expect(page.getByText('MELTWRAP')).toHaveCount(0)
+    const graphic = page.getByRole('region', { name: 'Graphic' })
+    await expect(graphic.getByRole('article')).toHaveCount(10)
+    await expect(label('Marvel')).toHaveText('Men')
+    for (const item of await page.getByRole('article').all()) {
+      await expect(item.locator('.spec-label').first()).toHaveText(/^(Men|Women)(, (Men|Women))?$/)
+    }
   })
 
-  test('AC-26 link yang dibagikan membuka pilihan yang sama, Back kembali satu tingkat', async ({
+  test('AC-26 link lama ?tech= menggulir ke item itu, g, line, dan cut diabaikan', async ({
     page,
   }) => {
-    await page.goto('/produk?g=men&line=core&tech=aezy&cut=regular')
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/produk?g=women&line=core&tech=puffmax&cut=regular')
     await settled(page)
-    const trail = page.getByRole('navigation', { name: 'Pilihan produk' })
-    await expect(trail.getByRole('button')).toHaveText([/Men/, /Core/, /AEZY™/, /Regular/])
-    await expect(page.locator('article li[aria-current="true"]')).toContainText('Regular')
+    await expect(page.locator('#produk-puffmax')).toBeInViewport()
+    await expect(page.locator('#produk-aezy')).not.toBeInViewport()
+    // g=women does not filter: the men techs still show
+    await expect(page.getByRole('region', { name: 'Core' }).getByRole('article')).toHaveCount(10)
 
-    await page.goto('/produk')
+    await page.goto('/produk?g=men&line=graphic&tech=zootopia')
     await settled(page)
-    await page.getByRole('button', { name: 'Men', exact: true }).click()
-    await expect(page).toHaveURL(/\?g=men$/)
-    await page.getByRole('button', { name: /^Core/ }).click()
-    await expect(page).toHaveURL(/\?g=men&line=core$/)
-    await page.getByRole('button', { name: 'AEZY™', exact: true }).click()
-    await expect(page).toHaveURL(/\?g=men&line=core&tech=aezy$/)
-    await page.goBack()
-    await expect(page).toHaveURL(/\?g=men&line=core$/)
-    await page.goBack()
-    await expect(page).toHaveURL(/\?g=men$/)
+    await expect(page.locator('#produk-zootopia')).toBeInViewport()
+
+    // A key that no longer exists, or a broken value, opens the page at the top without an error
+    await page.goto('/produk?g=kids&line=x&tech=tidak-ada&cut=y')
+    await settled(page)
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
   })
 
-  test('query yang tidak valid dibersihkan ke tingkat valid terakhir', async ({ page }) => {
-    await page.goto('/produk?g=men&line=core&tech=meltwrap&cut=regular')
-    await settled(page)
-    await expect(page).toHaveURL(/\/produk\?g=men&line=core$/)
-    await page.goto('/produk?g=kids&line=core')
-    await settled(page)
-    await expect(page).toHaveURL(/\/produk$/)
-  })
-
-  test('keyboard penuh: Tab ke pilihan, Enter dan Space memilih', async ({ page }) => {
+  test('keyboard: dari nama tech, Tab menuju tombol beli potongan pertama', async ({ page }) => {
     await page.goto('/produk')
     await settled(page)
-    const men = page.getByRole('button', { name: 'Men', exact: true })
-    await men.focus()
-    await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/\?g=men$/)
-    const core = page.getByRole('button', { name: /^Core/ })
-    await core.focus()
-    await page.keyboard.press('Space')
-    await expect(page).toHaveURL(/\?g=men&line=core$/)
-    // The trail is a row of buttons too: back to the gender level from the keyboard
-    const genderStep = page.getByRole('button', { name: /^01 Men\s*, ubah gender$/ })
-    await genderStep.focus()
-    await expect(genderStep).toBeFocused()
-    await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/\/produk$/)
+    const card = page.getByRole('article', { name: 'AEZY™', exact: true })
+    await card.getByRole('link', { name: 'AEZY™', exact: true }).focus()
+    await page.keyboard.press('Tab')
+    await expect(card.getByRole('link', { name: /^Beli di Shopee, Regular AEZY™/ })).toBeFocused()
   })
 
   test('versi Inggris memakai Cut dan label kanal', async ({ page }) => {
-    await page.goto('/en/produk?g=men&line=core&tech=aezy')
+    await page.goto('/en/produk')
     await settled(page)
-    await expect(page.getByRole('heading', { name: '04 Choose a cut' })).toBeVisible()
-    await expect(page.locator('article').getByRole('link', { name: /^Buy on Shopee/ })).toHaveCount(
-      2,
+    const card = page.getByRole('article', { name: 'AEZY™', exact: true })
+    await expect(card.getByText('Available cuts')).toBeVisible()
+    await expect(card.getByRole('link', { name: /^Buy on Shopee/ })).toHaveCount(2)
+    await expect(page.getByRole('article', { name: 'THERCO™', exact: true })).toContainText(
+      'No cut options',
     )
   })
 })
@@ -188,9 +174,9 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
         baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5175',
       })
       const pub = await visitor.newPage()
-      await pub.goto('/produk?g=men&line=core&tech=aezy')
+      await pub.goto('/produk')
       await settled(pub)
-      const card = pub.locator('article')
+      const card = pub.getByRole('article', { name: 'AEZY™', exact: true })
       await expect(card.getByRole('link', { name: /^Beli di toko NVM, Regular/ })).toHaveAttribute(
         'href',
         SHOPIFY_REGULAR,
@@ -277,12 +263,11 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
         baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5175',
       })
       const pub = await visitor.newPage()
-      await pub.goto('/produk?g=women&line=core')
+      await pub.goto('/produk')
       await settled(pub)
-      await expect(pub.getByRole('group', { name: 'Pilih tech' }).getByRole('button')).toHaveText([
-        'CURFLEX™',
-        'FLEXE™',
-      ])
+      await expect(
+        pub.getByRole('article', { name: 'FLEXE™', exact: true }).locator('.spec-label').first(),
+      ).toHaveText('Men, Women')
       await visitor.close()
 
       await page.goto('/admin/audit')
@@ -299,7 +284,7 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
   })
 })
 
-test.describe('AC-30, AC-31 pemilih di dua tema dan dua bahasa', () => {
+test.describe('AC-30, AC-31 Produk, Teknologi, dan Size di dua tema dan dua bahasa', () => {
   test.describe.configure({ timeout: 240_000 })
   for (const theme of THEMES) {
     test(`tanpa scroll halaman, target 44 px, axe bersih, tema ${theme}`, async ({ page }) => {
@@ -308,8 +293,8 @@ test.describe('AC-30, AC-31 pemilih di dua tema dan dua bahasa', () => {
       for (const width of [320, 375, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 })
         for (const route of [
-          '/produk?g=men&line=core&tech=aezy&cut=regular',
-          '/en/produk?g=women&line=graphic',
+          '/produk',
+          '/en/produk',
           '/teknologi',
           '/en/teknologi',
           '/size?g=men',

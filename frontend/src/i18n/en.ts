@@ -20,7 +20,7 @@ export const en: Messages = {
     product: {
       title: 'Products',
       description:
-        'Choose NVM products by gender, the Core or Graphic line, tech or collab, then cut.',
+        'The NVM Core and Graphic lines. Core by tech and cut, Graphic from the list of licensed character collabs.',
     },
     b2b: {
       title: 'B2B',
@@ -227,38 +227,18 @@ export const en: Messages = {
     title: 'Core and Graphic',
     lead: (store: string) =>
       `Core is chosen by tech and cut. Graphic is chosen by collab. Prices and stock always follow ${store}.`,
-    levels: {
-      g: 'Gender',
-      line: 'Line',
-      tech: 'Tech',
-      collab: 'Collab',
-      cut: 'Cut',
-    },
-    choose: {
-      g: 'Choose a gender',
-      line: 'Choose a line',
-      tech: 'Choose a tech',
-      collab: 'Choose a collab',
-      cut: 'Choose a cut',
-    },
     lines: {
       core: 'Every product except collabs.',
       graphic: 'Licensed character collab products.',
     },
-    trail: 'Product choices',
-    change: (level: string) => `change ${level.toLowerCase()}`,
-    loading: 'Loading products',
-    empty: 'There are no products for this choice yet',
-    emptyBody: 'Another option on the previous level may have some.',
-    back: 'Back to the previous choice',
+    techLoading: 'Loading techs',
+    techEmpty: 'The tech list is not available yet',
+    collabLoading: 'Loading collabs',
+    collabEmpty: 'The collab list is not available yet',
     cuts: 'Available cuts',
     noCut: 'No cut options',
     noLink: 'No buy link yet',
     buyLabel: (buy: string, item: string) => `${buy}, ${item}`,
-    others: {
-      tech: 'Other techs',
-      collab: 'Other collabs',
-    },
     comingSoon: 'Coming soon',
   },
 

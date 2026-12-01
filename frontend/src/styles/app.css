@@ -127,7 +127,7 @@
     }
   }
 
-  /* One choice in a row of options: the Teknologi filters, the Produk picker, the Lab index */
+  /* One choice in a row of options: the Teknologi, Beranda, and Size filters */
   .choice {
     flex: none;
     min-height: 44px;

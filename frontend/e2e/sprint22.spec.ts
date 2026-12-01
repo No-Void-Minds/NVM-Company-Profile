@@ -2,28 +2,32 @@ import { adminPage, expect, horizontalOverflow, settled, test, THEMES, useTheme 
 
 // Phone layouts from the Sprint 22 UX audit (docs/audit-sprint22.md)
 test.describe('Sprint 22 layout HP', () => {
-  test('Produk 375: kartu tech terpilih, setiap potongan terlihat', async ({ page }) => {
+  test('Produk 375: kartu tech, setiap potongan terlihat', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
-    await page.goto('/produk?g=men&line=core&tech=aezy')
+    await page.goto('/produk')
     await settled(page)
-    const card = page.locator('article')
+    const card = page.getByRole('article', { name: 'AEZY™', exact: true })
     await expect(card.getByRole('link', { name: /^Beli di Shopee, Regular/ })).toBeVisible()
     await expect(card.getByRole('link', { name: /^Beli di Shopee, Polo/ })).toBeVisible()
     // Fitted has no link yet and still shows, with a visible mark
     const fitted = card.locator('li').filter({ hasText: 'Fitted' })
     await expect(fitted.getByText('Belum ada link beli')).toBeVisible()
-    await page.goto('/produk?g=men&line=core&tech=therco')
-    await settled(page)
-    await expect(page.locator('article')).toContainText('Tanpa pilihan potongan')
+    await expect(page.getByRole('article', { name: 'THERCO™', exact: true })).toContainText(
+      'Tanpa pilihan potongan',
+    )
   })
 
-  // FR-180: a long row of choices scrolls inside its box, never the page
-  test('Produk 320: baris pilihan tech bergeser di wadahnya sendiri', async ({ page }) => {
+  test('Produk 320: kartu tech satu kolom, tombol beli muat tanpa scroll halaman', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 320, height: 800 })
-    await page.goto('/produk?g=men&line=core')
+    await page.goto('/produk')
     await settled(page)
-    const row = page.getByRole('group', { name: 'Pilih tech' })
-    expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+    const button = page
+      .getByRole('article', { name: 'FORMLOCK™', exact: true })
+      .getByRole('link', { name: /^Beli di Shopee, Oversized/ })
+    const box = await button.boundingBox()
+    expect(box && box.x + box.width).toBeLessThanOrEqual(320)
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
   })
 
@@ -112,7 +116,7 @@ test.describe('Sprint 22 layout HP', () => {
       for (const width of [320, 375, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 })
         for (const route of [
-          '/produk?g=men&line=core&tech=aezy',
+          '/produk',
           '/size?g=men&tech=aezy&fit=Regular',
           '/b2b',
           '/admin/inquiry',

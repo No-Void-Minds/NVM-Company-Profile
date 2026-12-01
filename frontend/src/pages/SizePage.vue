@@ -11,8 +11,14 @@ import SizeRuler from '@/components/SizeRuler.vue'
 import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
-import { GENDERS, isGender } from '@/composables/productPicker'
-import { sizeChartKey, techLink, techName, whatsappUrl } from '@/composables/site'
+import {
+  GENDERS,
+  isGender,
+  sizeChartKey,
+  techLink,
+  techName,
+  whatsappUrl,
+} from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
 import { useI18n } from '@/i18n'
 import {

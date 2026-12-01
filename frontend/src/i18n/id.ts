@@ -21,7 +21,7 @@ export const id = {
     product: {
       title: 'Produk',
       description:
-        'Pilih produk NVM menurut gender, lini Core atau Graphic, tech atau collab, lalu potongan.',
+        'Lini Core dan Graphic NVM. Core per tech dan potongan, Graphic dari daftar collab karakter berlisensi.',
     },
     b2b: {
       title: 'B2B',
@@ -234,39 +234,18 @@ export const id = {
     title: 'Core dan Graphic',
     lead: (store: string) =>
       `Core dipilih dari tech dan potongan. Graphic dipilih dari collab. Harga dan stok selalu mengikuti ${store}.`,
-    // The four levels of the picker (FR-142), in query order g, line, tech, cut
-    levels: {
-      g: 'Gender',
-      line: 'Lini',
-      tech: 'Tech',
-      collab: 'Collab',
-      cut: 'Potongan',
-    },
-    choose: {
-      g: 'Pilih gender',
-      line: 'Pilih lini',
-      tech: 'Pilih tech',
-      collab: 'Pilih collab',
-      cut: 'Pilih potongan',
-    },
     lines: {
       core: 'Semua produk selain collab.',
       graphic: 'Produk collab karakter berlisensi.',
     },
-    trail: 'Pilihan produk',
-    change: (level: string) => `ubah ${level.toLowerCase()}`,
-    loading: 'Memuat produk',
-    empty: 'Belum ada produk untuk pilihan ini',
-    emptyBody: 'Pilihan lain di tingkat sebelumnya mungkin punya isi.',
-    back: 'Kembali ke pilihan sebelumnya',
+    techLoading: 'Memuat daftar tech',
+    techEmpty: 'Daftar tech belum tersedia',
+    collabLoading: 'Memuat daftar collab',
+    collabEmpty: 'Daftar collab belum tersedia',
     cuts: 'Potongan tersedia',
     noCut: 'Tanpa pilihan potongan',
     noLink: 'Belum ada link beli',
     buyLabel: (buy: string, item: string) => `${buy}, ${item}`,
-    others: {
-      tech: 'Tech lain',
-      collab: 'Collab lain',
-    },
     comingSoon: 'Coming soon',
   },
 

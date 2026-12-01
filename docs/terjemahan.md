@@ -17,7 +17,7 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `meta.tech.title` | Technology | Teknologi |
 | `meta.tech.description` | The index of {count} NVM material systems. Filter by your day and gender, then see the features and cuts available. | Index {count} material system NVM. Saring berdasarkan kebutuhan harianmu dan gender, lalu lihat fitur dan potongan yang tersedia. |
 | `meta.product.title` | Products | Produk |
-| `meta.product.description` | Choose NVM products by gender, the Core or Graphic line, tech or collab, then cut. | Pilih produk NVM menurut gender, lini Core atau Graphic, tech atau collab, lalu potongan. |
+| `meta.product.description` | The NVM Core and Graphic lines. Core by tech and cut, Graphic from the list of licensed character collabs. | Lini Core dan Graphic NVM. Core per tech dan potongan, Graphic dari daftar collab karakter berlisensi. |
 | `meta.b2b.title` | B2B | B2B |
 | `meta.b2b.description` | Two ways to work with NVM: Wholesale for stores and resellers, Collaboration for brands, communities, and teams. Send an inquiry through the form. | Dua jalur kerja sama dengan NVM: Wholesale untuk toko dan reseller, Collaboration untuk brand, komunitas, dan tim. Kirim inquiry lewat formulir. |
 | `meta.gallery.title` | Gallery | Galeri |
@@ -219,30 +219,16 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `product.number` | Products | Produk |
 | `product.title` | Core and Graphic | Core dan Graphic |
 | `product.lead` | Core is chosen by tech and cut. Graphic is chosen by collab. Prices and stock always follow {store}. | Core dipilih dari tech dan potongan. Graphic dipilih dari collab. Harga dan stok selalu mengikuti {store}. |
-| `product.levels.g` | Gender | Gender |
-| `product.levels.line` | Line | Lini |
-| `product.levels.tech` | Tech | Tech |
-| `product.levels.collab` | Collab | Collab |
-| `product.levels.cut` | Cut | Potongan |
-| `product.choose.g` | Choose a gender | Pilih gender |
-| `product.choose.line` | Choose a line | Pilih lini |
-| `product.choose.tech` | Choose a tech | Pilih tech |
-| `product.choose.collab` | Choose a collab | Pilih collab |
-| `product.choose.cut` | Choose a cut | Pilih potongan |
 | `product.lines.core` | Every product except collabs. | Semua produk selain collab. |
 | `product.lines.graphic` | Licensed character collab products. | Produk collab karakter berlisensi. |
-| `product.trail` | Product choices | Pilihan produk |
-| `product.change` | change {level} | ubah {level} |
-| `product.loading` | Loading products | Memuat produk |
-| `product.empty` | There are no products for this choice yet | Belum ada produk untuk pilihan ini |
-| `product.emptyBody` | Another option on the previous level may have some. | Pilihan lain di tingkat sebelumnya mungkin punya isi. |
-| `product.back` | Back to the previous choice | Kembali ke pilihan sebelumnya |
+| `product.techLoading` | Loading techs | Memuat daftar tech |
+| `product.techEmpty` | The tech list is not available yet | Daftar tech belum tersedia |
+| `product.collabLoading` | Loading collabs | Memuat daftar collab |
+| `product.collabEmpty` | The collab list is not available yet | Daftar collab belum tersedia |
 | `product.cuts` | Available cuts | Potongan tersedia |
 | `product.noCut` | No cut options | Tanpa pilihan potongan |
 | `product.noLink` | No buy link yet | Belum ada link beli |
 | `product.buyLabel` | {buy}, {item} | {buy}, {item} |
-| `product.others.tech` | Other techs | Tech lain |
-| `product.others.collab` | Other collabs | Collab lain |
 | `product.comingSoon` | Coming soon | Coming soon |
 
 ## b2b

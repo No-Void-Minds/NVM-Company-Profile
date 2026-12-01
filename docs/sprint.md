@@ -41,6 +41,7 @@ Acuan kebutuhan: SRS v1.3 (`docs/SRS-NVM-CompanyProfile-v1.3.docx`). Bagian 15 (
 | 25 | v1.3: penghapusan copy D-03, judul Beranda, halaman Brand, JSON-LD, admin Pengaturan saklar dan host, Katalog gender dan link Shopify | M | selesai |
 | 26 | v1.3: pengujian menyeluruh AC-01 sampai AC-33 dan Delivery Gate | M | selesai (commit oleh user) |
 | 27 | v1.3: deploy ke VM (backup, git pull, migrate up 0006, compose up --build, cek ulang) | M | belum |
+| 28 | v1.3.1: Produk kembali landing (semua tech dan collab sekaligus, label gender), pemilih bertingkat dihapus | S | selesai (commit oleh user) |
 
 ---
 
@@ -267,6 +268,13 @@ Setelah itu: `check.sh`, build, Playwright dev dan produksi dengan test baru, ax
 ## Sprint 27: Deploy (v1.3)
 
 Backup, `git pull`, `migrate up` (0006) ke `nvm_compro`, `compose up -d --build` untuk backend dan frontend, cek ulang situs publik dan admin.
+
+## Sprint 28: Produk kembali landing (v1.3.1)
+
+1. Produk menampilkan semua tech yang tampil (Core, dengan swatch, potongan, dan tombol beli sesuai saklar) lalu semua collab (Graphic), masing-masing dengan label Men atau Women. State loading, kosong, error per section.
+2. Link lama `?tech=<key>` menggulir ke item itu setelah data tampil, `g`, `line`, `cut` diabaikan.
+3. Pemilih bertingkat, `productPicker.ts` dan test-nya, serta kunci kamus pemilih dihapus. Filter gender Teknologi, Beranda, Size tetap.
+4. AC-25 dan AC-26 baru di `e2e/v13.spec.ts`, Playwright dan axe lokal, data uji dibersihkan.
 
 ## Pekerjaan berikutnya
 
@@ -556,3 +564,12 @@ Delivery Gate anti-slop Sprint 26:
 | R-19 gerak | PASS | Transisi 160 ms hanya di baris pilihan, `transition: none` saat reduced motion |
 | R-03 mobile, R-32 keyboard, R-34 dua tema, AC-30, AC-31 | PASS | `e2e/v13.spec.ts` lolos di dev dan build produksi: lebar 320, 375, 768, 1024, 1440, tema light dan dark, ID dan EN, overflow horizontal 0, target di bawah 44 px 0, axe 0 pelanggaran, Tab lalu Enter dan Space di pemilih |
 | R-35 dijalankan dan diklik | PASS | Playwright mengeklik pemilih, saklar admin (AC-27 sampai AC-29), dan tombol beli di server dev dan build produksi lokal |
+
+### Sprint 28
+
+- Dibuat: Produk sebagai landing (FR-142 v1.3.1). Core berupa kartu per tech (swatch, nama ke Lab, label gender, tagline, potongan dengan tombol beli per kanal atau "Belum ada link beli"), satu kolom di HP, dua kolom mulai 768 px. Graphic berupa daftar collab dengan label gender, Coming soon, atau tombol beli. Setiap item `article` ber-id `produk-<key>`.
+- Link lama: `?tech=` dibaca setelah data tampil lalu `scrollIntoView`, query tidak pernah dirender, jadi prerender dan render pertama tetap sama. Key yang tidak ada atau `g=kids` membuka halaman di atas tanpa error.
+- Dihapus: `productPicker.ts` dan test-nya (13 tes Vitest), CSS pemilih di `ProductPage.vue`, kunci kamus `levels`, `choose`, `trail`, `change`, `loading`, `empty`, `emptyBody`, `back`, `others`. `GENDERS` dan `isGender` pindah ke `composables/site.ts` (Teknologi, Beranda, Size, Katalog hanya ganti baris import). Kelas `.choice` di `app.css` tetap karena dipakai filter gender.
+- Keputusan: `docs/SRS-NVM-CompanyProfile-v1.3.docx` di repo masih teks 1.3 (FR-142 pemilih), jadi AC-25 dan AC-26 baru ditulis dari instruksi sprint: AC-25 semua tech dan collab tampil sekaligus dengan label gender, AC-26 `?tech=` menggulir ke item, query lain diabaikan. Deskripsi meta Produk ditulis ulang tanpa pemilih, kunci baru `techLoading`, `techEmpty`, `collabLoading`, `collabEmpty` memakai teks v1.2.
+- Test: spec lama disesuaikan ke `getByRole('article', { name })`. Test hover swatch kini mengambil frame diam setelah satu peragaan, karena kanvas sebesar ini mulai di GPU dan pembacaan pertama memindahnya ke CPU dengan antialias sedikit berbeda (dibuktikan dengan probe, bukan bentol aplikasi).
+- Hasil: `check.sh` lolos (Vitest 113), build bersih, Playwright dev 149 lolos (30 khusus produksi), build produksi 179/179 (lebar 320 sampai 1440, dua tema, dua bahasa, axe 0, target 44 px). Pembersihan data uji: semua kolom cek 0.
