@@ -28,11 +28,13 @@ type AuditLog struct {
 }
 
 type Collab struct {
-	Key       string  `json:"key"`
-	Name      string  `json:"name"`
-	Available bool    `json:"available"`
-	Sort      int32   `json:"sort"`
-	Url       *string `json:"url"`
+	Key        string   `json:"key"`
+	Name       string   `json:"name"`
+	Available  bool     `json:"available"`
+	Sort       int32    `json:"sort"`
+	Url        *string  `json:"url"`
+	Genders    []string `json:"genders"`
+	UrlShopify *string  `json:"url_shopify"`
 }
 
 type GalleryItem struct {
@@ -109,6 +111,7 @@ type Tech struct {
 	OnRack          bool     `json:"on_rack"`
 	Sort            int32    `json:"sort"`
 	Visible         bool     `json:"visible"`
+	Genders         []string `json:"genders"`
 }
 
 type TechI18n struct {
@@ -125,6 +128,7 @@ type TechLink struct {
 	Fit     *string `json:"fit"`
 	Url     string  `json:"url"`
 	Sort    int32   `json:"sort"`
+	Channel string  `json:"channel"`
 }
 
 type Testimonial struct {

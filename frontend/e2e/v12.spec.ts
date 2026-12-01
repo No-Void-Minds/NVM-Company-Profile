@@ -156,7 +156,7 @@ test.describe('AC-19 dua bahasa', () => {
     await page.getByRole('link', { name: /Read this page in English/ }).click()
     await expect(page).toHaveURL(/\/en\/size\?tech=curflex&fit=Fitted$/)
     await settled(page)
-    await expect(page.getByLabel('Fit', { exact: true })).toHaveValue('Fitted')
+    await expect(page.getByLabel('Cut', { exact: true })).toHaveValue('Fitted')
   })
 
   test.describe('FR-110 browser berbahasa Inggris tidak dialihkan', () => {
@@ -225,32 +225,41 @@ test.describe('AC-21 prerender dan sitemap', () => {
 })
 
 test.describe('AC-22 swatch', () => {
-  // Home has no swatch strip, the Produk rows carry all 10 swatches
-  async function rowImages(page: import('@playwright/test').Page) {
-    return page
-      .locator('tr[data-swatch-host] canvas')
-      .evaluateAll((all) => all.map((c) => (c as HTMLCanvasElement).toDataURL()))
+  // Produk shows the 9 men techs on the Men Core card and list, CURFLEX on the Women one
+  async function swatchImages(page: import('@playwright/test').Page) {
+    const images: string[] = []
+    for (const path of [
+      '/produk?g=men&line=core&tech=aezy',
+      '/produk?g=women&line=core&tech=curflex',
+    ]) {
+      await page.goto(path)
+      await settled(page)
+      images.push(
+        ...(await page
+          .locator('[data-swatch-host] canvas')
+          .evaluateAll((all) => all.map((c) => (c as HTMLCanvasElement).toDataURL()))),
+      )
+    }
+    return images
   }
 
   test('10 swatch berbeda di kedua tema', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/produk')
-    await settled(page)
-    const light = await rowImages(page)
+    const light = await swatchImages(page)
     expect(light).toHaveLength(10)
     expect(new Set(light).size).toBe(10)
     await page.getByRole('button', { name: 'Tema gelap' }).click()
     await page.waitForTimeout(100)
-    const dark = await rowImages(page)
+    const dark = await swatchImages(page)
     expect(new Set(dark).size).toBe(10)
     expect(dark[0]).not.toBe(light[0])
   })
 
   test('hover memperagakan sekali lalu kembali diam', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/produk')
+    await page.goto('/produk?g=men&line=core&tech=aezy')
     await settled(page)
-    const link = page.locator('tr[data-swatch-host]').first()
+    const link = page.locator('.other-row[data-swatch-host]').first()
     const rest = await link.evaluate(canvasImage, 'canvas')
     await link.hover()
     await page.waitForTimeout(500)
@@ -317,9 +326,9 @@ test.describe('AC-22 swatch', () => {
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 900 })
-      await page.goto('/produk')
+      await page.goto('/produk?g=men&line=core&tech=aezy')
       await settled(page)
-      const link = page.locator('tr[data-swatch-host]').first()
+      const link = page.locator('.other-row[data-swatch-host]').first()
       const rest = await link.evaluate(canvasImage, 'canvas')
       await link.hover()
       await page.waitForTimeout(300)

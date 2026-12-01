@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -205,7 +206,12 @@ func queryName(sql string) string {
 	return strings.Fields(sql)[2]
 }
 
-func (f fakeDB) Exec(context.Context, string, ...any) (pgconn.CommandTag, error) {
+// execLog keeps the statements and arguments of every Exec, so a test can see an audit row
+// being written. Tests in this package run one at a time.
+var execLog []string
+
+func (f fakeDB) Exec(_ context.Context, sql string, args ...any) (pgconn.CommandTag, error) {
+	execLog = append(execLog, fmt.Sprint(queryName(sql), args))
 	return pgconn.NewCommandTag("DELETE 1"), nil
 }
 
@@ -213,19 +219,29 @@ func (f fakeDB) Query(_ context.Context, sql string, _ ...any) (pgx.Rows, error)
 	return &fakeRows{items: f[queryName(sql)], at: -1}, nil
 }
 
-// QueryRow returns the struct row whose first column equals one of the arguments. Queries
-// without arguments and one-column rows (a RETURNING code) get the first row.
+// QueryRow returns the struct row whose key (a string or UUID first column) equals one of the
+// arguments. Queries without arguments, one-column rows (a RETURNING code), and aggregate rows
+// such as lab stats get the first row.
 func (f fakeDB) QueryRow(_ context.Context, sql string, args ...any) pgx.Row {
 	for _, item := range f[queryName(sql)] {
-		if len(args) == 0 || reflect.ValueOf(item).Kind() != reflect.Struct || slices.Contains(args, firstColumn(item)) {
+		key, keyed := rowKey(item)
+		if len(args) == 0 || !keyed || slices.Contains(args, key) {
 			return fakeRow{item}
 		}
 	}
 	return fakeRow{nil}
 }
 
-func firstColumn(item any) any {
-	return reflect.ValueOf(item).Field(0).Interface()
+func rowKey(item any) (any, bool) {
+	v := reflect.ValueOf(item)
+	if v.Kind() != reflect.Struct {
+		return nil, false
+	}
+	switch key := v.Field(0).Interface().(type) {
+	case string, uuid.UUID:
+		return key, true
+	}
+	return nil, false
 }
 
 type fakeRow struct{ item any }
@@ -285,8 +301,15 @@ func seedDB(t *testing.T) fakeDB {
 	db := fakeDB{
 		"GetLabStats":   {sqlc.GetLabStatsRow{Systems: 10, OnRack: 0}},
 		"CreateInquiry": {"B2B-TEST00"},
-		"GetSetting":    {sqlc.SiteSetting{Key: passwordGateKey, Value: []byte(`{"enabled":false}`), UpdatedAt: now}},
-		"SaveSetting":   {sqlc.SiteSetting{Key: passwordGateKey, Value: []byte(`{"enabled":true}`), UpdatedAt: now}},
+		"GetSetting": {
+			sqlc.SiteSetting{Key: passwordGateKey, Value: []byte(`{"enabled":false}`), UpdatedAt: now},
+			sqlc.SiteSetting{Key: shopifyHostKey, Value: []byte(`{"host":"novoidminds.id"}`), UpdatedAt: now},
+		},
+		"SaveSetting": {
+			sqlc.SiteSetting{Key: passwordGateKey, Value: []byte(`{"enabled":true}`), UpdatedAt: now},
+			sqlc.SiteSetting{Key: buyChannelKey, Value: []byte(`{"channel":"shopify"}`), UpdatedAt: now},
+			sqlc.SiteSetting{Key: shopifyHostKey, Value: []byte(`{"host":"novoidminds.com"}`), UpdatedAt: now},
+		},
 		"ListAuditLog":  {sqlc.ListAuditLogRow{ID: 1, Action: "update", Entity: "techs", EntityID: "aezy", At: now}},
 		"ListInquiries": {testInquiry(now)},
 		"GetInquiry":    {testInquiry(now)},
@@ -296,6 +319,8 @@ func seedDB(t *testing.T) fakeDB {
 		db["ListTechsByLang"] = append(db["ListTechsByLang"], tech)
 	}
 	for _, link := range links {
+		// The seed predates channels, the database default is shopee
+		link.Channel = "shopee"
 		db["ListTechLinks"] = append(db["ListTechLinks"], link)
 	}
 	for _, collab := range collabs {
@@ -337,13 +362,18 @@ func testInquiry(now time.Time) sqlc.Inquiry {
 
 func fakeServer(t *testing.T, db fakeDB) http.Handler {
 	t.Helper()
-	s, err := newServer(config.Config{GinMode: gin.TestMode, MediaDir: t.TempDir(), BrandEstYear: 2021,
+	return fakeServerGate(t, db, false)
+}
+
+func fakeServerGate(t *testing.T, db fakeDB, locked bool) http.Handler {
+	t.Helper()
+	s, err := newServer(config.Config{GinMode: gin.TestMode, MediaDir: t.TempDir(),
 		IPHashSalt: "uji", PublicBaseURL: "https://novoidminds.id"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	s.q = sqlc.New(db)
-	s.gateState = newGateState(func(context.Context) (bool, error) { return false, nil })
+	s.gateState = newGateState(func(context.Context) (bool, error) { return locked, nil })
 	stubSessions(s)
 	r, err := s.routes()
 	if err != nil {
@@ -388,6 +418,11 @@ func TestPublicResponsesMatchSpec(t *testing.T) {
 		{method: http.MethodGet, path: "/api/techs", want: http.StatusOK},
 		{method: http.MethodGet, path: "/api/techs?lang=en", want: http.StatusOK},
 		{method: http.MethodGet, path: "/api/techs?lang=fr", want: http.StatusBadRequest},
+		{method: http.MethodGet, path: "/api/techs?gender=women", want: http.StatusOK},
+		{method: http.MethodGet, path: "/api/techs?gender=kids", want: http.StatusBadRequest},
+		{method: http.MethodGet, path: "/api/collabs?gender=men", want: http.StatusOK},
+		{method: http.MethodGet, path: "/api/collabs?gender=", want: http.StatusBadRequest},
+		{method: http.MethodGet, path: "/api/lab-stats?gender=women", want: http.StatusOK},
 		{method: http.MethodGet, path: "/api/collabs", want: http.StatusOK},
 		{method: http.MethodGet, path: "/api/lab-stats", want: http.StatusOK},
 		{method: http.MethodGet, path: "/api/gallery?lang=en", want: http.StatusOK},
@@ -457,6 +492,17 @@ func TestAdminResponsesMatchSpec(t *testing.T) {
 		{method: http.MethodPut, path: "/api/admin/size-charts/aezy-regular", body: `{"title":""}`, admin: true, want: http.StatusBadRequest},
 		{method: http.MethodDelete, path: "/api/admin/size-charts/aezy-regular", admin: true, want: http.StatusNoContent},
 		{method: http.MethodPut, path: "/api/admin/settings/password-gate", body: `{"enabled":true}`, admin: true, want: http.StatusOK},
+		{method: http.MethodGet, path: "/api/admin/settings/shopify-missing", admin: true, want: http.StatusOK},
+		{method: http.MethodPut, path: "/api/admin/settings/buy-channel", body: `{"channel":"shopify"}`, admin: true, want: http.StatusOK},
+		{method: http.MethodPut, path: "/api/admin/settings/buy-channel", body: `{"channel":"tokopedia"}`, admin: true, want: http.StatusBadRequest},
+		{method: http.MethodPut, path: "/api/admin/settings/shopify-host", body: `{"host":"novoidminds.com"}`, admin: true, want: http.StatusOK},
+		{method: http.MethodPut, path: "/api/admin/settings/shopify-host", body: `{"host":"https://novoidminds.com/"}`, admin: true, want: http.StatusBadRequest},
+		{method: http.MethodPatch, path: "/api/admin/collabs/marvel", body: `{"genders":["women"]}`, admin: true, want: http.StatusOK},
+		{method: http.MethodPatch, path: "/api/admin/collabs/marvel", body: `{"genders":[]}`, admin: true, want: http.StatusBadRequest},
+		{method: http.MethodPatch, path: "/api/admin/collabs/marvel", body: `{"url_shopify":"https://novoidminds.id/collections/marvel"}`, admin: true, want: http.StatusOK},
+		{method: http.MethodPatch, path: "/api/admin/collabs/marvel", body: `{"url_shopify":"https://evil.example/collections/marvel"}`, admin: true, want: http.StatusBadRequest},
+		{method: http.MethodPatch, path: "/api/admin/techs/aezy", body: `{"genders":["kids"]}`, admin: true, want: http.StatusBadRequest},
+		{method: http.MethodPut, path: "/api/admin/settings/buy-channel", body: `{"channel":"shopify"}`, headers: map[string]string{"Cookie": auth.CookieName + "=" + validToken}, want: http.StatusForbidden},
 		{method: http.MethodPost, path: "/api/admin/gallery", admin: true, want: http.StatusBadRequest},
 		{method: http.MethodDelete, path: "/api/admin/gallery/bukan-uuid", admin: true, want: http.StatusNotFound},
 		{method: http.MethodPost, path: "/api/admin/login", body: "{", want: http.StatusBadRequest},

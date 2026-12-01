@@ -1,3 +1,7 @@
+export type Gender = 'men' | 'women'
+// Where a buy button leads, the API says it per link so the label can follow (FR-154)
+export type Channel = 'shopee' | 'shopify'
+
 export interface Tech {
   key: string
   name: string
@@ -13,13 +17,16 @@ export interface Tech {
   on_rack: boolean
   visible: boolean
   sort: number
-  // Shopee product links in fit order. fit null is the one link of a tech without fits.
+  genders: Gender[]
+  // Buy links in fit order. fit null is the one link of a tech without fits. The public API sends
+  // one per fit chosen by the buy switch, the admin API every stored link of both channels.
   links: TechLink[]
 }
 
 export interface TechLink {
   fit: string | null
   url: string
+  channel: Channel
 }
 
 export interface Collab {
@@ -27,13 +34,25 @@ export interface Collab {
   name: string
   available: boolean
   sort: number
+  genders: Gender[]
+  // Chosen by the buy switch, null when neither channel has a link
   url: string | null
+  channel: Channel | null
+}
+
+export interface AdminCollab {
+  key: string
+  name: string
+  available: boolean
+  sort: number
+  genders: Gender[]
+  url: string | null
+  url_shopify: string | null
 }
 
 export interface LabStats {
   systems: number
   on_rack: number
-  est_year: number
 }
 
 export interface ImageSet {
@@ -138,6 +157,30 @@ export interface GateSetting {
   enabled: boolean
   updated_at: string
   updated_by: string | null
+}
+
+export interface ChannelSetting {
+  channel: Channel
+  updated_at: string
+  updated_by: string | null
+}
+
+export interface HostSetting {
+  host: string
+  updated_at: string
+  updated_by: string | null
+}
+
+export interface SiteSettings {
+  password_gate: GateSetting
+  buy_channel: ChannelSetting
+  shopify_host: HostSetting
+}
+
+export interface ShopifyMissing {
+  techs: number
+  collabs: number
+  total: number
 }
 
 export interface AdminSession {

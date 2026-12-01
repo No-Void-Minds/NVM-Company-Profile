@@ -63,7 +63,8 @@ func (q *Queries) CreateGalleryItem(ctx context.Context, arg CreateGalleryItemPa
 }
 
 const createTechLink = `-- name: CreateTechLink :exec
-INSERT INTO tech_links (tech_key, fit, url, sort) VALUES ($1, $2, $3, $4)
+INSERT INTO tech_links (tech_key, fit, url, sort, channel)
+VALUES ($1, $2, $3, $4, $5)
 `
 
 type CreateTechLinkParams struct {
@@ -71,6 +72,7 @@ type CreateTechLinkParams struct {
 	Fit     *string `json:"fit"`
 	Url     string  `json:"url"`
 	Sort    int32   `json:"sort"`
+	Channel string  `json:"channel"`
 }
 
 func (q *Queries) CreateTechLink(ctx context.Context, arg CreateTechLinkParams) error {
@@ -79,6 +81,7 @@ func (q *Queries) CreateTechLink(ctx context.Context, arg CreateTechLinkParams) 
 		arg.Fit,
 		arg.Url,
 		arg.Sort,
+		arg.Channel,
 	)
 	return err
 }
@@ -204,7 +207,8 @@ func (q *Queries) GetGalleryItem(ctx context.Context, id uuid.UUID) (GalleryItem
 }
 
 const getLabStats = `-- name: GetLabStats :one
-SELECT count(*) AS systems, count(*) FILTER (WHERE on_rack) AS on_rack FROM techs WHERE visible
+SELECT count(*) AS systems, count(*) FILTER (WHERE on_rack) AS on_rack FROM techs
+WHERE visible AND ($1::text IS NULL OR $1::text = ANY (genders))
 `
 
 type GetLabStatsRow struct {
@@ -212,8 +216,8 @@ type GetLabStatsRow struct {
 	OnRack  int64 `json:"on_rack"`
 }
 
-func (q *Queries) GetLabStats(ctx context.Context) (GetLabStatsRow, error) {
-	row := q.db.QueryRow(ctx, getLabStats)
+func (q *Queries) GetLabStats(ctx context.Context, gender *string) (GetLabStatsRow, error) {
+	row := q.db.QueryRow(ctx, getLabStats, gender)
 	var i GetLabStatsRow
 	err := row.Scan(&i.Systems, &i.OnRack)
 	return i, err
@@ -238,7 +242,7 @@ func (q *Queries) GetSizeChart(ctx context.Context, key string) (SizeChart, erro
 }
 
 const getTech = `-- name: GetTech :one
-SELECT key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, sort, visible FROM techs WHERE key = $1
+SELECT key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, sort, visible, genders FROM techs WHERE key = $1
 `
 
 func (q *Queries) GetTech(ctx context.Context, key string) (Tech, error) {
@@ -259,6 +263,7 @@ func (q *Queries) GetTech(ctx context.Context, key string) (Tech, error) {
 		&i.OnRack,
 		&i.Sort,
 		&i.Visible,
+		&i.Genders,
 	)
 	return i, err
 }
@@ -364,11 +369,13 @@ func (q *Queries) ListAllTestimonials(ctx context.Context) ([]Testimonial, error
 }
 
 const listCollabs = `-- name: ListCollabs :many
-SELECT key, name, available, sort, url FROM collabs ORDER BY sort
+SELECT key, name, available, sort, url, genders, url_shopify FROM collabs
+WHERE $1::text IS NULL OR $1::text = ANY (genders)
+ORDER BY sort
 `
 
-func (q *Queries) ListCollabs(ctx context.Context) ([]Collab, error) {
-	rows, err := q.db.Query(ctx, listCollabs)
+func (q *Queries) ListCollabs(ctx context.Context, gender *string) ([]Collab, error) {
+	rows, err := q.db.Query(ctx, listCollabs, gender)
 	if err != nil {
 		return nil, err
 	}
@@ -382,6 +389,8 @@ func (q *Queries) ListCollabs(ctx context.Context) ([]Collab, error) {
 			&i.Available,
 			&i.Sort,
 			&i.Url,
+			&i.Genders,
+			&i.UrlShopify,
 		); err != nil {
 			return nil, err
 		}
@@ -472,7 +481,7 @@ func (q *Queries) ListSizeCharts(ctx context.Context) ([]SizeChart, error) {
 }
 
 const listTechLinks = `-- name: ListTechLinks :many
-SELECT tech_key, fit, url, sort FROM tech_links ORDER BY tech_key, sort
+SELECT tech_key, fit, url, sort, channel FROM tech_links ORDER BY tech_key, sort
 `
 
 func (q *Queries) ListTechLinks(ctx context.Context) ([]TechLink, error) {
@@ -489,6 +498,7 @@ func (q *Queries) ListTechLinks(ctx context.Context) ([]TechLink, error) {
 			&i.Fit,
 			&i.Url,
 			&i.Sort,
+			&i.Channel,
 		); err != nil {
 			return nil, err
 		}
@@ -506,16 +516,18 @@ SELECT t.key, t.name, t.family, t.generation, t.needs,
        COALESCE(i.sub, t.sub)::text AS sub,
        COALESCE(i.description, t.description)::text AS description,
        COALESCE(i.chips, t.chips)::text[] AS chips,
-       t.fits, t.technology_label, t.on_rack, t.visible, t.sort
+       t.fits, t.technology_label, t.on_rack, t.visible, t.sort, t.genders
 FROM techs t
 LEFT JOIN tech_i18n i ON i.tech_key = t.key AND i.lang = $1::text
-WHERE t.visible OR $2::boolean
+WHERE (t.visible OR $2::boolean)
+  AND ($3::text IS NULL OR $3::text = ANY (t.genders))
 ORDER BY t.sort
 `
 
 type ListTechsByLangParams struct {
-	Lang          string `json:"lang"`
-	IncludeHidden bool   `json:"include_hidden"`
+	Lang          string  `json:"lang"`
+	IncludeHidden bool    `json:"include_hidden"`
+	Gender        *string `json:"gender"`
 }
 
 type ListTechsByLangRow struct {
@@ -533,11 +545,12 @@ type ListTechsByLangRow struct {
 	OnRack          bool     `json:"on_rack"`
 	Visible         bool     `json:"visible"`
 	Sort            int32    `json:"sort"`
+	Genders         []string `json:"genders"`
 }
 
 // Falls back to the techs columns, so a tech without a translation still shows (FR-113).
 func (q *Queries) ListTechsByLang(ctx context.Context, arg ListTechsByLangParams) ([]ListTechsByLangRow, error) {
-	rows, err := q.db.Query(ctx, listTechsByLang, arg.Lang, arg.IncludeHidden)
+	rows, err := q.db.Query(ctx, listTechsByLang, arg.Lang, arg.IncludeHidden, arg.Gender)
 	if err != nil {
 		return nil, err
 	}
@@ -560,6 +573,7 @@ func (q *Queries) ListTechsByLang(ctx context.Context, arg ListTechsByLangParams
 			&i.OnRack,
 			&i.Visible,
 			&i.Sort,
+			&i.Genders,
 		); err != nil {
 			return nil, err
 		}
@@ -613,16 +627,21 @@ func (q *Queries) ListVisibleGallery(ctx context.Context, category *string) ([]G
 const updateCollab = `-- name: UpdateCollab :one
 UPDATE collabs
 SET available = COALESCE($1::boolean, available),
-    url = CASE WHEN $2::boolean THEN $3::text ELSE url END
-WHERE key = $4
-RETURNING key, name, available, sort, url
+    url = CASE WHEN $2::boolean THEN $3::text ELSE url END,
+    url_shopify = CASE WHEN $4::boolean THEN $5::text ELSE url_shopify END,
+    genders = COALESCE($6::text[], genders)
+WHERE key = $7
+RETURNING key, name, available, sort, url, genders, url_shopify
 `
 
 type UpdateCollabParams struct {
-	Available *bool   `json:"available"`
-	SetUrl    bool    `json:"set_url"`
-	Url       *string `json:"url"`
-	Key       string  `json:"key"`
+	Available     *bool    `json:"available"`
+	SetUrl        bool     `json:"set_url"`
+	Url           *string  `json:"url"`
+	SetUrlShopify bool     `json:"set_url_shopify"`
+	UrlShopify    *string  `json:"url_shopify"`
+	Genders       []string `json:"genders"`
+	Key           string   `json:"key"`
 }
 
 func (q *Queries) UpdateCollab(ctx context.Context, arg UpdateCollabParams) (Collab, error) {
@@ -630,6 +649,9 @@ func (q *Queries) UpdateCollab(ctx context.Context, arg UpdateCollabParams) (Col
 		arg.Available,
 		arg.SetUrl,
 		arg.Url,
+		arg.SetUrlShopify,
+		arg.UrlShopify,
+		arg.Genders,
 		arg.Key,
 	)
 	var i Collab
@@ -639,6 +661,8 @@ func (q *Queries) UpdateCollab(ctx context.Context, arg UpdateCollabParams) (Col
 		&i.Available,
 		&i.Sort,
 		&i.Url,
+		&i.Genders,
+		&i.UrlShopify,
 	)
 	return i, err
 }
@@ -694,19 +718,26 @@ func (q *Queries) UpdateGalleryItem(ctx context.Context, arg UpdateGalleryItemPa
 const updateTech = `-- name: UpdateTech :one
 UPDATE techs
 SET on_rack = COALESCE($1::boolean, on_rack),
-    visible = COALESCE($2::boolean, visible)
-WHERE key = $3
-RETURNING key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, sort, visible
+    visible = COALESCE($2::boolean, visible),
+    genders = COALESCE($3::text[], genders)
+WHERE key = $4
+RETURNING key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, sort, visible, genders
 `
 
 type UpdateTechParams struct {
-	OnRack  *bool  `json:"on_rack"`
-	Visible *bool  `json:"visible"`
-	Key     string `json:"key"`
+	OnRack  *bool    `json:"on_rack"`
+	Visible *bool    `json:"visible"`
+	Genders []string `json:"genders"`
+	Key     string   `json:"key"`
 }
 
 func (q *Queries) UpdateTech(ctx context.Context, arg UpdateTechParams) (Tech, error) {
-	row := q.db.QueryRow(ctx, updateTech, arg.OnRack, arg.Visible, arg.Key)
+	row := q.db.QueryRow(ctx, updateTech,
+		arg.OnRack,
+		arg.Visible,
+		arg.Genders,
+		arg.Key,
+	)
 	var i Tech
 	err := row.Scan(
 		&i.Key,
@@ -723,6 +754,7 @@ func (q *Queries) UpdateTech(ctx context.Context, arg UpdateTechParams) (Tech, e
 		&i.OnRack,
 		&i.Sort,
 		&i.Visible,
+		&i.Genders,
 	)
 	return i, err
 }

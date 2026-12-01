@@ -155,11 +155,69 @@ func TestMigration0005(t *testing.T) {
 func TestHiddenTechsLeftOutOfPublicQueries(t *testing.T) {
 	queries := readFile(t, "queries/content.sql")
 	for _, want := range []string{
-		"WHERE t.visible OR @include_hidden::boolean",
-		"FROM techs WHERE visible;",
+		"WHERE (t.visible OR @include_hidden::boolean)",
+		"WHERE visible AND (sqlc.narg('gender')::text IS NULL",
 	} {
 		if !strings.Contains(queries, want) {
 			t.Errorf("content.sql tidak memuat %q", want)
+		}
+	}
+}
+
+// 0006 runs on production data (AC-33): it only adds, keeps Shopee links, on_rack and visible,
+// and its genders match the seeds and SRS 15.3. Down removes only what up added.
+func TestMigration0006(t *testing.T) {
+	up := readFile(t, "../../migrations/0006_gender_channel.up.sql")
+	upper := strings.ToUpper(up)
+	if found := regexp.MustCompile(`(?m)^s*(DELETE|TRUNCATE|DROP TABLE)|DROP COLUMN`).FindAllString(upper, -1); len(found) > 0 {
+		t.Errorf("0006 up memuat %q", found)
+	}
+	for _, column := range []string{"on_rack", "visible"} {
+		if strings.Contains(up, "SET "+column) {
+			t.Errorf("0006 tidak boleh mengubah %s", column)
+		}
+	}
+	updates := regexp.MustCompile(`(?m)^s*UPDATE .*$`).FindAllString(up, -1)
+	if len(updates) != 1 || updates[0] != "UPDATE techs SET genders = '{women}' WHERE key IN ('curflex', 'meltwrap');" {
+		t.Errorf("satu-satunya UPDATE harus memberi women ke curflex dan meltwrap, ada %q", updates)
+	}
+	if !strings.Contains(up, "channel text NOT NULL DEFAULT 'shopee'") {
+		t.Error("link lama harus otomatis menjadi kanal shopee")
+	}
+	if !strings.Contains(up, "UNIQUE NULLS NOT DISTINCT (tech_key, fit, channel)") {
+		t.Error("kunci unik harus tech, fit, dan channel")
+	}
+	if !strings.Contains(upper, "ON CONFLICT DO NOTHING") {
+		t.Error("baris pengaturan tidak boleh menimpa yang sudah ada")
+	}
+
+	for _, file := range []string{"seed/techs.json", "seed/collabs.json"} {
+		var rows []struct {
+			Key     string   `json:"key"`
+			Genders []string `json:"genders"`
+		}
+		if err := json.Unmarshal([]byte(readFile(t, file)), &rows); err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range rows {
+			want := "men"
+			if r.Key == "curflex" || r.Key == "meltwrap" {
+				want = "women"
+			}
+			if len(r.Genders) != 1 || r.Genders[0] != want {
+				t.Errorf("%s %s: genders %v, seharusnya [%s]", file, r.Key, r.Genders, want)
+			}
+		}
+	}
+
+	down := readFile(t, "../../migrations/0006_gender_channel.down.sql")
+	deletes := regexp.MustCompile(`(?m)^DELETE .*$`).FindAllString(down, -1)
+	if len(deletes) != 2 || !strings.Contains(down, "DELETE FROM tech_links WHERE channel = 'shopify';") {
+		t.Errorf("down hanya boleh menghapus link shopify dan dua baris pengaturan, ada %q", deletes)
+	}
+	for _, want := range []string{"DROP COLUMN genders", "DROP COLUMN url_shopify", "DROP COLUMN channel", "UNIQUE NULLS NOT DISTINCT (tech_key, fit)"} {
+		if !strings.Contains(down, want) {
+			t.Errorf("0006 down tidak memuat %q", want)
 		}
 	}
 }

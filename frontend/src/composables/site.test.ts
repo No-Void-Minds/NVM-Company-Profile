@@ -12,14 +12,19 @@ describe('handleize', () => {
 describe('tech links', () => {
   const tech = {
     links: [
-      { fit: 'Regular', url: 'https://shopee.co.id/a' },
-      { fit: null, url: 'https://shopee.co.id/b' },
+      { fit: 'Regular', url: 'https://shopee.co.id/a', channel: 'shopee' },
+      { fit: 'Regular', url: 'https://novoidminds.id/a', channel: 'shopify' },
+      { fit: null, url: 'https://shopee.co.id/b', channel: 'shopee' },
     ],
   } as Tech
   it('finds the link of a fit, or the fit-less link', () => {
-    expect(techLink(tech, 'Regular')).toBe('https://shopee.co.id/a')
+    expect(techLink(tech, 'Regular')?.url).toBe('https://shopee.co.id/a')
     expect(techLink(tech, 'Fitted')).toBeUndefined()
-    expect(techLink(tech, null)).toBe('https://shopee.co.id/b')
+    expect(techLink(tech, null)?.url).toBe('https://shopee.co.id/b')
+  })
+  it('picks one channel when the admin data holds both', () => {
+    expect(techLink(tech, 'Regular', 'shopify')?.url).toBe('https://novoidminds.id/a')
+    expect(techLink(tech, null, 'shopify')).toBeUndefined()
   })
 })
 

@@ -11,18 +11,17 @@ export const id = {
     },
     brand: {
       title: 'Brand',
-      description:
-        'Cara No Void Minds bekerja: engineered to perfection, fabric first, dan tiga tahap membuat sebuah material system. Berdiri 2021 di Bandung.',
+      description: 'Cara No Void Minds bekerja dan tiga tahap membuat sebuah material system.',
     },
     tech: {
       title: 'Teknologi',
       description: (count: number | null) =>
-        `Index ${count ? `${count} ` : ''}material system NVM. Saring berdasarkan kebutuhan harianmu, lalu lihat fitur dan fit yang tersedia.`,
+        `Index ${count ? `${count} ` : ''}material system NVM. Saring berdasarkan kebutuhan harianmu dan gender, lalu lihat fitur dan potongan yang tersedia.`,
     },
     product: {
       title: 'Produk',
       description:
-        'Beda lini Core dan Graphic. Core dipilih dari tech dan fit, Graphic dari daftar collab karakter berlisensi.',
+        'Pilih produk NVM menurut gender, lini Core atau Graphic, tech atau collab, lalu potongan.',
     },
     b2b: {
       title: 'B2B',
@@ -41,7 +40,7 @@ export const id = {
     size: {
       title: 'Size',
       description:
-        'Cari ukuran NVM dari tinggi badan atau dari kaos favoritmu, memakai size chart resmi per tech dan fit.',
+        'Cari ukuran NVM dari tinggi badan atau dari kaos favoritmu, memakai size chart resmi per tech dan potongan.',
     },
     contact: {
       title: 'Kontak',
@@ -105,6 +104,24 @@ export const id = {
     shopFallback: 'Produk NVM tetap bisa dilihat di toko Shopee.',
   },
 
+  // Men and Women stay as the store names them, like Core and Graphic
+  gender: {
+    label: 'Gender',
+    all: 'Semua',
+    men: 'Men',
+    women: 'Women',
+  },
+
+  // Buy buttons follow the channel the API returns for each link (FR-154)
+  buy: {
+    shopee: 'Beli di Shopee',
+    shopify: 'Beli di toko NVM',
+  },
+  store: {
+    shopee: 'toko Shopee',
+    shopify: 'toko NVM',
+  },
+
   // FR-116: shown by error code, never the backend wording
   apiErrors: {
     VALIDATION: 'Ada isian yang belum benar. Periksa bagian yang ditandai.',
@@ -137,12 +154,12 @@ export const id = {
     labIndex: 'Lab index',
     labLoading: 'Memuat Lab index',
     labEmpty: 'Lab index belum tersedia',
+    labFilter: 'Saring Lab index menurut gender',
     systems: 'Material system',
     onRack: 'On the rack',
-    founded: 'Berdiri di Bandung',
     lineTitle: 'Core dan Graphic',
     lineBody:
-      'Core berisi semua produk selain collab, dipilih dari tech dan fit. Graphic berisi produk collab karakter berlisensi, dipilih dari nama collab.',
+      'Core berisi semua produk selain collab, dipilih dari tech dan potongan. Graphic berisi produk collab karakter berlisensi, dipilih dari nama collab.',
     lineCta: 'Bandingkan Core dan Graphic',
     b2bTitle: 'B2B',
     b2bBody:
@@ -177,7 +194,6 @@ export const id = {
         body: 'Regular, boxy, oversized, fitted. Potongan mengikuti apa yang bisa dilakukan kainnya.',
       },
     ],
-    timeline: 'Garis waktu',
   },
 
   tech: {
@@ -194,12 +210,12 @@ export const id = {
     forNeeds: 'Untuk',
     character: 'Sifat',
     features: 'Fitur',
-    fits: 'Fit tersedia',
-    noFit: 'Tanpa pilihan fit',
-    buyTitle: 'Beli di Shopee',
-    buyAll: 'Lihat di Shopee',
-    buyLabel: (name: string, fit: string) => `${fit} ${name} di Shopee`,
+    fits: 'Potongan tersedia',
+    noFit: 'Tanpa pilihan potongan',
+    buyTitle: 'Beli',
+    buyLabel: (name: string, fit: string, store: string) => `${fit} ${name} di ${store}`,
     sizeCta: (name: string, fit: string) => `Cari ukuran ${name} ${fit}`.trim(),
+    genderLabel: (genders: string) => `Untuk ${genders}`,
   },
 
   probe: {
@@ -216,22 +232,41 @@ export const id = {
   product: {
     number: 'Produk',
     title: 'Core dan Graphic',
-    lead: 'Core dipilih dari tech dan fit. Graphic dipilih dari collab. Harga dan stok selalu mengikuti toko Shopee.',
-    coreBody: 'Semua produk selain collab. Pilih tech, lalu fit.',
-    matrixLoading: 'Memuat matriks',
-    techEmpty: 'Daftar tech belum tersedia',
-    matrixRegion: 'Matriks tech dan fit, bisa digeser ke samping',
-    matrixCaption: 'Kombinasi tech dan fit lini Core, sel bertanda Lihat menuju produk di Shopee',
-    tech: 'Tech',
-    noFitLabel: (name: string) => `Lihat ${name} di Shopee, tanpa pilihan fit`,
-    noFit: 'Tanpa pilihan fit',
-    cellLabel: (name: string, fit: string) => `Lihat ${name} ${fit} di Shopee`,
-    see: 'Lihat',
-    unavailable: 'Tidak tersedia',
-    noLink: 'Belum ada link',
-    graphicBody: 'Produk collab karakter berlisensi.',
-    collabLoading: 'Memuat daftar collab',
-    collabEmpty: 'Daftar collab belum tersedia',
+    lead: (store: string) =>
+      `Core dipilih dari tech dan potongan. Graphic dipilih dari collab. Harga dan stok selalu mengikuti ${store}.`,
+    // The four levels of the picker (FR-142), in query order g, line, tech, cut
+    levels: {
+      g: 'Gender',
+      line: 'Lini',
+      tech: 'Tech',
+      collab: 'Collab',
+      cut: 'Potongan',
+    },
+    choose: {
+      g: 'Pilih gender',
+      line: 'Pilih lini',
+      tech: 'Pilih tech',
+      collab: 'Pilih collab',
+      cut: 'Pilih potongan',
+    },
+    lines: {
+      core: 'Semua produk selain collab.',
+      graphic: 'Produk collab karakter berlisensi.',
+    },
+    trail: 'Pilihan produk',
+    change: (level: string, value: string) => `${level}: ${value}, ubah pilihan`,
+    loading: 'Memuat produk',
+    empty: 'Belum ada produk untuk pilihan ini',
+    emptyBody: 'Pilihan lain di tingkat sebelumnya mungkin punya isi.',
+    back: 'Kembali ke pilihan sebelumnya',
+    cuts: 'Potongan tersedia',
+    noCut: 'Tanpa pilihan potongan',
+    noLink: 'Belum ada link beli',
+    buyLabel: (buy: string, item: string) => `${buy}, ${item}`,
+    others: {
+      tech: 'Tech lain',
+      collab: 'Collab lain',
+    },
     comingSoon: 'Coming soon',
   },
 
@@ -326,12 +361,13 @@ export const id = {
 
   size: {
     title: 'Cari ukuranmu',
-    lead: 'Hitungan memakai size chart resmi per tech dan fit. Kalau datanya belum ada, kami bilang belum ada.',
+    lead: 'Hitungan memakai size chart resmi per tech dan potongan. Kalau datanya belum ada, kami bilang belum ada.',
     loading: 'Memuat pilihan tech',
     empty: 'Daftar tech belum tersedia',
+    pickGender: 'Pilih gender dulu untuk melihat tech dan potongannya.',
     tech: 'Tech',
-    fit: 'Fit',
-    noFit: (name: string) => `${name} tidak punya pilihan fit.`,
+    fit: 'Potongan',
+    noFit: (name: string) => `${name} tidak punya pilihan potongan.`,
     modes: 'Cara mencari ukuran',
     byHeight: 'Dari tinggi badan',
     byGarment: 'Dari kaos favorit',
@@ -354,7 +390,10 @@ export const id = {
     scrollHint: 'Geser tabel untuk melihat semua kolom.',
     storeNote: 'Catatan asli toko (bahasa Inggris)',
     heightNote: 'Tinggi badan hanya rekomendasi.',
-    shopCta: 'Lihat ukuran ini di Shopee',
+    shopCta: {
+      shopee: 'Lihat ukuran ini di Shopee',
+      shopify: 'Lihat ukuran ini di toko NVM',
+    },
     askMessage: (name: string, fit: string, sizes: string[]) =>
       `Halo NVM, saya ingin bertanya ukuran ${name} ${fit}${sizes.length > 0 ? `, hasilnya ${sizes.join(' atau ')}` : ''}.`,
   },
@@ -371,7 +410,7 @@ export const id = {
       { title: 'Wholesale', message: 'Halo NVM, saya ingin tanya soal wholesale.' },
       { title: 'Collaboration', message: 'Halo NVM, saya ingin tanya soal collaboration.' },
     ],
-    footnote: (phone: string) => `WhatsApp ${phone}, Bandung.`,
+    footnote: (phone: string) => `WhatsApp ${phone}.`,
   },
 
   privacy: {

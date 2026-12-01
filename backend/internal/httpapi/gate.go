@@ -149,7 +149,17 @@ func (s *server) adminGetSettings(c *gin.Context) {
 		s.internalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"password_gate": setting})
+	channel, err := s.channelSetting(c)
+	if err != nil {
+		s.internalError(c, err)
+		return
+	}
+	host, err := s.hostSetting(c)
+	if err != nil {
+		s.internalError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"password_gate": setting, "buy_channel": channel, "shopify_host": host})
 }
 
 func (s *server) adminPutPasswordGate(c *gin.Context) {

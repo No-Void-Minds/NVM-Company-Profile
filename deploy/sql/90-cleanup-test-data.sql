@@ -19,6 +19,7 @@ BEGIN;
 DELETE FROM inquiries WHERE name LIKE 'UJI %';
 DELETE FROM gallery_items WHERE alt LIKE 'UJI %' OR caption LIKE 'UJI %';
 DELETE FROM testimonials WHERE transcript LIKE 'UJI %';
+DELETE FROM tech_links WHERE channel = 'shopify' AND url LIKE '%/uji-%';
 
 DELETE FROM sessions WHERE user_id IN (SELECT id FROM admin_users WHERE username = 'uji-admin');
 DELETE FROM audit_log WHERE user_id IN (SELECT id FROM admin_users WHERE username = 'uji-admin');
@@ -33,4 +34,7 @@ SELECT
   (SELECT count(*) FROM testimonials WHERE transcript LIKE 'UJI %') AS testimoni_uji,
   (SELECT count(*) FROM admin_users WHERE username = 'uji-admin') AS akun_uji,
   (SELECT count(*) FROM techs WHERE on_rack) AS tech_on_rack,
-  (SELECT count(*) FROM collabs WHERE key = 'moana' AND available) AS moana_available;
+  (SELECT count(*) FROM collabs WHERE key = 'moana' AND available) AS moana_available,
+  (SELECT count(*) FROM tech_links WHERE url LIKE '%/uji-%') AS link_uji,
+  (SELECT count(*) FROM site_settings WHERE key = 'buy_channel' AND value->>'channel' <> 'shopee') AS saklar_bukan_shopee,
+  (SELECT count(*) FROM techs WHERE key = 'flexe' AND genders <> '{men}') AS gender_flexe_berubah;

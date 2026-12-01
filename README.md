@@ -1,25 +1,30 @@
 # nvm-company-profile
 
-Website company profile No Void Minds (NVM). Kebutuhan ada di `docs/SRS-NVM-CompanyProfile-v1.2.docx`, rencana kerja di `docs/sprint.md`.
+Website company profile No Void Minds (NVM). Kebutuhan ada di `docs/SRS-NVM-CompanyProfile-v1.3.docx` (bagian 15 untuk revisi v1.3), rencana kerja di `docs/sprint.md`.
 
 ## Jalan di laptop dev
 
-Butuh Go 1.27, Node 24, sqlc, golang-migrate, dan akses SSH ke `nvm-server`.
+Butuh Go 1.27, Node 24, sqlc, golang-migrate, dan PostgreSQL 18 lokal di `127.0.0.1:5432`. Dev dan test memakai database lokal `nvm_compro_test`, tidak pernah database produksi.
 
 ```bash
-# Terminal 1: tunnel ke Postgres, tersedia di 127.0.0.1:15432
-./scripts/dev-db-tunnel.sh
+# Sekali: role dan database uji, sebagai superuser Postgres lokal
+psql -U postgres -d postgres -v db=nvm_compro_test -f deploy/sql/00-bootstrap.sql
 
-# Terminal 2: backend di 127.0.0.1:8082
+# Sekali: konfigurasi, lalu migrasi dengan MIGRATOR_URL dari .env
 cd backend
-cp .env.example .env   # lalu isi DATABASE_URL dan IP_HASH_SALT
+cp .env.example .env   # isi password di DATABASE_URL dan MIGRATOR_URL, serta IP_HASH_SALT
+migrate -path migrations -database "postgres://compro_migrator:<password>@127.0.0.1:5432/nvm_compro_test?sslmode=disable" up
+
+# Terminal 1: backend di 127.0.0.1:8082
 go run ./cmd/server
 
-# Terminal 3: frontend di 127.0.0.1:5175
+# Terminal 2: frontend di 127.0.0.1:5175
 cd frontend
 npm install
 npm run dev
 ```
+
+`scripts/dev-db-tunnel.sh` (tunnel SSH ke Postgres di `nvm-server`, `127.0.0.1:15432`) hanya untuk keperluan admin database produksi, misalnya pemeriksaan setelah deploy. Jangan arahkan `backend/.env` ke tunnel itu.
 
 Pemeriksaan sebelum commit: `./scripts/check.sh`.
 
@@ -56,7 +61,7 @@ Di produksi `/api/docs` tidak ada: backend berjalan dengan `GIN_MODE=release` (d
 
 ## Database
 
-Sekali di awal, sebagai superuser Postgres: jalankan `deploy/sql/00-bootstrap.sql` dengan `psql`.
+Sekali di awal, sebagai superuser Postgres: jalankan `deploy/sql/00-bootstrap.sql` dengan `psql`. Nama database diambil dari variabel `db` (default `nvm_compro`), dan role yang sudah ada tidak dibuat ulang.
 
 Migrasi memakai role `compro_migrator`:
 

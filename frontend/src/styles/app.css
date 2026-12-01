@@ -127,6 +127,30 @@
     }
   }
 
+  /* One choice in a row of options: the Teknologi filters, the Produk picker, the Lab index */
+  .choice {
+    flex: none;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+  }
+
+  .choice:active {
+    background: var(--raised);
+  }
+
+  .choice[aria-pressed='true'] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  @media (hover: hover) {
+    .choice:hover:not([aria-pressed='true']) {
+      background: var(--raised);
+    }
+  }
+
   .text-link {
     display: inline-flex;
     align-items: center;

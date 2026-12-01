@@ -1,5 +1,5 @@
 // Link building and brand constants shared across pages.
-import type { Tech } from '@/api/types'
+import type { Channel, Tech, TechLink } from '@/api/types'
 
 // The NVM store on Shopee, where every buy link leads (FR-131)
 export const SHOPEE_URL =
@@ -29,9 +29,10 @@ export function handleize(value: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
-// The Shopee product link of one fit, or of a tech without fits when fit is null
-export function techLink(tech: Tech, fit: string | null): string | undefined {
-  return tech.links.find((link) => link.fit === fit)?.url
+// The buy link of one fit, or of a tech without fits when fit is null. Public data holds one link
+// per fit already chosen by the buy switch, admin data one per fit and channel.
+export function techLink(tech: Tech, fit: string | null, channel?: Channel): TechLink | undefined {
+  return tech.links.find((link) => link.fit === fit && (!channel || link.channel === channel))
 }
 
 export function whatsappUrl(message: string): string {

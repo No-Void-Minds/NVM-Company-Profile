@@ -8,4 +8,4 @@ exec ssh -N \
   -o ServerAliveInterval=30 \
   -o ServerAliveCountMax=3 \
   -o ExitOnForwardFailure=yes \
-  -L "15432:127.0.0.1:${remote_port}" nvmadmin@192.168.68.144
+  -L "15432:127.0.0.1:${remote_port}" nvmadmin@192.168.68.69

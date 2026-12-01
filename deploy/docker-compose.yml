@@ -17,7 +17,6 @@ services:
       DATABASE_URL: ${DATABASE_URL:?isi DATABASE_URL di deploy/.env}
       IP_HASH_SALT: ${IP_HASH_SALT:?isi IP_HASH_SALT di deploy/.env}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?isi PUBLIC_BASE_URL di deploy/.env}
-      BRAND_EST_YEAR: ${BRAND_EST_YEAR:-2021}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       # Nginx lives on this network, and only it may set X-Forwarded-For.
       TRUSTED_PROXIES: ${COMPRO_SUBNET:-172.30.92.0/24}

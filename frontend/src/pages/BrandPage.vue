@@ -6,7 +6,7 @@ import SectionHeading from '@/components/SectionHeading.vue'
 import { pad2 } from '@/composables/site'
 import { useI18n } from '@/i18n'
 
-const { lang, t, to } = useI18n()
+const { t, to } = useI18n()
 const systemCount = useSystemCount()
 </script>
 
@@ -14,15 +14,9 @@ const systemCount = useSystemCount()
   <div class="wrap section">
     <SectionHeading level="h1" number="Brand" title="No Void Minds" />
     <p class="mt-4 max-w-[32ch] text-h3">{{ t.brand.statement }}</p>
+    <!-- The slogan is the Home title, so it is not repeated here as a heading (FR-161) -->
+    <p class="mt-4 max-w-[56ch] text-muted">{{ t.brand.engineeredBody }}</p>
   </div>
-
-  <KnitDivider />
-
-  <section class="wrap section grid gap-4 lg:grid-cols-[2fr_3fr] lg:gap-12">
-    <!-- Brand slogan, kept in English on both sites -->
-    <SectionHeading title="Engineered to perfection." :lang="lang === 'id' ? 'en' : undefined" />
-    <p class="max-w-[56ch] text-muted">{{ t.brand.engineeredBody }}</p>
-  </section>
 
   <KnitDivider />
 
@@ -39,17 +33,9 @@ const systemCount = useSystemCount()
         <p class="max-w-[56ch] text-muted">{{ stage.body }}</p>
       </li>
     </ol>
-  </section>
-
-  <KnitDivider />
-
-  <section class="wrap section flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <h2 class="spec-label">{{ t.brand.timeline }}</h2>
-      <p class="mt-2 text-h2">2021, Bandung</p>
-    </div>
-    <AppButton :to="to('/teknologi')" variant="secondary">{{
-      t.cta.seeSystems(systemCount)
-    }}</AppButton>
+    <!-- Closes the three stages instead of a timeline section (FR-162) -->
+    <AppButton :to="to('/teknologi')" variant="secondary" class="mt-4">
+      {{ t.cta.seeSystems(systemCount) }}
+    </AppButton>
   </section>
 </template>

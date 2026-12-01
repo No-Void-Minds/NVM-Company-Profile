@@ -38,7 +38,11 @@ func (s *server) respondTechs(c *gin.Context, includeHidden bool) {
 	if !ok {
 		return
 	}
-	techs, err := s.q.ListTechsByLang(c, sqlc.ListTechsByLangParams{Lang: lang, IncludeHidden: includeHidden})
+	gender, ok := genderQuery(c)
+	if !ok {
+		return
+	}
+	techs, err := s.q.ListTechsByLang(c, sqlc.ListTechsByLangParams{Lang: lang, IncludeHidden: includeHidden, Gender: gender})
 	if err != nil {
 		s.internalError(c, err)
 		return
@@ -48,11 +52,44 @@ func (s *server) respondTechs(c *gin.Context, includeHidden bool) {
 		s.internalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, content.NewTechs(techs, links))
+	out := content.NewTechs(techs, links)
+	// The admin edits every stored link, the public site gets one buy link per cut (FR-153)
+	if !includeHidden {
+		channel, err := s.buyChannel(c)
+		if err != nil {
+			s.internalError(c, err)
+			return
+		}
+		for i := range out {
+			out[i].Links = content.BuyLinks(out[i].Links, channel)
+		}
+	}
+	c.JSON(http.StatusOK, out)
 }
 
 func (s *server) listCollabs(c *gin.Context) {
-	collabs, err := s.q.ListCollabs(c)
+	gender, ok := genderQuery(c)
+	if !ok {
+		return
+	}
+	collabs, err := s.q.ListCollabs(c, gender)
+	if err != nil {
+		s.internalError(c, err)
+		return
+	}
+	channel, err := s.buyChannel(c)
+	if err != nil {
+		s.internalError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, content.MapSlice(collabs, func(cb sqlc.Collab) content.Collab {
+		return content.NewCollab(cb, channel)
+	}))
+}
+
+// Both stored links, uncached, for the admin page.
+func (s *server) adminListCollabs(c *gin.Context) {
+	collabs, err := s.q.ListCollabs(c, nil)
 	if err != nil {
 		s.internalError(c, err)
 		return
@@ -61,16 +98,17 @@ func (s *server) listCollabs(c *gin.Context) {
 }
 
 func (s *server) labStats(c *gin.Context) {
-	stats, err := s.q.GetLabStats(c)
+	gender, ok := genderQuery(c)
+	if !ok {
+		return
+	}
+	// Counts follow the gender filter when one is set (FR-148)
+	stats, err := s.q.GetLabStats(c, gender)
 	if err != nil {
 		s.internalError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{
-		"systems":  stats.Systems,
-		"on_rack":  stats.OnRack,
-		"est_year": s.cfg.BrandEstYear,
-	})
+	c.JSON(http.StatusOK, gin.H{"systems": stats.Systems, "on_rack": stats.OnRack})
 }
 
 func optionalQuery(c *gin.Context, name string) *string {

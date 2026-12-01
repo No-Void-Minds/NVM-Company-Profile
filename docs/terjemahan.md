@@ -13,11 +13,11 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `meta.home.title` | No Void Minds | No Void Minds |
 | `meta.home.description` | No Void Minds builds technical everyday wear from the material out. Meet the {count} material systems, the Core and Graphic lines, and ways to work with us B2B. | No Void Minds membangun technical everyday wear dari materialnya dulu. Kenali {count} material system, lini Core dan Graphic, serta peluang kerja sama B2B. |
 | `meta.brand.title` | Brand | Brand |
-| `meta.brand.description` | How No Void Minds works: engineered to perfection, fabric first, and the three stages of making a material system. Founded in 2021 in Bandung. | Cara No Void Minds bekerja: engineered to perfection, fabric first, dan tiga tahap membuat sebuah material system. Berdiri 2021 di Bandung. |
+| `meta.brand.description` | How No Void Minds works and the three stages of making a material system. | Cara No Void Minds bekerja dan tiga tahap membuat sebuah material system. |
 | `meta.tech.title` | Technology | Teknologi |
-| `meta.tech.description` | The index of {count} NVM material systems. Filter by your day, then see the features and fits available. | Index {count} material system NVM. Saring berdasarkan kebutuhan harianmu, lalu lihat fitur dan fit yang tersedia. |
+| `meta.tech.description` | The index of {count} NVM material systems. Filter by your day and gender, then see the features and cuts available. | Index {count} material system NVM. Saring berdasarkan kebutuhan harianmu dan gender, lalu lihat fitur dan potongan yang tersedia. |
 | `meta.product.title` | Products | Produk |
-| `meta.product.description` | The difference between the Core and Graphic lines. Core is chosen by tech and fit, Graphic from the list of licensed character collabs. | Beda lini Core dan Graphic. Core dipilih dari tech dan fit, Graphic dari daftar collab karakter berlisensi. |
+| `meta.product.description` | Choose NVM products by gender, the Core or Graphic line, tech or collab, then cut. | Pilih produk NVM menurut gender, lini Core atau Graphic, tech atau collab, lalu potongan. |
 | `meta.b2b.title` | B2B | B2B |
 | `meta.b2b.description` | Two ways to work with NVM: Wholesale for stores and resellers, Collaboration for brands, communities, and teams. Send an inquiry through the form. | Dua jalur kerja sama dengan NVM: Wholesale untuk toko dan reseller, Collaboration untuk brand, komunitas, dan tim. Kirim inquiry lewat formulir. |
 | `meta.gallery.title` | Gallery | Galeri |
@@ -25,7 +25,7 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `meta.testimonial.title` | Testimonials | Testimoni |
 | `meta.testimonial.description` | Screenshots of NVM buyer reviews from Shopee and TikTok Shop, with text transcripts. | Tangkapan layar ulasan pembeli NVM dari Shopee dan TikTok Shop, lengkap dengan transkrip teks. |
 | `meta.size.title` | Size | Size |
-| `meta.size.description` | Find your NVM size from your height or from a favorite tee, using the official size chart for each tech and fit. | Cari ukuran NVM dari tinggi badan atau dari kaos favoritmu, memakai size chart resmi per tech dan fit. |
+| `meta.size.description` | Find your NVM size from your height or from a favorite tee, using the official size chart for each tech and cut. | Cari ukuran NVM dari tinggi badan atau dari kaos favoritmu, memakai size chart resmi per tech dan potongan. |
 | `meta.contact.title` | Contact | Kontak |
 | `meta.contact.description` | Reach the NVM team on WhatsApp to ask about techs, wholesale, or collaboration. | Hubungi tim NVM lewat WhatsApp untuk tanya tech, wholesale, atau collaboration. |
 | `meta.privacy.title` | Privacy Policy | Kebijakan Privasi |
@@ -83,6 +83,29 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `state.optional` | (optional) | (opsional) |
 | `state.shopFallback` | You can still browse NVM products on the Shopee store. | Produk NVM tetap bisa dilihat di toko Shopee. |
 
+## gender
+
+| Kunci | Teks EN | Teks ID |
+|---|---|---|
+| `gender.label` | Gender | Gender |
+| `gender.all` | All | Semua |
+| `gender.men` | Men | Men |
+| `gender.women` | Women | Women |
+
+## buy
+
+| Kunci | Teks EN | Teks ID |
+|---|---|---|
+| `buy.shopee` | Buy on Shopee | Beli di Shopee |
+| `buy.shopify` | Buy at the NVM store | Beli di toko NVM |
+
+## store
+
+| Kunci | Teks EN | Teks ID |
+|---|---|---|
+| `store.shopee` | the Shopee store | toko Shopee |
+| `store.shopify` | the NVM store | toko NVM |
+
 ## apiErrors
 
 | Kunci | Teks EN | Teks ID |
@@ -121,11 +144,11 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `home.labIndex` | Lab index | Lab index |
 | `home.labLoading` | Loading the Lab index | Memuat Lab index |
 | `home.labEmpty` | The Lab index is not available yet | Lab index belum tersedia |
+| `home.labFilter` | Filter the Lab index by gender | Saring Lab index menurut gender |
 | `home.systems` | Material systems | Material system |
 | `home.onRack` | On the rack | On the rack |
-| `home.founded` | Founded in Bandung | Berdiri di Bandung |
 | `home.lineTitle` | Core and Graphic | Core dan Graphic |
-| `home.lineBody` | Core covers every product except collabs, chosen by tech and fit. Graphic covers licensed character collab products, chosen by collab name. | Core berisi semua produk selain collab, dipilih dari tech dan fit. Graphic berisi produk collab karakter berlisensi, dipilih dari nama collab. |
+| `home.lineBody` | Core covers every product except collabs, chosen by tech and cut. Graphic covers licensed character collab products, chosen by collab name. | Core berisi semua produk selain collab, dipilih dari tech dan potongan. Graphic berisi produk collab karakter berlisensi, dipilih dari nama collab. |
 | `home.lineCta` | Compare Core and Graphic | Bandingkan Core dan Graphic |
 | `home.b2bTitle` | B2B | B2B |
 | `home.b2bBody` | Run a store, or have an idea and an audience? There are two ways to work with us: Wholesale and Collaboration. | Punya toko, atau punya ide dan audiens? Ada dua jalur kerja sama: Wholesale dan Collaboration. |
@@ -151,7 +174,6 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `brand.stages.2.label` * | The garment | Pakaian |
 | `brand.stages.2.title` * | Then, and only then, cut | Baru setelah itu, potong |
 | `brand.stages.2.body` * | Regular, boxy, oversized, fitted. The cut follows what the fabric can do. | Regular, boxy, oversized, fitted. Potongan mengikuti apa yang bisa dilakukan kainnya. |
-| `brand.timeline` | Timeline | Garis waktu |
 
 ## tech
 
@@ -161,7 +183,7 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `tech.empty` | The material system list is not available yet | Daftar material system belum tersedia |
 | `tech.filterLabel` | Your day | Harimu |
 | `tech.all` | All | Semua |
-| `tech.matchCount` | {count} fit | {count} cocok |
+| `tech.matchCount` | {count} matching | {count} cocok |
 | `tech.panel` | Material system details | Detail material system |
 | `tech.onRack` | On the rack | On the rack |
 | `tech.notYet` | Not available yet | Belum tersedia |
@@ -170,12 +192,12 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `tech.forNeeds` | For | Untuk |
 | `tech.character` | Character | Sifat |
 | `tech.features` | Features | Fitur |
-| `tech.fits` | Available fits | Fit tersedia |
-| `tech.noFit` | No fit options | Tanpa pilihan fit |
-| `tech.buyTitle` | Buy on Shopee | Beli di Shopee |
-| `tech.buyAll` | See on Shopee | Lihat di Shopee |
-| `tech.buyLabel` | {fit} {name} on Shopee | {fit} {name} di Shopee |
+| `tech.fits` | Available cuts | Potongan tersedia |
+| `tech.noFit` | No cut options | Tanpa pilihan potongan |
+| `tech.buyTitle` | Buy | Beli |
+| `tech.buyLabel` | {fit} {name} at {store} | {fit} {name} di {store} |
 | `tech.sizeCta` | Find your {name} {fit} size | Cari ukuran {name} {fit} |
+| `tech.genderLabel` | For {genders} | Untuk {genders} |
 
 ## probe
 
@@ -196,22 +218,31 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 |---|---|---|
 | `product.number` | Products | Produk |
 | `product.title` | Core and Graphic | Core dan Graphic |
-| `product.lead` | Core is chosen by tech and fit. Graphic is chosen by collab. Prices and stock always follow the Shopee store. | Core dipilih dari tech dan fit. Graphic dipilih dari collab. Harga dan stok selalu mengikuti toko Shopee. |
-| `product.coreBody` | Every product except collabs. Pick a tech, then a fit. | Semua produk selain collab. Pilih tech, lalu fit. |
-| `product.matrixLoading` | Loading the matrix | Memuat matriks |
-| `product.techEmpty` | The tech list is not available yet | Daftar tech belum tersedia |
-| `product.matrixRegion` | Tech and fit matrix, scrolls sideways | Matriks tech dan fit, bisa digeser ke samping |
-| `product.matrixCaption` | Tech and fit combinations in the Core line, cells marked See link to the product on Shopee | Kombinasi tech dan fit lini Core, sel bertanda Lihat menuju produk di Shopee |
-| `product.tech` | Tech | Tech |
-| `product.noFitLabel` | See {name} on Shopee, no fit options | Lihat {name} di Shopee, tanpa pilihan fit |
-| `product.noFit` | No fit options | Tanpa pilihan fit |
-| `product.cellLabel` | See {name} {fit} on Shopee | Lihat {name} {fit} di Shopee |
-| `product.see` | See | Lihat |
-| `product.unavailable` | Not available | Tidak tersedia |
-| `product.noLink` | No link yet | Belum ada link |
-| `product.graphicBody` | Licensed character collab products. | Produk collab karakter berlisensi. |
-| `product.collabLoading` | Loading collabs | Memuat daftar collab |
-| `product.collabEmpty` | The collab list is not available yet | Daftar collab belum tersedia |
+| `product.lead` | Core is chosen by tech and cut. Graphic is chosen by collab. Prices and stock always follow {store}. | Core dipilih dari tech dan potongan. Graphic dipilih dari collab. Harga dan stok selalu mengikuti {store}. |
+| `product.levels.g` | Gender | Gender |
+| `product.levels.line` | Line | Lini |
+| `product.levels.tech` | Tech | Tech |
+| `product.levels.collab` | Collab | Collab |
+| `product.levels.cut` | Cut | Potongan |
+| `product.choose.g` | Choose a gender | Pilih gender |
+| `product.choose.line` | Choose a line | Pilih lini |
+| `product.choose.tech` | Choose a tech | Pilih tech |
+| `product.choose.collab` | Choose a collab | Pilih collab |
+| `product.choose.cut` | Choose a cut | Pilih potongan |
+| `product.lines.core` | Every product except collabs. | Semua produk selain collab. |
+| `product.lines.graphic` | Licensed character collab products. | Produk collab karakter berlisensi. |
+| `product.trail` | Product choices | Pilihan produk |
+| `product.change` | {level}: {value}, change | {level}: {value}, ubah pilihan |
+| `product.loading` | Loading products | Memuat produk |
+| `product.empty` | There are no products for this choice yet | Belum ada produk untuk pilihan ini |
+| `product.emptyBody` | Another option on the previous level may have some. | Pilihan lain di tingkat sebelumnya mungkin punya isi. |
+| `product.back` | Back to the previous choice | Kembali ke pilihan sebelumnya |
+| `product.cuts` | Available cuts | Potongan tersedia |
+| `product.noCut` | No cut options | Tanpa pilihan potongan |
+| `product.noLink` | No buy link yet | Belum ada link beli |
+| `product.buyLabel` | {buy}, {item} | {buy}, {item} |
+| `product.others.tech` | Other techs | Tech lain |
+| `product.others.collab` | Other collabs | Collab lain |
 | `product.comingSoon` | Coming soon | Coming soon |
 
 ## b2b
@@ -310,12 +341,13 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | Kunci | Teks EN | Teks ID |
 |---|---|---|
 | `size.title` | Find your size | Cari ukuranmu |
-| `size.lead` | Calculated from the official size chart for each tech and fit. If the data does not exist yet, we say so. | Hitungan memakai size chart resmi per tech dan fit. Kalau datanya belum ada, kami bilang belum ada. |
+| `size.lead` | Calculated from the official size chart for each tech and cut. If the data does not exist yet, we say so. | Hitungan memakai size chart resmi per tech dan potongan. Kalau datanya belum ada, kami bilang belum ada. |
 | `size.loading` | Loading tech options | Memuat pilihan tech |
 | `size.empty` | The tech list is not available yet | Daftar tech belum tersedia |
+| `size.pickGender` | Pick a gender first to see its techs and cuts. | Pilih gender dulu untuk melihat tech dan potongannya. |
 | `size.tech` | Tech | Tech |
-| `size.fit` | Fit | Fit |
-| `size.noFit` | {name} has no fit options. | {name} tidak punya pilihan fit. |
+| `size.fit` | Cut | Potongan |
+| `size.noFit` | {name} has no cut options. | {name} tidak punya pilihan potongan. |
 | `size.modes` | How to find your size | Cara mencari ukuran |
 | `size.byHeight` | From your height | Dari tinggi badan |
 | `size.byGarment` | From a favorite tee | Dari kaos favorit |
@@ -338,7 +370,8 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `size.scrollHint` | Swipe the table to see every column. | Geser tabel untuk melihat semua kolom. |
 | `size.storeNote` | Original store note | Catatan asli toko (bahasa Inggris) |
 | `size.heightNote` | Height is a recommendation only. | Tinggi badan hanya rekomendasi. |
-| `size.shopCta` | See this size on Shopee | Lihat ukuran ini di Shopee |
+| `size.shopCta.shopee` | See this size on Shopee | Lihat ukuran ini di Shopee |
+| `size.shopCta.shopify` | See this size at the NVM store | Lihat ukuran ini di toko NVM |
 | `size.askMessage` | Hi NVM, I have a question about sizing for {name} {fit}, my result was {sizes}. | Halo NVM, saya ingin bertanya ukuran {name} {fit}, hasilnya {sizes}. |
 
 ## contact
@@ -354,7 +387,7 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `contact.topics.1.message` | Hi NVM, I would like to ask about wholesale. | Halo NVM, saya ingin tanya soal wholesale. |
 | `contact.topics.2.title` * | Collaboration | Collaboration |
 | `contact.topics.2.message` | Hi NVM, I would like to ask about collaboration. | Halo NVM, saya ingin tanya soal collaboration. |
-| `contact.footnote` | WhatsApp {phone}, Bandung. | WhatsApp {phone}, Bandung. |
+| `contact.footnote` | WhatsApp {phone}. | WhatsApp {phone}. |
 
 ## privacy
 

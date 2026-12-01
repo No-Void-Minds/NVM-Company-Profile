@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shopeeUrlError } from './shopeeUrl'
+import { shopeeUrlError, shopifyUrlError } from './shopeeUrl'
 
 describe('shopeeUrlError', () => {
   it.each([
@@ -36,5 +36,24 @@ describe('shopeeUrlError', () => {
     'https://shopee.co.id/' + 'a'.repeat(2100),
   ])('menolak %s', (raw) => {
     expect(shopeeUrlError(raw)).not.toBe('')
+  })
+})
+
+describe('shopifyUrlError', () => {
+  it('menerima link ke shopify_host yang berlaku', () => {
+    expect(
+      shopifyUrlError('https://novoidminds.id/products/aezy?variant=1', 'novoidminds.id'),
+    ).toBe('')
+  })
+
+  // AC-28: after the host changes, a link on the old host is refused
+  it.each([
+    'https://novoidminds.com/products/aezy',
+    'http://novoidminds.id/products/aezy',
+    'https://novoidminds.id@evil.com/x',
+    'https://novoidminds.id.evil.com/x',
+    'https://shopee.co.id/novoidminds',
+  ])('menolak %s', (raw) => {
+    expect(shopifyUrlError(raw, 'novoidminds.id')).not.toBe('')
   })
 })

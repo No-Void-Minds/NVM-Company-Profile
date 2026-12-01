@@ -78,10 +78,14 @@ func (s *server) routes() (*gin.Engine, error) {
 	api.GET("/gate", s.checkGate)
 	api.POST("/inquiries", s.gateHeaders(), s.createInquiry)
 
+	// Buy links, genders and counts change with the admin switch, so these are never served
+	// from a stale cache (FR-157). Gallery and testimonials keep the 60 second cache.
+	fresh := api.Group("", freshCache(), s.gateHeaders())
+	fresh.GET("/techs", s.listTechs)
+	fresh.GET("/collabs", s.listCollabs)
+	fresh.GET("/lab-stats", s.labStats)
+
 	public := api.Group("", publicCache(), s.gateHeaders())
-	public.GET("/techs", s.listTechs)
-	public.GET("/collabs", s.listCollabs)
-	public.GET("/lab-stats", s.labStats)
 	public.GET("/gallery", s.listGallery)
 	public.GET("/testimonials", s.listTestimonials)
 	public.GET("/size-charts/:key", s.getSizeChart)
@@ -101,7 +105,7 @@ func (s *server) routes() (*gin.Engine, error) {
 	admin.GET("/me", s.me)
 	// Same data as the public routes, but uncached, so the admin sees a toggle right after reload.
 	admin.GET("/techs", s.adminListTechs)
-	admin.GET("/collabs", s.listCollabs)
+	admin.GET("/collabs", s.adminListCollabs)
 	admin.GET("/gallery", s.adminListGallery)
 	admin.GET("/testimonials", s.adminListTestimonials)
 	admin.GET("/size-charts", s.adminListSizeCharts)
@@ -112,6 +116,7 @@ func (s *server) routes() (*gin.Engine, error) {
 
 	admin.GET("/audit-log", s.adminListAudit)
 	admin.GET("/settings", s.adminGetSettings)
+	admin.GET("/settings/shopify-missing", s.adminShopifyMissing)
 
 	mutate := admin.Group("", requireCSRF, s.auditMutations)
 	mutate.POST("/logout", s.logout)
@@ -127,6 +132,8 @@ func (s *server) routes() (*gin.Engine, error) {
 	mutate.PATCH("/collabs/:key", s.adminPatchCollab)
 	mutate.PATCH("/inquiries/:id", s.adminPatchInquiry)
 	mutate.PUT("/settings/password-gate", s.adminPutPasswordGate)
+	mutate.PUT("/settings/buy-channel", s.adminPutBuyChannel)
+	mutate.PUT("/settings/shopify-host", s.adminPutShopifyHost)
 
 	return r, nil
 }
@@ -150,6 +157,14 @@ func adminGroup(api *gin.RouterGroup) *gin.RouterGroup {
 func noStore() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")
+		c.Next()
+	}
+}
+
+// no-cache lets browsers keep a copy but check with the server before every use.
+func freshCache() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Header("Cache-Control", "no-cache")
 		c.Next()
 	}
 }

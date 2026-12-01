@@ -2,7 +2,7 @@
 
 Website company profile No Void Minds (NVM): brand, teknologi material, produk Core vs Graphic, B2B, galeri, testimoni, rekomendasi ukuran, plus panel admin minimal.
 
-Acuan tunggal kebutuhan: `docs/SRS-NVM-CompanyProfile-v1.2.docx`. Kode FR, NFR, BR, AC di sprint dan commit merujuk ke dokumen itu. Bagian 14 (revisi v1.2) menggantikan 6.1, 6.2, dan 6.4 bila bertentangan.
+Acuan tunggal kebutuhan: `docs/SRS-NVM-CompanyProfile-v1.3.docx`. Kode FR, NFR, BR, AC, D di sprint dan commit merujuk ke dokumen itu. Bagian 15 (revisi v1.3) menggantikan bagian lain bila bertentangan, bagian 14 (revisi v1.2) menggantikan 6.1, 6.2, dan 6.4.
 Rencana kerja: `docs/sprint.md`. Kerjakan berurutan, satu sprint selesai baru lanjut.
 
 ## Aturan hemat kuota (wajib)
@@ -19,8 +19,8 @@ Rencana kerja: `docs/sprint.md`. Kerjakan berurutan, satu sprint selesai baru la
 - Backend (`backend/`): Go 1.27, Gin, pgx/v5, sqlc 1.31.1, golang-migrate, excelize (XLSX), encoding/csv, golang.org/x/crypto/argon2, gen2brain/webp atau chai2010/webp untuk konversi WebP (pilih yang build tanpa CGO bila bisa; kalau tidak ada, simpan JPEG/PNG hasil resize dengan `golang.org/x/image/draw` dan catat di laporan).
 - Frontend (`frontend/`): Vue 3.5, TypeScript, Vite, Tailwind v4, Vue Router. Tanpa Pinia; state di composable.
 - Font: D-DIN (file di `frontend/public/fonts/`, disiapkan user), fallback `@fontsource/space-grotesk`, label spec `@fontsource/jetbrains-mono`.
-- Database: PostgreSQL 18 di container yang sudah ada di VM `nvm-server` (Ubuntu, `nvmadmin@192.168.68.144`). Database `nvm_compro`, role `compro_migrator` (DDL) dan `compro_app` (DML saja).
-- Laptop dev: Windows + MSYS2 UCRT64. Postgres dicapai lewat SSH tunnel `127.0.0.1:15432`.
+- Database: PostgreSQL 18 di container yang sudah ada di VM `nvm-server` (Ubuntu, `nvmadmin@192.168.68.69`). Database `nvm_compro`, role `compro_migrator` (DDL) dan `compro_app` (DML saja).
+- Laptop dev: Windows + MSYS2 UCRT64. Dev dan test memakai PostgreSQL 18 lokal `127.0.0.1:5432`, database `nvm_compro_test` (dibuat dengan `deploy/sql/00-bootstrap.sql -v db=nvm_compro_test`). Sebelum migrasi, test, atau server dev, pastikan `DATABASE_URL` di `backend/.env` menunjuk ke situ. Jangan pernah menyambung ke `nvm_compro` produksi. SSH tunnel `127.0.0.1:15432` (`scripts/dev-db-tunnel.sh`) hanya untuk admin produksi.
 
 ## Struktur repo
 
@@ -57,7 +57,7 @@ Pola dari NVM-Internal dan nvm-doomsday: paket `httpapi` (bukan `http`), `.env.e
 |---|---|---|
 | Backend | 127.0.0.1:8082 | internal container |
 | Frontend | 127.0.0.1:5175 (proxy `/api`, `/media`, `/sitemap.xml`, `/robots.txt` ke 8082) | 0.0.0.0:8092 (Nginx) |
-| Postgres | 127.0.0.1:15432 lewat SSH tunnel | container yang sudah ada |
+| Postgres | 127.0.0.1:5432 lokal (`nvm_compro_test`) | container yang sudah ada |
 
 Jangan pakai 8080, 8081, 8090, 5173, 5174 (dipakai NVM-Internal dan nvm-doomsday).
 
@@ -65,7 +65,10 @@ Jangan pakai 8080, 8081, 8090, 5173, 5174 (dipakai NVM-Internal dan nvm-doomsday
 
 - Fakta brand hanya dari SRS bagian 3 dan file `backend/internal/db/seed/*.json`. Jangan menambah statistik, testimoni, nama klien, logo mitra, harga, stok angka, atau klaim performa.
 - Program member (NVM ALPHA dan ANGELS) tidak dipakai. Jangan muncul di ticker atau di mana pun.
-- Tujuan beli hanya Shopee (Sprint 19, FR-130 dan seterusnya). Toko: `https://shopee.co.id/novoidminds`. Link produk per tech dan fit di tabel `tech_links`, link koleksi collab di `collabs.url`, diisi lewat admin. Validasi: hanya `https://shopee.co.id`, disimpan apa adanya.
+- Tujuan beli memakai saklar `buy_channel` di admin (FR-150 sampai FR-157), default Shopee. Toko Shopee: `https://shopee.co.id/novoidminds`. Link per tech, cut, dan kanal di tabel `tech_links`, link koleksi collab di `collabs.url` (Shopee) dan `collabs.url_shopify`, diisi lewat admin. Link Shopee hanya `https://shopee.co.id`, link Shopify hanya ke `shopify_host` saat disimpan, keduanya disimpan apa adanya. Saklar shopify tanpa link Shopify jatuh ke Shopee. Label tombol mengikuti `channel` dari API.
+- Produk tersusun Gender (Men, Women), Lini (Core, Graphic), Tech atau Collab, lalu Cut (SRS 15.3). Gender di `techs.genders` dan `collabs.genders`, diubah lewat admin.
+- Istilah fit di UI publik ditulis Cut (EN) dan Potongan (ID). Nama data dan field API tetap `fits`.
+- Copy D-03 tidak dipakai: "Fabric first", "Built in Bandung", tahun berdiri, dan kata Bandung. Judul Beranda "Engineered to perfection." (bahasa Inggris di kedua bahasa).
 - Nama tech di UI memakai simbol merek dagang di belakang nama (AEZY™). Di data dan URL tanpa simbol.
 - Domain compro: `https://novoidminds.id` (keputusan final 4 November 2026). `novoidminds.com` milik toko Shopify, jangan dipakai sebagai alamat compro.
 - WhatsApp: `6282111228700`, tampil `+62 821-1122-8700`.

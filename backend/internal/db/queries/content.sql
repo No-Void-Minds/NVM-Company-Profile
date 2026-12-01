@@ -5,10 +5,11 @@ SELECT t.key, t.name, t.family, t.generation, t.needs,
        COALESCE(i.sub, t.sub)::text AS sub,
        COALESCE(i.description, t.description)::text AS description,
        COALESCE(i.chips, t.chips)::text[] AS chips,
-       t.fits, t.technology_label, t.on_rack, t.visible, t.sort
+       t.fits, t.technology_label, t.on_rack, t.visible, t.sort, t.genders
 FROM techs t
 LEFT JOIN tech_i18n i ON i.tech_key = t.key AND i.lang = @lang::text
-WHERE t.visible OR @include_hidden::boolean
+WHERE (t.visible OR @include_hidden::boolean)
+  AND (sqlc.narg('gender')::text IS NULL OR sqlc.narg('gender')::text = ANY (t.genders))
 ORDER BY t.sort;
 
 -- name: GetTech :one
@@ -17,7 +18,8 @@ SELECT * FROM techs WHERE key = @key;
 -- name: UpdateTech :one
 UPDATE techs
 SET on_rack = COALESCE(sqlc.narg('on_rack')::boolean, on_rack),
-    visible = COALESCE(sqlc.narg('visible')::boolean, visible)
+    visible = COALESCE(sqlc.narg('visible')::boolean, visible),
+    genders = COALESCE(sqlc.narg('genders')::text[], genders)
 WHERE key = @key
 RETURNING *;
 
@@ -28,20 +30,26 @@ SELECT * FROM tech_links ORDER BY tech_key, sort;
 DELETE FROM tech_links WHERE tech_key = @tech_key;
 
 -- name: CreateTechLink :exec
-INSERT INTO tech_links (tech_key, fit, url, sort) VALUES (@tech_key, sqlc.narg('fit'), @url, @sort);
+INSERT INTO tech_links (tech_key, fit, url, sort, channel)
+VALUES (@tech_key, sqlc.narg('fit'), @url, @sort, @channel);
 
 -- name: ListCollabs :many
-SELECT * FROM collabs ORDER BY sort;
+SELECT * FROM collabs
+WHERE sqlc.narg('gender')::text IS NULL OR sqlc.narg('gender')::text = ANY (genders)
+ORDER BY sort;
 
 -- name: UpdateCollab :one
 UPDATE collabs
 SET available = COALESCE(sqlc.narg('available')::boolean, available),
-    url = CASE WHEN @set_url::boolean THEN sqlc.narg('url')::text ELSE url END
+    url = CASE WHEN @set_url::boolean THEN sqlc.narg('url')::text ELSE url END,
+    url_shopify = CASE WHEN @set_url_shopify::boolean THEN sqlc.narg('url_shopify')::text ELSE url_shopify END,
+    genders = COALESCE(sqlc.narg('genders')::text[], genders)
 WHERE key = @key
 RETURNING *;
 
 -- name: GetLabStats :one
-SELECT count(*) AS systems, count(*) FILTER (WHERE on_rack) AS on_rack FROM techs WHERE visible;
+SELECT count(*) AS systems, count(*) FILTER (WHERE on_rack) AS on_rack FROM techs
+WHERE visible AND (sqlc.narg('gender')::text IS NULL OR sqlc.narg('gender')::text = ANY (genders));
 
 -- name: ListSizeCharts :many
 SELECT * FROM size_charts ORDER BY key;

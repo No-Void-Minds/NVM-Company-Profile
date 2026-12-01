@@ -106,32 +106,48 @@ func (s *server) adminDeleteSizeChart(c *gin.Context) {
 type techPatch struct {
 	OnRack  *bool               `json:"on_rack"`
 	Visible *bool               `json:"visible"`
+	Genders *[]string           `json:"genders"`
 	Links   *[]content.TechLink `json:"links"`
 }
 
-// linkField names the form field of a link in error responses: links.<fit>, or links for no fit.
-func linkField(fit *string) string {
-	if fit == nil {
-		return "links"
+// linkField names the form field of a link in error responses: links.<fit> or links for a
+// Shopee link, links_shopify.<fit> or links_shopify for a Shopify one.
+func linkField(fit *string, channel string) string {
+	field := "links"
+	if channel == content.ChannelShopify {
+		field = "links_shopify"
 	}
-	return "links." + *fit
+	if fit == nil {
+		return field
+	}
+	return field + "." + *fit
 }
 
-// validateTechLinks keeps one link per fit of the tech, or one fit-less link for a tech
-// without fits (FR-133). Empty links mean "no link" and are dropped.
-func validateTechLinks(fits []string, links []content.TechLink) ([]content.TechLink, map[string]string) {
+// validateTechLinks keeps one link per fit and channel, or one fit-less link per channel for a
+// tech without fits (FR-133, FR-152). Empty links mean "no link" and are dropped. A missing
+// channel is shopee, the only channel before v1.3.
+func validateTechLinks(fits []string, links []content.TechLink, shopifyHost string) ([]content.TechLink, map[string]string) {
 	fields := map[string]string{}
 	seen := map[string]bool{}
 	var kept []content.TechLink
 	for _, l := range links {
-		field := linkField(l.Fit)
+		if l.Channel == "" {
+			l.Channel = content.ChannelShopee
+		}
+		field := linkField(l.Fit, l.Channel)
 		switch {
+		case l.Channel != content.ChannelShopee && l.Channel != content.ChannelShopify:
+			fields[field] = "Kanal harus shopee atau shopify."
 		case l.Fit == nil && len(fits) > 0:
 			fields[field] = "Tech ini punya fit, isi link per fit."
 		case l.Fit != nil && !slices.Contains(fits, *l.Fit):
 			fields[field] = "Fit tidak dikenal untuk tech ini."
 		case seen[field]:
 			fields[field] = "Fit ini dikirim dua kali."
+		case l.Channel == content.ChannelShopify:
+			if err := content.ValidateShopifyURL(l.URL, shopifyHost); err != nil {
+				fields[field] = err.Error()
+			}
 		default:
 			if err := content.ValidateShopeeURL(l.URL); err != nil {
 				fields[field] = err.Error()
@@ -159,9 +175,17 @@ func (s *server) adminPatchTech(c *gin.Context) {
 	if tooLarge(c, err) {
 		return
 	}
-	if err != nil || (in.OnRack == nil && in.Visible == nil && in.Links == nil) {
-		respondError(c, http.StatusBadRequest, codeValidation, "Kirim on_rack, visible, atau links.", nil)
+	if err != nil || (in.OnRack == nil && in.Visible == nil && in.Genders == nil && in.Links == nil) {
+		respondError(c, http.StatusBadRequest, codeValidation, "Kirim on_rack, visible, genders, atau links.", nil)
 		return
+	}
+	var genders []string
+	if in.Genders != nil {
+		var ok bool
+		if genders, ok = content.CleanGenders(*in.Genders); !ok {
+			respondGenders(c)
+			return
+		}
 	}
 	tech, err := s.q.GetTech(c, c.Param("key"))
 	if err != nil {
@@ -170,10 +194,15 @@ func (s *server) adminPatchTech(c *gin.Context) {
 	}
 	var links []content.TechLink
 	if in.Links != nil {
+		host, err := s.shopifyHost(c)
+		if err != nil {
+			s.internalError(c, err)
+			return
+		}
 		var fields map[string]string
-		links, fields = validateTechLinks(tech.Fits, *in.Links)
+		links, fields = validateTechLinks(tech.Fits, *in.Links, host)
 		if len(fields) > 0 {
-			respondError(c, http.StatusBadRequest, codeValidation, "Periksa link Shopee.", fields)
+			respondError(c, http.StatusBadRequest, codeValidation, "Periksa link Shopee dan Shopify.", fields)
 			return
 		}
 	}
@@ -185,7 +214,7 @@ func (s *server) adminPatchTech(c *gin.Context) {
 	}
 	defer func() { _ = tx.Rollback(c) }()
 	q := s.q.WithTx(tx)
-	tech, err = q.UpdateTech(c, sqlc.UpdateTechParams{Key: tech.Key, OnRack: in.OnRack, Visible: in.Visible})
+	tech, err = q.UpdateTech(c, sqlc.UpdateTechParams{Key: tech.Key, OnRack: in.OnRack, Visible: in.Visible, Genders: genders})
 	if err != nil {
 		s.internalError(c, err)
 		return
@@ -197,7 +226,7 @@ func (s *server) adminPatchTech(c *gin.Context) {
 		}
 		for _, l := range links {
 			if err := q.CreateTechLink(c, sqlc.CreateTechLinkParams{
-				TechKey: tech.Key, Fit: l.Fit, Url: l.URL, Sort: fitSort(tech.Fits, l.Fit),
+				TechKey: tech.Key, Fit: l.Fit, Url: l.URL, Sort: fitSort(tech.Fits, l.Fit), Channel: l.Channel,
 			}); err != nil {
 				s.internalError(c, err)
 				return
@@ -228,21 +257,55 @@ func (s *server) adminPatchTech(c *gin.Context) {
 	s.internalError(c, errors.New("tech hilang setelah disimpan"))
 }
 
+func respondGenders(c *gin.Context) {
+	msg := "Pilih Men, Women, atau keduanya."
+	respondError(c, http.StatusBadRequest, codeValidation, msg, map[string]string{"genders": msg})
+}
+
 func (s *server) adminPatchCollab(c *gin.Context) {
 	var in struct {
-		Available *bool   `json:"available"`
-		URL       *string `json:"url"`
+		Available  *bool     `json:"available"`
+		URL        *string   `json:"url"`
+		URLShopify *string   `json:"url_shopify"`
+		Genders    *[]string `json:"genders"`
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxJSONBody)
 	err := c.ShouldBindJSON(&in)
 	if tooLarge(c, err) {
 		return
 	}
-	if err != nil || (in.Available == nil && in.URL == nil) {
-		respondError(c, http.StatusBadRequest, codeValidation, "Kirim available atau url.", nil)
+	if err != nil || (in.Available == nil && in.URL == nil && in.URLShopify == nil && in.Genders == nil) {
+		respondError(c, http.StatusBadRequest, codeValidation, "Kirim available, url, url_shopify, atau genders.", nil)
 		return
 	}
-	params := sqlc.UpdateCollabParams{Key: c.Param("key"), Available: in.Available, SetUrl: in.URL != nil}
+	params := sqlc.UpdateCollabParams{
+		Key:           c.Param("key"),
+		Available:     in.Available,
+		SetUrl:        in.URL != nil,
+		SetUrlShopify: in.URLShopify != nil,
+	}
+	if in.Genders != nil {
+		var ok bool
+		if params.Genders, ok = content.CleanGenders(*in.Genders); !ok {
+			respondGenders(c)
+			return
+		}
+	}
+	if in.URLShopify != nil {
+		host, err := s.shopifyHost(c)
+		if err != nil {
+			s.internalError(c, err)
+			return
+		}
+		if err := content.ValidateShopifyURL(*in.URLShopify, host); err != nil {
+			respondError(c, http.StatusBadRequest, codeValidation, "Periksa link Shopify.", map[string]string{"url_shopify": err.Error()})
+			return
+		}
+		// Empty clears the Shopify link, the collab then falls back to Shopee
+		if *in.URLShopify != "" {
+			params.UrlShopify = in.URLShopify
+		}
+	}
 	if in.URL != nil {
 		if err := content.ValidateShopeeURL(*in.URL); err != nil {
 			respondError(c, http.StatusBadRequest, codeValidation, "Periksa link Shopee.", map[string]string{"url": err.Error()})

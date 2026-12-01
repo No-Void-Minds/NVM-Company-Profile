@@ -2,8 +2,15 @@ import type {
   AdminGalleryItem,
   AdminSession,
   AdminTestimonial,
+  AdminCollab,
   AuditEntry,
+  Channel,
+  ChannelSetting,
   Collab,
+  Gender,
+  HostSetting,
+  ShopifyMissing,
+  SiteSettings,
   GalleryItem,
   GateSetting,
   Inquiry,
@@ -107,9 +114,12 @@ async function parseFailure(response: Response): Promise<ApiError> {
 
 // Tech copy and gallery text come in the page language (FR-113, FR-115).
 export const api = {
-  techs: (lang: 'id' | 'en') => request<Tech[]>(`/api/techs?lang=${lang}`),
-  collabs: () => request<Collab[]>('/api/collabs'),
-  labStats: () => request<LabStats>('/api/lab-stats'),
+  techs: (lang: 'id' | 'en', gender?: Gender) =>
+    request<Tech[]>(`/api/techs?lang=${lang}${gender ? `&gender=${gender}` : ''}`),
+  collabs: (gender?: Gender) =>
+    request<Collab[]>(`/api/collabs${gender ? `?gender=${gender}` : ''}`),
+  labStats: (gender?: Gender) =>
+    request<LabStats>(`/api/lab-stats${gender ? `?gender=${gender}` : ''}`),
   gallery: (lang: 'id' | 'en') => request<GalleryItem[]>(`/api/gallery?lang=${lang}`),
   testimonials: () => request<Testimonial[]>('/api/testimonials'),
   sizeChart: (key: string) => request<SizeChart>(`/api/size-charts/${encodeURIComponent(key)}`),
@@ -154,13 +164,17 @@ export const adminApi = {
 
   // Admin pages read these instead of the public routes, which are cached for 60 seconds.
   techs: () => request<Tech[]>('/api/admin/techs'),
-  collabs: () => request<Collab[]>('/api/admin/collabs'),
+  collabs: () => request<AdminCollab[]>('/api/admin/collabs'),
   // Only the fields sent are changed. links replaces every link of the tech.
-  updateTech: (key: string, patch: { on_rack?: boolean; visible?: boolean; links?: TechLink[] }) =>
-    request<Tech>(`/api/admin/techs/${key}`, { method: 'PATCH', json: patch }),
+  updateTech: (
+    key: string,
+    patch: { on_rack?: boolean; visible?: boolean; genders?: Gender[]; links?: TechLink[] },
+  ) => request<Tech>(`/api/admin/techs/${key}`, { method: 'PATCH', json: patch }),
   // url "" removes the link
-  updateCollab: (key: string, patch: { available?: boolean; url?: string }) =>
-    request<Collab>(`/api/admin/collabs/${key}`, { method: 'PATCH', json: patch }),
+  updateCollab: (
+    key: string,
+    patch: { available?: boolean; url?: string; url_shopify?: string; genders?: Gender[] },
+  ) => request<AdminCollab>(`/api/admin/collabs/${key}`, { method: 'PATCH', json: patch }),
 
   inquiries: (filter: { kind?: string; status?: string }) => {
     const query = new URLSearchParams()
@@ -168,7 +182,15 @@ export const adminApi = {
     if (filter.status) query.set('status', filter.status)
     return request<Inquiry[]>(`/api/admin/inquiries?${query}`)
   },
-  settings: () => request<{ password_gate: GateSetting }>('/api/admin/settings'),
+  settings: () => request<SiteSettings>('/api/admin/settings'),
+  shopifyMissing: () => request<ShopifyMissing>('/api/admin/settings/shopify-missing'),
+  setBuyChannel: (channel: Channel) =>
+    request<ChannelSetting>('/api/admin/settings/buy-channel', {
+      method: 'PUT',
+      json: { channel },
+    }),
+  setShopifyHost: (host: string) =>
+    request<HostSetting>('/api/admin/settings/shopify-host', { method: 'PUT', json: { host } }),
   setPasswordGate: (enabled: boolean) =>
     request<GateSetting>('/api/admin/settings/password-gate', { method: 'PUT', json: { enabled } }),
 

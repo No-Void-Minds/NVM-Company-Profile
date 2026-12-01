@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { useSystemCount } from '@/composables/useSystemCount'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '@/api/client'
+import type { Gender } from '@/api/types'
 import AppButton from '@/components/AppButton.vue'
 import KnitDivider from '@/components/KnitDivider.vue'
 import SectionHeading from '@/components/SectionHeading.vue'
 import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
+import { GENDERS } from '@/composables/productPicker'
 import { pad2, SHOPEE_URL } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
 import { formatDate, useI18n } from '@/i18n'
@@ -26,7 +28,10 @@ onMounted(() => {
 })
 onBeforeUnmount(() => field?.destroy())
 
-const stats = useAsync(() => api.labStats())
+// The counts follow the gender filter (FR-148, FR-183)
+const labGender = ref<Gender | null>(null)
+const stats = useAsync(() => api.labStats(labGender.value ?? undefined))
+watch(labGender, () => void stats.run())
 // These two only decide whether a section exists, so a failure just hides it (FR-13).
 const gallery = useAsync(() => api.gallery(lang.value).catch(() => []))
 const testimonials = useAsync(() => api.testimonials().catch(() => []))
@@ -42,8 +47,8 @@ const systemCount = useSystemCount()
   <section ref="hero" class="hero measure-grid relative overflow-hidden border-b border-line">
     <canvas ref="canvas" aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
     <div class="wrap pointer-events-none relative py-8 lg:py-12">
-      <p class="spec-label">Engineered to perfection</p>
-      <h1 class="mt-2 text-h1">Fabric first.</h1>
+      <!-- Brand slogan, kept in English on both sites (FR-161) -->
+      <h1 class="text-h1" :lang="lang === 'id' ? 'en' : undefined">Engineered to perfection.</h1>
       <p class="mt-3 max-w-[44ch] bg-bg text-h3">{{ t.home.lead }}</p>
       <div class="pointer-events-auto mt-4 flex flex-wrap gap-2">
         <AppButton :to="to('/teknologi')">{{ t.cta.seeSystems(systemCount) }}</AppButton>
@@ -54,6 +59,26 @@ const systemCount = useSystemCount()
 
   <section aria-labelledby="lab-index-title" class="wrap section">
     <h2 id="lab-index-title" class="spec-label">{{ t.home.labIndex }}</h2>
+    <div role="group" :aria-label="t.home.labFilter" class="mt-2 flex flex-wrap gap-1">
+      <button
+        type="button"
+        class="choice"
+        :aria-pressed="labGender === null"
+        @click="labGender = null"
+      >
+        {{ t.gender.all }}
+      </button>
+      <button
+        v-for="key in GENDERS"
+        :key="key"
+        type="button"
+        class="choice"
+        :aria-pressed="labGender === key"
+        @click="labGender = key"
+      >
+        {{ t.gender[key] }}
+      </button>
+    </div>
     <StateLoading
       v-if="stats.loading.value"
       :label="t.home.labLoading"
@@ -82,10 +107,6 @@ const systemCount = useSystemCount()
       <div v-if="stats.data.value.on_rack > 0">
         <dd class="text-h1 leading-none">{{ pad2(stats.data.value.on_rack) }}</dd>
         <dt class="spec-label mt-1 text-signal">{{ t.home.onRack }}</dt>
-      </div>
-      <div>
-        <dd class="text-h1 leading-none">{{ stats.data.value.est_year }}</dd>
-        <dt class="spec-label mt-1">{{ t.home.founded }}</dt>
       </div>
     </dl>
   </section>

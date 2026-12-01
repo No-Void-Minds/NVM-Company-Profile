@@ -10,18 +10,17 @@ export const en: Messages = {
     },
     brand: {
       title: 'Brand',
-      description:
-        'How No Void Minds works: engineered to perfection, fabric first, and the three stages of making a material system. Founded in 2021 in Bandung.',
+      description: 'How No Void Minds works and the three stages of making a material system.',
     },
     tech: {
       title: 'Technology',
       description: (count: number | null) =>
-        `The index of ${count ? `${count} ` : ''}NVM material systems. Filter by your day, then see the features and fits available.`,
+        `The index of ${count ? `${count} ` : ''}NVM material systems. Filter by your day and gender, then see the features and cuts available.`,
     },
     product: {
       title: 'Products',
       description:
-        'The difference between the Core and Graphic lines. Core is chosen by tech and fit, Graphic from the list of licensed character collabs.',
+        'Choose NVM products by gender, the Core or Graphic line, tech or collab, then cut.',
     },
     b2b: {
       title: 'B2B',
@@ -40,7 +39,7 @@ export const en: Messages = {
     size: {
       title: 'Size',
       description:
-        'Find your NVM size from your height or from a favorite tee, using the official size chart for each tech and fit.',
+        'Find your NVM size from your height or from a favorite tee, using the official size chart for each tech and cut.',
     },
     contact: {
       title: 'Contact',
@@ -102,6 +101,22 @@ export const en: Messages = {
     shopFallback: 'You can still browse NVM products on the Shopee store.',
   },
 
+  gender: {
+    label: 'Gender',
+    all: 'All',
+    men: 'Men',
+    women: 'Women',
+  },
+
+  buy: {
+    shopee: 'Buy on Shopee',
+    shopify: 'Buy at the NVM store',
+  },
+  store: {
+    shopee: 'the Shopee store',
+    shopify: 'the NVM store',
+  },
+
   apiErrors: {
     VALIDATION: 'Some fields are not right yet. Check the marked fields.',
     NOT_FOUND: 'The requested data was not found.',
@@ -132,12 +147,12 @@ export const en: Messages = {
     labIndex: 'Lab index',
     labLoading: 'Loading the Lab index',
     labEmpty: 'The Lab index is not available yet',
+    labFilter: 'Filter the Lab index by gender',
     systems: 'Material systems',
     onRack: 'On the rack',
-    founded: 'Founded in Bandung',
     lineTitle: 'Core and Graphic',
     lineBody:
-      'Core covers every product except collabs, chosen by tech and fit. Graphic covers licensed character collab products, chosen by collab name.',
+      'Core covers every product except collabs, chosen by tech and cut. Graphic covers licensed character collab products, chosen by collab name.',
     lineCta: 'Compare Core and Graphic',
     b2bTitle: 'B2B',
     b2bBody:
@@ -172,7 +187,6 @@ export const en: Messages = {
         body: 'Regular, boxy, oversized, fitted. The cut follows what the fabric can do.',
       },
     ],
-    timeline: 'Timeline',
   },
 
   tech: {
@@ -180,7 +194,7 @@ export const en: Messages = {
     empty: 'The material system list is not available yet',
     filterLabel: 'Your day',
     all: 'All',
-    matchCount: (count: string) => `${count} fit`,
+    matchCount: (count: string) => `${count} matching`,
     panel: 'Material system details',
     onRack: 'On the rack',
     notYet: 'Not available yet',
@@ -189,12 +203,12 @@ export const en: Messages = {
     forNeeds: 'For',
     character: 'Character',
     features: 'Features',
-    fits: 'Available fits',
-    noFit: 'No fit options',
-    buyTitle: 'Buy on Shopee',
-    buyAll: 'See on Shopee',
-    buyLabel: (name: string, fit: string) => `${fit} ${name} on Shopee`,
+    fits: 'Available cuts',
+    noFit: 'No cut options',
+    buyTitle: 'Buy',
+    buyLabel: (name: string, fit: string, store: string) => `${fit} ${name} at ${store}`,
     sizeCta: (name: string, fit: string) => `Find your ${name} ${fit} size`.replace(/\s+/g, ' '),
+    genderLabel: (genders: string) => `For ${genders}`,
   },
 
   probe: {
@@ -211,23 +225,40 @@ export const en: Messages = {
   product: {
     number: 'Products',
     title: 'Core and Graphic',
-    lead: 'Core is chosen by tech and fit. Graphic is chosen by collab. Prices and stock always follow the Shopee store.',
-    coreBody: 'Every product except collabs. Pick a tech, then a fit.',
-    matrixLoading: 'Loading the matrix',
-    techEmpty: 'The tech list is not available yet',
-    matrixRegion: 'Tech and fit matrix, scrolls sideways',
-    matrixCaption:
-      'Tech and fit combinations in the Core line, cells marked See link to the product on Shopee',
-    tech: 'Tech',
-    noFitLabel: (name: string) => `See ${name} on Shopee, no fit options`,
-    noFit: 'No fit options',
-    cellLabel: (name: string, fit: string) => `See ${name} ${fit} on Shopee`,
-    see: 'See',
-    unavailable: 'Not available',
-    noLink: 'No link yet',
-    graphicBody: 'Licensed character collab products.',
-    collabLoading: 'Loading collabs',
-    collabEmpty: 'The collab list is not available yet',
+    lead: (store: string) =>
+      `Core is chosen by tech and cut. Graphic is chosen by collab. Prices and stock always follow ${store}.`,
+    levels: {
+      g: 'Gender',
+      line: 'Line',
+      tech: 'Tech',
+      collab: 'Collab',
+      cut: 'Cut',
+    },
+    choose: {
+      g: 'Choose a gender',
+      line: 'Choose a line',
+      tech: 'Choose a tech',
+      collab: 'Choose a collab',
+      cut: 'Choose a cut',
+    },
+    lines: {
+      core: 'Every product except collabs.',
+      graphic: 'Licensed character collab products.',
+    },
+    trail: 'Product choices',
+    change: (level: string, value: string) => `${level}: ${value}, change`,
+    loading: 'Loading products',
+    empty: 'There are no products for this choice yet',
+    emptyBody: 'Another option on the previous level may have some.',
+    back: 'Back to the previous choice',
+    cuts: 'Available cuts',
+    noCut: 'No cut options',
+    noLink: 'No buy link yet',
+    buyLabel: (buy: string, item: string) => `${buy}, ${item}`,
+    others: {
+      tech: 'Other techs',
+      collab: 'Other collabs',
+    },
     comingSoon: 'Coming soon',
   },
 
@@ -322,12 +353,13 @@ export const en: Messages = {
 
   size: {
     title: 'Find your size',
-    lead: 'Calculated from the official size chart for each tech and fit. If the data does not exist yet, we say so.',
+    lead: 'Calculated from the official size chart for each tech and cut. If the data does not exist yet, we say so.',
     loading: 'Loading tech options',
     empty: 'The tech list is not available yet',
+    pickGender: 'Pick a gender first to see its techs and cuts.',
     tech: 'Tech',
-    fit: 'Fit',
-    noFit: (name: string) => `${name} has no fit options.`,
+    fit: 'Cut',
+    noFit: (name: string) => `${name} has no cut options.`,
     modes: 'How to find your size',
     byHeight: 'From your height',
     byGarment: 'From a favorite tee',
@@ -350,7 +382,10 @@ export const en: Messages = {
     scrollHint: 'Swipe the table to see every column.',
     storeNote: 'Original store note',
     heightNote: 'Height is a recommendation only.',
-    shopCta: 'See this size on Shopee',
+    shopCta: {
+      shopee: 'See this size on Shopee',
+      shopify: 'See this size at the NVM store',
+    },
     askMessage: (name: string, fit: string, sizes: string[]) =>
       `Hi NVM, I have a question about sizing for ${name} ${fit}${sizes.length > 0 ? `, my result was ${sizes.join(' or ')}` : ''}.`,
   },
@@ -367,7 +402,7 @@ export const en: Messages = {
       { title: 'Wholesale', message: 'Hi NVM, I would like to ask about wholesale.' },
       { title: 'Collaboration', message: 'Hi NVM, I would like to ask about collaboration.' },
     ],
-    footnote: (phone: string) => `WhatsApp ${phone}, Bandung.`,
+    footnote: (phone: string) => `WhatsApp ${phone}.`,
   },
 
   privacy: {

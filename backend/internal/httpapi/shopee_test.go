@@ -13,13 +13,15 @@ import (
 
 func ptr(s string) *string { return &s }
 
+const testHost = "novoidminds.id"
+
 func TestValidateTechLinks(t *testing.T) {
 	fits := []string{"Regular", "Fitted", "Polo"}
 	kept, fields := validateTechLinks(fits, []content.TechLink{
 		{Fit: ptr("Regular"), URL: "https://shopee.co.id/a"},
 		{Fit: ptr("Fitted"), URL: ""},
 		{Fit: ptr("Polo"), URL: "https://shopee.co.id/b?shopCollection=1"},
-	})
+	}, testHost)
 	if len(fields) != 0 || len(kept) != 2 {
 		t.Fatalf("link sah harus lolos dan link kosong dibuang: kept %d, fields %v", len(kept), fields)
 	}
@@ -33,7 +35,7 @@ func TestValidateTechLinks(t *testing.T) {
 		{Fit: ptr("Regular"), URL: "https://shopee.co.id.evil.com/a"},
 		{Fit: ptr("Polo"), URL: "https://shopee.co.id/a"},
 		{Fit: ptr("Polo"), URL: "https://shopee.co.id/b"},
-	})
+	}, testHost)
 	for _, field := range []string{"links", "links.Boxy", "links.Regular", "links.Polo"} {
 		if fields[field] == "" {
 			t.Errorf("%s harus ditolak, fields %v", field, fields)
@@ -41,12 +43,38 @@ func TestValidateTechLinks(t *testing.T) {
 	}
 
 	// A tech without fits takes exactly one link without a fit
-	kept, fields = validateTechLinks(nil, []content.TechLink{{Fit: nil, URL: "https://shopee.co.id/c"}})
+	kept, fields = validateTechLinks(nil, []content.TechLink{{Fit: nil, URL: "https://shopee.co.id/c"}}, testHost)
 	if len(fields) != 0 || len(kept) != 1 {
 		t.Errorf("link tanpa fit harus lolos: %v", fields)
 	}
-	if _, fields = validateTechLinks(nil, []content.TechLink{{Fit: ptr("Regular"), URL: "https://shopee.co.id/c"}}); fields["links.Regular"] == "" {
+	if _, fields = validateTechLinks(nil, []content.TechLink{{Fit: ptr("Regular"), URL: "https://shopee.co.id/c"}}, testHost); fields["links.Regular"] == "" {
 		t.Error("fit pada tech tanpa fit harus ditolak")
+	}
+}
+
+// Shopify links are checked against shopify_host and keyed apart from Shopee links (FR-152)
+func TestValidateTechLinksShopify(t *testing.T) {
+	fits := []string{"Regular", "Polo"}
+	kept, fields := validateTechLinks(fits, []content.TechLink{
+		{Fit: ptr("Regular"), URL: "https://shopee.co.id/a"},
+		{Fit: ptr("Regular"), URL: "https://novoidminds.id/products/a", Channel: "shopify"},
+	}, testHost)
+	if len(fields) != 0 || len(kept) != 2 || kept[0].Channel != "shopee" {
+		t.Fatalf("Shopee dan Shopify untuk fit yang sama harus lolos: kept %+v, fields %v", kept, fields)
+	}
+	_, fields = validateTechLinks(fits, []content.TechLink{
+		{Fit: ptr("Regular"), URL: "https://novoidminds.com/products/a", Channel: "shopify"},
+		{Fit: ptr("Polo"), URL: "https://novoidminds.id/products/a", Channel: "tokopedia"},
+		{Fit: ptr("Polo"), URL: "https://novoidminds.id/products/b", Channel: "shopify"},
+		{Fit: ptr("Polo"), URL: "https://novoidminds.id/products/c", Channel: "shopify"},
+	}, testHost)
+	for _, field := range []string{"links_shopify.Regular", "links_shopify.Polo"} {
+		if fields[field] == "" {
+			t.Errorf("%s harus ditolak, fields %v", field, fields)
+		}
+	}
+	if !strings.Contains(fields["links.Polo"], "Kanal") {
+		t.Errorf("kanal tak dikenal harus ditolak: %v", fields)
 	}
 }
 

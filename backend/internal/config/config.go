@@ -5,7 +5,6 @@ import (
 	"bufio"
 	"errors"
 	"os"
-	"strconv"
 	"strings"
 )
 
@@ -14,7 +13,6 @@ type Config struct {
 	HTTPAddr       string
 	DatabaseURL    string
 	PublicBaseURL  string
-	BrandEstYear   int
 	MediaDir       string
 	IPHashSalt     string
 	CookieSecure   bool
@@ -32,7 +30,6 @@ func Load() Config {
 		HTTPAddr:       env("HTTP_ADDR", "127.0.0.1:8082"),
 		DatabaseURL:    os.Getenv("DATABASE_URL"),
 		PublicBaseURL:  strings.TrimRight(env("PUBLIC_BASE_URL", "http://127.0.0.1:5175"), "/"),
-		BrandEstYear:   envInt("BRAND_EST_YEAR", 2021),
 		MediaDir:       env("MEDIA_DIR", "var/media"),
 		IPHashSalt:     os.Getenv("IP_HASH_SALT"),
 		CookieSecure:   os.Getenv("COOKIE_SECURE") == "true",
@@ -57,14 +54,6 @@ func env(key, fallback string) string {
 		return v
 	}
 	return fallback
-}
-
-func envInt(key string, fallback int) int {
-	n, err := strconv.Atoi(os.Getenv(key))
-	if err != nil {
-		return fallback
-	}
-	return n
 }
 
 func splitList(raw string) []string {

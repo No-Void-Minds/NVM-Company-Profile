@@ -3,60 +3,90 @@
     "key": "marvel",
     "name": "Marvel",
     "available": true,
-    "sort": 1
+    "sort": 1,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "toy-story",
     "name": "Toy Story",
     "available": true,
-    "sort": 2
+    "sort": 2,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "star-wars",
     "name": "Star Wars",
     "available": true,
-    "sort": 3
+    "sort": 3,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "mickey-mouse",
     "name": "Mickey Mouse",
     "available": true,
-    "sort": 4
+    "sort": 4,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "donald-duck",
     "name": "Donald Duck",
     "available": true,
-    "sort": 5
+    "sort": 5,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "inside-out",
     "name": "Inside Out",
     "available": true,
-    "sort": 6
+    "sort": 6,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "the-incredibles",
     "name": "The Incredibles",
     "available": true,
-    "sort": 7
+    "sort": 7,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "villains",
     "name": "Villains",
     "available": true,
-    "sort": 8
+    "sort": 8,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "moana",
     "name": "Moana",
     "available": false,
-    "sort": 9
+    "sort": 9,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "zootopia",
     "name": "Zootopia",
     "available": true,
-    "sort": 10
+    "sort": 10,
+    "genders": [
+      "men"
+    ]
   }
 ]

@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, ApiError } from '@/api/client'
+import type { Gender, Tech } from '@/api/types'
 import AppButton from '@/components/AppButton.vue'
 import FormField from '@/components/FormField.vue'
 import IconSvg from '@/components/IconSvg.vue'
@@ -10,6 +11,7 @@ import SizeRuler from '@/components/SizeRuler.vue'
 import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
+import { GENDERS, isGender } from '@/composables/productPicker'
 import { sizeChartKey, techLink, techName, whatsappUrl } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
 import { useI18n } from '@/i18n'
@@ -23,7 +25,22 @@ type Mode = 'height' | 'garment'
 
 const route = useRoute()
 const { lang, t } = useI18n()
-const techs = useAsync(() => api.techs(lang.value))
+// Gender comes first, then only that gender's techs and cuts (FR-146)
+const gender = ref<Gender | null>(isGender(route.query.g) ? route.query.g : null)
+const techs = useAsync(async () => {
+  // A link with ?tech= but no ?g= (from before v1.3) takes the gender of that tech
+  if (!gender.value && typeof route.query.tech === 'string') {
+    const all = await api.techs(lang.value)
+    const linked = all.find((item) => item.key === route.query.tech)
+    if (!linked) return [] as Tech[]
+    gender.value = linked.genders[0]
+  }
+  return gender.value ? api.techs(lang.value, gender.value) : ([] as Tech[])
+})
+// A gender set while loading came from the linked tech, the load already continues with it
+watch(gender, () => {
+  if (!techs.loading.value) void techs.run()
+})
 
 const techKey = ref('')
 const fit = ref('')
@@ -79,8 +96,8 @@ const result = computed(() => {
 
 const selected = computed(() => result.value?.sizes ?? [])
 
-// Only a combination with a Shopee link gets the button (FR-133)
-const shopUrl = computed(() => (tech.value ? techLink(tech.value, fit.value || null) : undefined))
+// Only a combination with a buy link gets the button, labelled by its channel (FR-133, FR-154)
+const shopLink = computed(() => (tech.value ? techLink(tech.value, fit.value || null) : undefined))
 
 const askWhatsapp = computed(() =>
   whatsappUrl(
@@ -142,7 +159,24 @@ if (!import.meta.env.SSR) {
   <div class="wrap section">
     <SectionHeading level="h1" number="Size" :title="t.size.title" :lead="t.size.lead" />
 
-    <StateLoading v-if="techs.loading.value" :label="t.size.loading" class="mt-6" />
+    <div class="mt-6">
+      <p id="size-gender-label" class="spec-label">{{ t.gender.label }}</p>
+      <div role="group" aria-labelledby="size-gender-label" class="mt-1 flex flex-wrap gap-1">
+        <button
+          v-for="key in GENDERS"
+          :key="key"
+          type="button"
+          class="choice"
+          :aria-pressed="gender === key"
+          @click="gender = key"
+        >
+          {{ t.gender[key] }}
+        </button>
+      </div>
+    </div>
+
+    <p v-if="!gender && !techs.loading.value" class="mt-3 text-muted">{{ t.size.pickGender }}</p>
+    <StateLoading v-else-if="techs.loading.value" :label="t.size.loading" class="mt-6" />
     <StateError
       v-else-if="techs.error.value"
       :message="techs.error.value"
@@ -370,7 +404,9 @@ if (!import.meta.env.SSR) {
           </details>
 
           <div class="mt-3 flex flex-wrap gap-2">
-            <AppButton v-if="shopUrl" :href="shopUrl">{{ t.size.shopCta }}</AppButton>
+            <AppButton v-if="shopLink" :href="shopLink.url">
+              {{ t.size.shopCta[shopLink.channel] }}
+            </AppButton>
             <AppButton :href="askWhatsapp" :variant="result?.between ? 'primary' : 'secondary'">
               <IconSvg name="chat" />
               {{ t.size.ask }}

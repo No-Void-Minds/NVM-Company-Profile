@@ -11,7 +11,6 @@ const { t, to } = useI18n()
     <div class="wrap grid gap-4 py-6 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] lg:py-8">
       <div>
         <p class="text-h3">No Void Minds</p>
-        <p class="mt-1 text-muted">Bandung</p>
       </div>
 
       <div>

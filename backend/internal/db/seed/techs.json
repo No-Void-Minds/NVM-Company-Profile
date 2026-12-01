@@ -24,7 +24,10 @@
     "technology_label": "Air feel technology",
     "on_rack": false,
     "sort": 1,
-    "visible": true
+    "visible": true,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "aezy-cotton",
@@ -50,7 +53,10 @@
     "technology_label": "",
     "on_rack": false,
     "sort": 2,
-    "visible": true
+    "visible": true,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "aezy-2",
@@ -76,7 +82,10 @@
     "technology_label": "",
     "on_rack": false,
     "sort": 3,
-    "visible": true
+    "visible": true,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "formlock",
@@ -103,7 +112,10 @@
     "technology_label": "Contour conditioning technology",
     "on_rack": false,
     "sort": 4,
-    "visible": true
+    "visible": true,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "formlock-2",
@@ -129,7 +141,10 @@
     "technology_label": "",
     "on_rack": false,
     "sort": 5,
-    "visible": true
+    "visible": true,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "curflex",
@@ -155,7 +170,10 @@
     "technology_label": "Smooth flex technology",
     "on_rack": false,
     "sort": 6,
-    "visible": true
+    "visible": true,
+    "genders": [
+      "women"
+    ]
   },
   {
     "key": "puffmax",
@@ -180,7 +198,10 @@
     "technology_label": "",
     "on_rack": false,
     "sort": 7,
-    "visible": true
+    "visible": true,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "therco",
@@ -202,7 +223,10 @@
     "technology_label": "",
     "on_rack": false,
     "sort": 8,
-    "visible": true
+    "visible": true,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "antshell",
@@ -224,7 +248,10 @@
     "technology_label": "",
     "on_rack": false,
     "sort": 9,
-    "visible": true
+    "visible": true,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "flexe",
@@ -246,7 +273,10 @@
     "technology_label": "",
     "on_rack": false,
     "sort": 10,
-    "visible": true
+    "visible": true,
+    "genders": [
+      "men"
+    ]
   },
   {
     "key": "meltwrap",
@@ -268,6 +298,9 @@
     "technology_label": "",
     "on_rack": false,
     "sort": 11,
-    "visible": false
+    "visible": false,
+    "genders": [
+      "women"
+    ]
   }
 ]

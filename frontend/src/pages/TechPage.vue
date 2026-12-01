@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api/client'
+import type { Gender, Tech } from '@/api/types'
 import AppButton from '@/components/AppButton.vue'
 import IconSvg from '@/components/IconSvg.vue'
 import SectionHeading from '@/components/SectionHeading.vue'
@@ -9,6 +10,7 @@ import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
 import TechDetail from '@/components/TechDetail.vue'
+import { GENDERS } from '@/composables/productPicker'
 import { NEED_KEYS, pad2, SHOPEE_URL, techName } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
 import { useMediaQuery } from '@/composables/useMediaQuery'
@@ -25,9 +27,14 @@ const isDesktop = useMediaQuery('(min-width: 64rem)', true)
 const techs = computed(() => data.value ?? [])
 const activeKey = ref<string | null>(null)
 const need = ref<string | null>(null)
+const gender = ref<Gender | null>(null)
 
-const matches = (needs: string[]) => need.value === null || needs.includes(need.value)
-const matchCount = computed(() => techs.value.filter((t) => matches(t.needs)).length)
+// Both filters dim the rows they leave out instead of hiding them, so #lab-<key> still works
+const matches = (tech: Tech) =>
+  (need.value === null || tech.needs.includes(need.value)) &&
+  (gender.value === null || tech.genders.includes(gender.value))
+const matchCount = computed(() => techs.value.filter(matches).length)
+const genderLabels = (tech: Tech) => tech.genders.map((g) => t.value.gender[g]).join(', ')
 const activeIndex = computed(() => techs.value.findIndex((t) => t.key === activeKey.value))
 const activeTech = computed(() => techs.value[activeIndex.value] ?? null)
 
@@ -72,7 +79,7 @@ function choose(key: string) {
 
 <template>
   <div class="wrap section">
-    <SectionHeading level="h1" number="The Lab" title="Fabric first." :lead="t.home.lead" />
+    <SectionHeading level="h1" number="The Lab" :title="t.meta.tech.title" :lead="t.home.lead" />
 
     <StateLoading v-if="loading" :label="t.tech.loading" height="480px" class="mt-6" />
     <StateError v-else-if="error" :message="error" class="mt-6" @retry="run" />
@@ -86,34 +93,59 @@ function choose(key: string) {
     </StateEmpty>
 
     <template v-else>
-      <div class="mt-6">
-        <p id="need-filter-label" class="spec-label">{{ t.tech.filterLabel }}</p>
-        <div
-          role="group"
-          aria-labelledby="need-filter-label"
-          class="mt-1 flex flex-wrap items-center gap-1"
-        >
-          <button
-            type="button"
-            class="filter-button"
-            :aria-pressed="need === null"
-            @click="need = null"
+      <div class="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+        <div>
+          <p id="need-filter-label" class="spec-label">{{ t.tech.filterLabel }}</p>
+          <div
+            role="group"
+            aria-labelledby="need-filter-label"
+            class="mt-1 flex flex-wrap items-center gap-1"
           >
-            {{ t.tech.all }}
-          </button>
-          <button
-            v-for="key in NEED_KEYS"
-            :key="key"
-            type="button"
-            class="filter-button"
-            :aria-pressed="need === key"
-            @click="need = key"
-          >
-            {{ t.needs[key] }}
-          </button>
+            <button type="button" class="choice" :aria-pressed="need === null" @click="need = null">
+              {{ t.tech.all }}
+            </button>
+            <button
+              v-for="key in NEED_KEYS"
+              :key="key"
+              type="button"
+              class="choice"
+              :aria-pressed="need === key"
+              @click="need = key"
+            >
+              {{ t.needs[key] }}
+            </button>
+          </div>
         </div>
-        <p class="spec-label mt-2" aria-live="polite">{{ t.tech.matchCount(pad2(matchCount)) }}</p>
+        <!-- Next to Your day, the way the store navigation starts (FR-145) -->
+        <div>
+          <p id="gender-filter-label" class="spec-label">{{ t.gender.label }}</p>
+          <div
+            role="group"
+            aria-labelledby="gender-filter-label"
+            class="mt-1 flex flex-wrap items-center gap-1"
+          >
+            <button
+              type="button"
+              class="choice"
+              :aria-pressed="gender === null"
+              @click="gender = null"
+            >
+              {{ t.gender.all }}
+            </button>
+            <button
+              v-for="key in GENDERS"
+              :key="key"
+              type="button"
+              class="choice"
+              :aria-pressed="gender === key"
+              @click="gender = key"
+            >
+              {{ t.gender[key] }}
+            </button>
+          </div>
+        </div>
       </div>
+      <p class="spec-label mt-2" aria-live="polite">{{ t.tech.matchCount(pad2(matchCount)) }}</p>
 
       <div class="mt-4 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <ol class="border-t border-line">
@@ -126,7 +158,7 @@ function choose(key: string) {
             <button
               type="button"
               class="index-row"
-              :class="{ 'index-row-dim': !matches(tech.needs) }"
+              :class="{ 'index-row-dim': !matches(tech) }"
               :aria-expanded="isDesktop ? undefined : activeKey === tech.key"
               :aria-current="isDesktop && activeKey === tech.key ? 'true' : undefined"
               :aria-controls="isDesktop ? undefined : `lab-panel-${tech.key}`"
@@ -136,11 +168,12 @@ function choose(key: string) {
             >
               <span
                 class="index-number"
-                :class="{ 'text-signal': activeKey === tech.key && matches(tech.needs) }"
+                :class="{ 'text-signal': activeKey === tech.key && matches(tech) }"
               >
                 {{ pad2(index + 1) }}
               </span>
               <span class="flex-1 text-h3">{{ techName(tech.name) }}</span>
+              <span class="spec-label">{{ genderLabels(tech) }}</span>
               <IconSvg
                 v-if="!isDesktop"
                 name="chevron-down"
@@ -174,22 +207,6 @@ function choose(key: string) {
 </template>
 
 <style scoped>
-.filter-button {
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
-}
-
-.filter-button:active {
-  background: var(--raised);
-}
-
-.filter-button[aria-pressed='true'] {
-  background: var(--fg);
-  color: var(--bg);
-}
-
 .index-row {
   display: flex;
   width: 100%;
@@ -238,10 +255,6 @@ function choose(key: string) {
 }
 
 @media (hover: hover) {
-  .filter-button:hover:not([aria-pressed='true']) {
-    background: var(--raised);
-  }
-
   .index-row:hover {
     background: var(--raised);
   }

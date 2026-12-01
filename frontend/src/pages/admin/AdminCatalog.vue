@@ -1,36 +1,53 @@
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { adminApi, ApiError, errorMessage } from '@/api/client'
-import type { Collab, Tech, TechLink } from '@/api/types'
+import type { AdminCollab, Channel, Gender, Tech, TechLink } from '@/api/types'
 import FormField from '@/components/FormField.vue'
 import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
+import { GENDERS } from '@/composables/productPicker'
 import { handleize, techLink, techName } from '@/composables/site'
-import { shopeeUrlError } from '@/composables/shopeeUrl'
+import { shopeeUrlError, shopifyUrlError } from '@/composables/shopeeUrl'
 import { useAsync } from '@/composables/useAsync'
+
+const CHANNELS: Channel[] = ['shopee', 'shopify']
+const CHANNEL_LABEL: Record<Channel, string> = { shopee: 'Shopee', shopify: 'Shopify' }
+const GENDER_LABEL: Record<Gender, string> = { men: 'Men', women: 'Women' }
 
 const techs = useAsync(() => adminApi.techs())
 const collabs = useAsync(() => adminApi.collabs())
+// Shopify links are checked against the host set in Pengaturan (FR-152)
+const settings = useAsync(() => adminApi.settings())
+const shopifyHost = computed(() => settings.data.value?.shopify_host.host ?? 'novoidminds.id')
 const actionError = ref('')
 const savedNote = ref('')
 // Keys of rows waiting for the server, so a row cannot be saved twice at once.
 const saving = ref(new Set<string>())
 
-// Link fields being edited: per tech, keyed by fit ('' for the fit-less link), and per collab
+// Link fields being edited: per tech keyed by channel and fit ('' for the fit-less link),
+// per collab one Shopee and one Shopify link
 const techDrafts = reactive<Record<string, Record<string, string>>>({})
-const collabDrafts = reactive<Record<string, string>>({})
+const collabDrafts = reactive<Record<string, Record<Channel, string>>>({})
 const fieldErrors = reactive<Record<string, string>>({})
 
-// A tech with fits gets one field per fit, a tech without fits one field (FR-137)
+// A tech with fits gets one field per fit and channel, a tech without fits one per channel (FR-156)
 function slots(tech: Tech): (string | null)[] {
   return tech.fits.length > 0 ? tech.fits : [null]
 }
 
+const draftKey = (channel: Channel, fit: string | null) => `${channel}:${fit ?? ''}`
+
 function fillTechDraft(tech: Tech) {
   techDrafts[tech.key] = Object.fromEntries(
-    slots(tech).map((fit) => [fit ?? '', techLink(tech, fit) ?? '']),
+    CHANNELS.flatMap((channel) =>
+      slots(tech).map((fit) => [draftKey(channel, fit), techLink(tech, fit, channel)?.url ?? '']),
+    ),
   )
+}
+
+function fillCollabDraft(collab: AdminCollab) {
+  collabDrafts[collab.key] = { shopee: collab.url ?? '', shopify: collab.url_shopify ?? '' }
 }
 
 watch(
@@ -40,12 +57,17 @@ watch(
 )
 watch(
   () => collabs.data.value,
-  (rows) => rows?.forEach((c) => (collabDrafts[c.key] ??= c.url ?? '')),
+  (rows) => rows?.forEach((c) => collabDrafts[c.key] ?? fillCollabDraft(c)),
   { immediate: true },
 )
 
-function fieldId(owner: string, fit: string | null) {
-  return `link-${owner}-${fit ? handleize(fit) : 'tanpa-fit'}`
+function fieldId(owner: string, fit: string | null, channel: Channel = 'shopee') {
+  const prefix = channel === 'shopee' ? 'link' : 'link-shopify'
+  return `${prefix}-${owner}-${fit ? handleize(fit) : 'tanpa-fit'}`
+}
+
+function linkError(channel: Channel, url: string) {
+  return channel === 'shopee' ? shopeeUrlError(url) : shopifyUrlError(url, shopifyHost.value)
 }
 
 // No optimistic update: the row only changes to what the PATCH response says was saved,
@@ -87,16 +109,47 @@ function toggleVisible(tech: Tech) {
   )
 }
 
+// At least one gender stays checked, the backend refuses an empty list (FR-140)
+function nextGenders(current: Gender[], gender: Gender, event: Event): Gender[] | null {
+  const next = current.includes(gender)
+    ? current.filter((g) => g !== gender)
+    : GENDERS.filter((g) => g === gender || current.includes(g))
+  if (next.length === 0) {
+    ;(event.target as HTMLInputElement).checked = true
+    actionError.value = 'Pilih minimal satu gender: Men atau Women.'
+    return null
+  }
+  return next
+}
+
+function toggleTechGender(tech: Tech, gender: Gender, event: Event) {
+  const genders = nextGenders(tech.genders, gender, event)
+  if (!genders) return
+  return save(`tech:${tech.key}`, () => adminApi.updateTech(tech.key, { genders }), techs.data)
+}
+
+function toggleCollabGender(collab: AdminCollab, gender: Gender, event: Event) {
+  const genders = nextGenders(collab.genders, gender, event)
+  if (!genders) return
+  return save(
+    `collab:${collab.key}`,
+    () => adminApi.updateCollab(collab.key, { genders }),
+    collabs.data,
+  )
+}
+
 async function saveTechLinks(tech: Tech) {
   const draft = techDrafts[tech.key] ?? {}
   const links: TechLink[] = []
   let valid = true
-  for (const fit of slots(tech)) {
-    const id = fieldId(tech.key, fit)
-    const url = (draft[fit ?? ''] ?? '').trim()
-    fieldErrors[id] = shopeeUrlError(url)
-    if (fieldErrors[id]) valid = false
-    links.push({ fit, url })
+  for (const channel of CHANNELS) {
+    for (const fit of slots(tech)) {
+      const id = fieldId(tech.key, fit, channel)
+      const url = (draft[draftKey(channel, fit)] ?? '').trim()
+      fieldErrors[id] = linkError(channel, url)
+      if (fieldErrors[id]) valid = false
+      links.push({ fit, url, channel })
+    }
   }
   if (!valid) return
   const { row, error } = await save(
@@ -108,16 +161,17 @@ async function saveTechLinks(tech: Tech) {
     fillTechDraft(row)
     savedNote.value = `Link ${techName(row.name)} tersimpan.`
   }
-  // The backend names link fields links.<fit>, or links for the fit-less one
+  // The backend names fields links.<fit> or links for Shopee, links_shopify.<fit> or links_shopify
   if (error instanceof ApiError) {
     for (const [field, message] of Object.entries(error.fields)) {
-      const fit = field === 'links' ? null : field.replace(/^links./, '')
-      fieldErrors[fieldId(tech.key, fit)] = message
+      const channel: Channel = field.startsWith('links_shopify') ? 'shopify' : 'shopee'
+      const fit = field.includes('.') ? field.slice(field.indexOf('.') + 1) : null
+      fieldErrors[fieldId(tech.key, fit, channel)] = message
     }
   }
 }
 
-function toggleAvailable(collab: Collab) {
+function toggleAvailable(collab: AdminCollab) {
   return save(
     `collab:${collab.key}`,
     () => adminApi.updateCollab(collab.key, { available: !collab.available }),
@@ -125,29 +179,37 @@ function toggleAvailable(collab: Collab) {
   )
 }
 
-async function saveCollabLink(collab: Collab) {
-  const id = fieldId(collab.key, null)
-  const url = (collabDrafts[collab.key] ?? '').trim()
-  fieldErrors[id] = shopeeUrlError(url)
-  if (fieldErrors[id]) return
+async function saveCollabLinks(collab: AdminCollab) {
+  const draft = collabDrafts[collab.key] ?? { shopee: '', shopify: '' }
+  const url = draft.shopee.trim()
+  const urlShopify = draft.shopify.trim()
+  const shopeeId = fieldId(collab.key, null, 'shopee')
+  const shopifyId = fieldId(collab.key, null, 'shopify')
+  fieldErrors[shopeeId] = linkError('shopee', url)
+  fieldErrors[shopifyId] = linkError('shopify', urlShopify)
+  if (fieldErrors[shopeeId] || fieldErrors[shopifyId]) return
   const { row, error } = await save(
     `collab:${collab.key}`,
-    () => adminApi.updateCollab(collab.key, { url }),
+    () => adminApi.updateCollab(collab.key, { url, url_shopify: urlShopify }),
     collabs.data,
   )
   if (row) {
-    collabDrafts[collab.key] = row.url ?? ''
+    fillCollabDraft(row)
     savedNote.value = `Link ${row.name} tersimpan.`
   }
-  if (error instanceof ApiError && error.fields.url) fieldErrors[id] = error.fields.url
+  if (error instanceof ApiError) {
+    if (error.fields.url) fieldErrors[shopeeId] = error.fields.url
+    if (error.fields.url_shopify) fieldErrors[shopifyId] = error.fields.url_shopify
+  }
 }
 </script>
 
 <template>
   <h1 class="text-h2">Tech dan collab</h1>
   <p class="mt-2 max-w-[60ch] text-muted">
-    Perubahan terlihat di situs publik paling lama satu menit kemudian. Link hanya boleh ke
-    https://shopee.co.id, kosongkan untuk menghapus link.
+    Perubahan langsung terlihat di situs publik setelah halaman dimuat ulang. Link Shopee hanya
+    boleh ke https://shopee.co.id, link Shopify hanya ke {{ shopifyHost }}. Kosongkan untuk
+    menghapus link. Tujuan tombol beli diatur di Pengaturan.
   </p>
   <div aria-live="assertive">
     <p v-if="actionError" class="field-error">{{ actionError }}</p>
@@ -219,33 +281,50 @@ async function saveCollabLink(collab: Collab) {
             </div>
           </div>
 
+          <fieldset class="mt-2 flex flex-wrap items-center gap-x-4">
+            <legend class="field-label">Gender {{ techName(tech.name) }}</legend>
+            <label v-for="gender in GENDERS" :key="gender" class="check-row">
+              <input
+                type="checkbox"
+                :checked="tech.genders.includes(gender)"
+                :aria-busy="saving.has(`tech:${tech.key}`)"
+                @change="toggleTechGender(tech, gender, $event)"
+              />
+              {{ GENDER_LABEL[gender] }}
+            </label>
+          </fieldset>
+
           <form
             class="mt-2 grid gap-2 md:grid-cols-2"
             novalidate
             @submit.prevent="saveTechLinks(tech)"
           >
-            <FormField
-              v-for="fit in slots(tech)"
-              :id="fieldId(tech.key, fit)"
-              :key="fit ?? ''"
-              v-slot="f"
-              :label="fit ? `Link Shopee ${fit}` : 'Link Shopee (tanpa fit)'"
-              :error="fieldErrors[fieldId(tech.key, fit)]"
-              optional
-            >
-              <input
-                :id="fieldId(tech.key, fit)"
-                v-model="techDrafts[tech.key]![fit ?? '']"
-                type="url"
-                inputmode="url"
-                autocomplete="off"
-                spellcheck="false"
-                class="field-input"
-                placeholder="https://shopee.co.id/..."
-                :aria-describedby="f.describedby"
-                :aria-invalid="f.invalid"
-              />
-            </FormField>
+            <template v-for="fit in slots(tech)" :key="fit ?? ''">
+              <FormField
+                v-for="channel in CHANNELS"
+                :id="fieldId(tech.key, fit, channel)"
+                :key="channel"
+                v-slot="f"
+                :label="`Link ${CHANNEL_LABEL[channel]} ${fit ?? '(tanpa fit)'}`"
+                :error="fieldErrors[fieldId(tech.key, fit, channel)]"
+                optional
+              >
+                <input
+                  :id="fieldId(tech.key, fit, channel)"
+                  v-model="techDrafts[tech.key]![draftKey(channel, fit)]"
+                  type="url"
+                  inputmode="url"
+                  autocomplete="off"
+                  spellcheck="false"
+                  class="field-input"
+                  :placeholder="
+                    channel === 'shopee' ? 'https://shopee.co.id/...' : `https://${shopifyHost}/...`
+                  "
+                  :aria-describedby="f.describedby"
+                  :aria-invalid="f.invalid"
+                />
+              </FormField>
+            </template>
             <div class="md:col-span-2">
               <button
                 type="submit"
@@ -294,39 +373,58 @@ async function saveCollabLink(collab: Collab) {
             {{ collab.available ? 'Tersedia' : 'Coming soon' }}
           </button>
         </div>
+        <fieldset class="mt-2 flex flex-wrap items-center gap-x-4">
+          <legend class="field-label">Gender {{ collab.name }}</legend>
+          <label v-for="gender in GENDERS" :key="gender" class="check-row">
+            <input
+              type="checkbox"
+              :checked="collab.genders.includes(gender)"
+              :aria-busy="saving.has(`collab:${collab.key}`)"
+              @change="toggleCollabGender(collab, gender, $event)"
+            />
+            {{ GENDER_LABEL[gender] }}
+          </label>
+        </fieldset>
         <form
-          class="mt-2 flex flex-wrap items-end gap-2"
+          class="mt-2 grid gap-2 md:grid-cols-2"
           novalidate
-          @submit.prevent="saveCollabLink(collab)"
+          @submit.prevent="saveCollabLinks(collab)"
         >
           <FormField
-            :id="fieldId(collab.key, null)"
+            v-for="channel in CHANNELS"
+            :id="fieldId(collab.key, null, channel)"
+            :key="channel"
             v-slot="f"
-            class="min-w-0 flex-1 basis-[280px]"
-            label="Link koleksi Shopee"
-            :error="fieldErrors[fieldId(collab.key, null)]"
+            :label="`Link koleksi ${CHANNEL_LABEL[channel]}`"
+            :error="fieldErrors[fieldId(collab.key, null, channel)]"
             optional
           >
             <input
-              :id="fieldId(collab.key, null)"
-              v-model="collabDrafts[collab.key]"
+              :id="fieldId(collab.key, null, channel)"
+              v-model="collabDrafts[collab.key]![channel]"
               type="url"
               inputmode="url"
               autocomplete="off"
               spellcheck="false"
               class="field-input"
-              placeholder="https://shopee.co.id/novoidminds?shopCollection=..."
+              :placeholder="
+                channel === 'shopee'
+                  ? 'https://shopee.co.id/novoidminds?shopCollection=...'
+                  : `https://${shopifyHost}/collections/...`
+              "
               :aria-describedby="f.describedby"
               :aria-invalid="f.invalid"
             />
           </FormField>
-          <button
-            type="submit"
-            class="btn btn-primary"
-            :aria-busy="saving.has(`collab:${collab.key}`)"
-          >
-            Simpan link {{ collab.name }}
-          </button>
+          <div class="md:col-span-2">
+            <button
+              type="submit"
+              class="btn btn-primary"
+              :aria-busy="saving.has(`collab:${collab.key}`)"
+            >
+              Simpan link {{ collab.name }}
+            </button>
+          </div>
         </form>
       </li>
     </ul>

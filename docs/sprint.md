@@ -1,6 +1,6 @@
 # Sprint nvm-company-profile
 
-Acuan kebutuhan: SRS v1.2 (`docs/SRS-NVM-CompanyProfile-v1.2.docx`). Sprint 0 sampai 11 disusun dari v1.1, Sprint 12 sampai 17 dari revisi v1.2 (SRS 14.7). Aturan kerja: `CLAUDE.md`.
+Acuan kebutuhan: SRS v1.3 (`docs/SRS-NVM-CompanyProfile-v1.3.docx`). Bagian 15 (revisi v1.3) menggantikan bagian lain bila bertentangan. Sprint 0 sampai 11 disusun dari v1.1, Sprint 12 sampai 17 dari revisi v1.2 (SRS 14.7), Sprint 23 sampai 27 dari revisi v1.3 (SRS 15.10). Aturan kerja: `CLAUDE.md`.
 
 ## Cara kerja
 
@@ -36,6 +36,11 @@ Acuan kebutuhan: SRS v1.2 (`docs/SRS-NVM-CompanyProfile-v1.2.docx`). Sprint 0 sa
 | 20 | Dokumentasi API OpenAPI 3.1, test kesesuaian spec, Swagger UI khusus dev | S | selesai |
 | 21 | Audit dan revisi dengan ponytail, anti-slop, ui-ux-pro-max | S | selesai (commit oleh user) |
 | 22 | Perbaikan UI/UX dari audit Sprint 22 | S | selesai (commit oleh user) |
+| 23 | v1.3: database dev lokal, migrasi 0006 (gender, kanal, url_shopify, saklar, host), API publik dan admin, OpenAPI | M | selesai, uji migrasi AC-33 menunggu database uji lokal |
+| 24 | v1.3: pemilih bertingkat Produk, filter gender di Teknologi, Beranda, dan Size, istilah Cut dan Potongan, label tombol per kanal | M | selesai |
+| 25 | v1.3: penghapusan copy D-03, judul Beranda, halaman Brand, JSON-LD, admin Pengaturan saklar dan host, Katalog gender dan link Shopify | M | selesai |
+| 26 | v1.3: pengujian menyeluruh AC-01 sampai AC-33 dan Delivery Gate | M | sebagian, Playwright dan axe menunggu database uji lokal |
+| 27 | v1.3: deploy ke VM (backup, git pull, migrate up 0006, compose up --build, cek ulang) | M | belum |
 
 ---
 
@@ -230,6 +235,38 @@ Temuan `docs/audit-sprint22.md` dikerjakan kecuali 9 (pagination Inquiry dan Log
 10, 11, 12. Admin Inquiry sebagai kartu di HP, lompatan ke tech di Katalog, judul kolom tabel memakai skala teks yang ada.
 
 Setelah itu: `check.sh`, build, Playwright dev dan produksi dengan test baru, axe dua tema, Lighthouse Beranda ID dan EN, checklist ui-ux-pro-max, screenshot sebelum dan sesudah di `docs/audit-sprint22/sesudah/` (tidak masuk git), `/ponytail-review`.
+
+## Sprint 23: Lingkungan dev, data, dan API (v1.3)
+
+1. Dev dan test memakai PostgreSQL 18 lokal di `127.0.0.1:5432`, database `nvm_compro_test`. `deploy/sql/00-bootstrap.sql` menerima variabel `db` dan hanya membuat role yang belum ada. Tunnel hanya untuk admin produksi.
+2. `BRAND_EST_YEAR` dihapus dari config, compose, `.env.example`, dan respons `/api/lab-stats` (FR-163).
+3. Migrasi 0006: `techs.genders` dan `collabs.genders` (FR-140, nilai awal SRS 15.3), `tech_links.channel` dengan kunci unik tech, cut, kanal (FR-152), `collabs.url_shopify`, `buy_channel` dan `shopify_host` di `site_settings` (FR-150, FR-151). Link Shopee, on_rack, dan visible tidak disentuh.
+4. API publik: `?gender=men|women` di techs, collabs, lab-stats (FR-141, FR-148), satu link beli per item sesuai saklar dengan fallback ke Shopee (FR-153), field `channel` untuk label tombol.
+5. API admin: gender tech dan collab, link Shopify per cut dan collab dengan validasi host saat disimpan, `PUT /api/admin/settings/buy-channel`, `PUT /api/admin/settings/shopify-host`, `GET /api/admin/settings/shopify-missing` (FR-155). Mutasi lewat CSRF dan log audit.
+6. Cache publik techs, collabs, lab-stats menjadi `no-cache` (FR-157). sqlc, OpenAPI, dan test kesesuaian spec diperbarui. Uji migrasi up, down, up (AC-33).
+
+## Sprint 24: Frontend struktur produk (v1.3)
+
+1. Produk: pemilih bertingkat Gender, Lini, Tech atau Collab, Cut. State di query `g`, `line`, `tech`, `cut`. `router.push` saat turun satu tingkat, `router.replace` saat mengganti pilihan, query tidak valid dibersihkan ke tingkat valid terakhir (FR-142, FR-180 sampai FR-182).
+2. State kosong dengan tombol kembali (FR-143), loading dan error dari `components/state/`.
+3. Istilah Cut dan Potongan di UI publik (FR-144). Filter gender di Teknologi (FR-145), Beranda (FR-183), dan Size (FR-146). Label tombol beli per kanal (FR-154).
+4. Garis tipis antar tingkat pemilih, transisi 160 ms dengan versi reduced motion, target 44 px, baris pilihan bergeser di wadahnya sendiri.
+
+## Sprint 25: Copy dan admin (v1.3)
+
+1. Hapus teks D-03 dan FR-160 dari kamus, meta, JSON-LD, prerender, footer, dan `docs/terjemahan.md`.
+2. Judul Beranda "Engineered to perfection." (FR-161). Brand tanpa judul slogan dan tanpa garis waktu, tombol material system di akhir tiga tahap (FR-162). JSON-LD tanpa foundingDate dan alamat (FR-163).
+3. Admin Pengaturan: saklar kanal dengan jumlah link Shopify kosong sebelum simpan, kolom domain toko Shopify (FR-155). Admin Katalog: centang Men dan Women, link Shopify di samping Shopee (FR-147, FR-156).
+
+## Sprint 26: Pengujian menyeluruh (v1.3)
+
+1. `check.sh`, test Go (migrasi, gender, kanal dan fallback, host, cache, CSRF, audit), Vitest pemilih.
+2. Playwright dan axe-core AC-01 sampai AC-33, dua tema, dua bahasa, lebar 320 sampai 1440, keyboard pemilih. AC-24 grep build produksi.
+3. Delivery Gate anti-slop, hapus data uji dari `nvm_compro_test`.
+
+## Sprint 27: Deploy (v1.3)
+
+Backup, `git pull`, `migrate up` (0006) ke `nvm_compro`, `compose up -d --build` untuk backend dan frontend, cek ulang situs publik dan admin.
 
 ## Pekerjaan berikutnya
 
@@ -477,3 +514,41 @@ Dikerjakan user di `nvm-server`, laporan dicatat dari keterangan user.
 - Keputusan: catatan asli toko dilipat di kedua bahasa, karena di versi EN isinya juga mengulang baris kamus. Teks baru hanya `size.scrollHint` dan `size.storeNote`, teks `size.prompt` ID disejajarkan dengan EN.
 - Diperbaiki dari `/ponytail-review`: setelah memilih halaman dari menu admin di HP, fokus pindah ke `#admin-main`, tidak hilang ke body.
 - Test: `e2e/sprint22.spec.ts` (7 tes). Helper login menunggu 15 detik karena verifikasi argon2 lambat saat mesin sibuk. Backend tidak berubah, deploy cukup build frontend.
+
+### Sprint 23
+
+- Dibuat: migrasi 0006 (up dan down), seed `genders`, query sqlc dengan filter gender, `store.go` (saklar, host, pengaturan, jumlah link Shopify kosong), validasi Shopify dengan aturan Shopee, `BuyLinks` dan `NewCollab` untuk fallback, OpenAPI, bootstrap dengan variabel `db`, README bagian dev lokal.
+- Keputusan: cache publik tiga endpoint jadi `no-cache` tanpa mesin invalidasi, karena beban compro kecil dan hasilnya langsung segar (FR-157). Lab index dengan gender tetap menghitung tech tampil saja.
+- Keputusan: `links` di PATCH tech mengganti link kedua kanal sekaligus, field error Shopify memakai kunci `links_shopify`. Admin collabs memakai skema sendiri (`AdminCollab`) dengan kedua link.
+- Menunggu: login `compro_app` dan `compro_migrator` ke `127.0.0.1:5432/nvm_compro_test` ditolak, jadi uji migrasi 0006 up, down, up (AC-33) belum dijalankan.
+
+### Sprint 24
+
+- Dibuat: `composables/productPicker.ts` dengan Vitest, halaman Produk pemilih bertingkat, kelas `.choice` bersama, filter gender di Teknologi, Beranda, Size, label kanal di Teknologi, Produk, Size.
+- Keputusan: kunci query `tech` dipakai juga untuk collab di lini Graphic, nilai `cut` memakai bentuk handle (`mini-fitted`). Link Size lama tanpa `g` mengambil gender dari tech di query.
+- Keputusan: kalimat lead Produk memakai kanal dari link yang dikembalikan API, karena saklar tidak dikirim terpisah.
+
+### Sprint 25
+
+- Dibuat: copy D-03 hilang dari kamus, footer, JSON-LD, Brand, Beranda, dan `docs/terjemahan.md`. Judul Teknologi memakai judul meta "Teknologi" dan "Technology". Admin Pengaturan dan Katalog sesuai FR-155, FR-147, FR-156.
+- Keputusan: paragraf "Performa dulu, baru bentuk" pindah ke section pertama Brand tanpa judul slogan. Tombol hero "Belanja di Shopee" tetap ke toko Shopee, karena domain toko Shopify belum dikirim ke frontend.
+
+### Sprint 26
+
+- Hasil: `check.sh` lolos (go test, Vitest 126 tes, lint, tipe), build produksi bersih, AC-24 grep kosong di `dist` dan `dist-ssr`.
+- Dibuat: test Go baru untuk saklar dan fallback, cache, CSRF, audit, migrasi 0006, gender, host. `e2e/v13.spec.ts` (AC-24 sampai AC-31, keyboard pemilih, filter gender), spec lama disesuaikan dengan pemilih dan istilah Cut.
+- Menunggu: Playwright, axe, dan pembersihan data uji belum dijalankan karena database uji lokal menolak login.
+
+Delivery Gate anti-slop Sprint 26:
+
+| Poin | Hasil | Bukti |
+|---|---|---|
+| R-02 em dash, emoji | PASS | Pindai 57 file yang berubah: 0 temuan |
+| R-17, R-36, R-38, FR-164 fakta baru | PASS | Tidak ada angka, tahun, alamat, atau klaim baru. Teks baru hanya label pemilih, kanal, dan gender |
+| AC-24 copy D-03 | PASS | grep "Fabric first", "Bandung", "2021", "Alphas", "Angels" di `dist` dan `dist-ssr`: 0 file |
+| R-25 kontras, R-29 warna | PASS | Komponen baru hanya memakai token. Pindai hex dan rgb di `frontend/src` selain `tokens.css`: 0 |
+| R-39 semantik | PASS | Pilihan berupa `button` dengan `aria-pressed`, jejak pilihan di `nav` berlabel, link beli diawali teks yang terlihat (cek kode) |
+| R-27 state | PASS | Pemilih, Size, dan Lab index memakai loading, kosong, dan error dari `components/state/` |
+| R-19 gerak | PASS | Transisi 160 ms hanya di baris pilihan, `transition: none` saat reduced motion |
+| R-03 mobile, R-32 keyboard, R-34 dua tema, AC-30, AC-31 | FAIL (tertahan) | Test ditulis di `e2e/v13.spec.ts`, belum dijalankan karena database uji lokal menolak login |
+| R-35 dijalankan dan diklik | FAIL (tertahan) | Build dan check.sh lolos, klik di browser menunggu database uji |

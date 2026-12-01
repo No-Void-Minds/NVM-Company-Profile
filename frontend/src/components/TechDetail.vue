@@ -16,10 +16,17 @@ const needLabels = computed(() =>
   props.tech.needs.map((need) => (isNeedKey(need) ? t.value.needs[need] : need)),
 )
 
+const genderLabels = computed(() => props.tech.genders.map((g) => t.value.gender[g]).join(', '))
+
 const firstFit = computed(() => props.tech.fits[0] ?? '')
+// Size asks for a gender first (FR-146), so the link carries the tech's first one
 const sizeLink = computed(() => ({
   path: to('/size'),
-  query: { tech: props.tech.key, ...(firstFit.value ? { fit: firstFit.value } : {}) },
+  query: {
+    g: props.tech.genders[0],
+    tech: props.tech.key,
+    ...(firstFit.value ? { fit: firstFit.value } : {}),
+  },
 }))
 </script>
 
@@ -60,6 +67,10 @@ const sizeLink = computed(() => ({
         <dt class="spec-label">{{ t.tech.character }}</dt>
         <dd>{{ tech.sub }}</dd>
       </div>
+      <div>
+        <dt class="spec-label">{{ t.gender.label }}</dt>
+        <dd>{{ genderLabels }}</dd>
+      </div>
     </dl>
 
     <p class="mt-3 max-w-[60ch] text-muted">{{ tech.description }}</p>
@@ -77,17 +88,21 @@ const sizeLink = computed(() => ({
 
     <FabricProbeView :needs="tech.needs" />
 
-    <!-- One link per fit, or one for a tech without fits. No links, no list (FR-133). -->
+    <!-- One link per cut, or one for a tech without cuts, on the channel the API chose (FR-153) -->
     <div v-if="tech.links.length > 0" class="mt-4">
       <p class="spec-label">{{ t.tech.buyTitle }}</p>
       <ul class="mt-1 flex flex-wrap gap-x-3">
         <li v-for="link in tech.links" :key="link.fit ?? ''">
           <ExternalLink
             :href="link.url"
-            :label="link.fit ? t.tech.buyLabel(techName(tech.name), link.fit) : undefined"
-            class="text-link"
+            :label="
+              link.fit
+                ? t.tech.buyLabel(techName(tech.name), link.fit, t.store[link.channel])
+                : undefined
+            "
+            class="tap inline-flex items-center text-link"
           >
-            {{ link.fit ?? t.tech.buyAll }}
+            {{ link.fit ?? t.buy[link.channel] }}
           </ExternalLink>
         </li>
       </ul>

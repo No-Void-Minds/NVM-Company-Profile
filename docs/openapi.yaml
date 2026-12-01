@@ -54,6 +54,8 @@ info:
     ## Cache
 
     - API publik: `Cache-Control: public, max-age=60`, menjadi `private, no-store` saat situs dikunci.
+      `/api/techs`, `/api/collabs`, dan `/api/lab-stats` memakai `no-cache` agar saklar, link, dan
+      gender baru langsung terlihat (FR-157).
     - Semua `/api/admin/*`, termasuk login: `no-store`.
     - Semua jawaban error: `no-store`.
     - `/sitemap.xml` dan `/robots.txt`: `public, max-age=3600`. `/media/*`: satu tahun, immutable.
@@ -192,15 +194,20 @@ paths:
     get:
       tags: [Publik]
       summary: Daftar material system yang tampil di situs
-      description: Tech dengan `visible=false` (FR-134) tidak ikut. Teks mengikuti `lang`, kembali ke teks asli bila terjemahan belum ada.
+      description: |
+        Tech dengan `visible=false` (FR-134) tidak ikut. Teks mengikuti `lang`, kembali ke teks asli
+        bila terjemahan belum ada. `links` berisi satu link beli per cut sesuai saklar `buy_channel`:
+        link Shopify bila saklar shopify dan link itu ada, selain itu link Shopee (FR-153). Cut tanpa
+        link sama sekali tidak muncul di `links`.
       operationId: listTechs
       parameters:
         - $ref: '#/components/parameters/Lang'
+        - $ref: '#/components/parameters/Gender'
       responses:
         '200':
-          description: Tech urut `sort`, lengkap dengan link Shopee per fit.
+          description: Tech urut `sort`, lengkap dengan satu link beli per cut.
           headers:
-            Cache-Control: { $ref: '#/components/headers/PublicCache' }
+            Cache-Control: { $ref: '#/components/headers/FreshCache' }
           content:
             application/json:
               schema:
@@ -221,11 +228,14 @@ paths:
                   on_rack: false
                   visible: true
                   sort: 1
+                  genders: [men]
                   links:
                     - fit: Regular
                       url: https://shopee.co.id/No-Void-Minds-AEZY-Regular-T-Shirt-Core-i.462123491.25438116155
+                      channel: shopee
                     - fit: Polo
                       url: https://shopee.co.id/No-Void-Minds-AEZY-Polo-Shirt-Core-i.462123491.41081865803
+                      channel: shopee
         '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Locked' }
         '500': { $ref: '#/components/responses/Internal' }
@@ -234,17 +244,21 @@ paths:
     get:
       tags: [Publik]
       summary: Daftar koleksi collab
+      description: '`url` dan `channel` mengikuti saklar `buy_channel` dengan aturan yang sama seperti link tech (FR-153).'
       operationId: listCollabs
+      parameters:
+        - $ref: '#/components/parameters/Gender'
       responses:
         '200':
           description: Collab urut `sort`.
           headers:
-            Cache-Control: { $ref: '#/components/headers/PublicCache' }
+            Cache-Control: { $ref: '#/components/headers/FreshCache' }
           content:
             application/json:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Collab' }
+        '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Locked' }
         '500': { $ref: '#/components/responses/Internal' }
 
@@ -252,15 +266,19 @@ paths:
     get:
       tags: [Publik]
       summary: Angka untuk Lab index dan teks "N material system"
+      description: Dengan `gender`, hanya tech milik gender itu yang dihitung (FR-148).
       operationId: labStats
+      parameters:
+        - $ref: '#/components/parameters/Gender'
       responses:
         '200':
-          description: Jumlah tech yang tampil, yang on the rack, dan tahun berdiri.
+          description: Jumlah tech yang tampil dan yang on the rack.
           headers:
-            Cache-Control: { $ref: '#/components/headers/PublicCache' }
+            Cache-Control: { $ref: '#/components/headers/FreshCache' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/LabStats' }
+        '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Locked' }
         '500': { $ref: '#/components/responses/Internal' }
 
@@ -438,11 +456,14 @@ paths:
     get:
       tags: [Admin konten]
       summary: Semua tech, termasuk yang disembunyikan
-      description: Bentuk sama dengan `/api/techs`, tanpa cache, sehingga perubahan langsung terlihat.
+      description: |
+        Bentuk sama dengan `/api/techs`, tanpa cache, sehingga perubahan langsung terlihat.
+        `links` memuat semua link yang tersimpan dari kedua kanal, bukan hasil saklar.
       operationId: adminListTechs
       security: [{ session: [] }]
       parameters:
         - $ref: '#/components/parameters/Lang'
+        - $ref: '#/components/parameters/Gender'
       responses:
         '200':
           description: Tech urut `sort`.
@@ -460,11 +481,14 @@ paths:
   /api/admin/techs/{key}:
     patch:
       tags: [Admin konten]
-      summary: Ubah on the rack, tampil di situs, atau link Shopee satu tech
+      summary: Ubah on the rack, tampil di situs, gender, atau link beli satu tech
       description: |
-        Hanya field yang dikirim yang berubah, minimal satu. `links` mengganti semua link tech itu.
-        Link kosong berarti tanpa link. Tech yang punya fit wajib memakai link per fit, tech tanpa
-        fit memakai satu link dengan `fit: null`. Error per link memakai kunci `links.<fit>` atau `links`.
+        Hanya field yang dikirim yang berubah, minimal satu. `links` mengganti semua link tech itu,
+        dari kedua kanal. Link kosong berarti tanpa link. Tech yang punya fit wajib memakai link per
+        fit, tech tanpa fit memakai satu link dengan `fit: null`. `channel` kosong berarti shopee.
+        Link Shopee hanya ke `https://shopee.co.id`, link Shopify wajib ke host `shopify_host` saat
+        disimpan (FR-152). Error per link memakai kunci `links.<fit>` atau `links` untuk Shopee, dan
+        `links_shopify.<fit>` atau `links_shopify` untuk Shopify. `genders` minimal satu dari men dan women.
       operationId: adminPatchTech
       security: [{ session: [], csrf: [] }]
       parameters:
@@ -482,15 +506,25 @@ paths:
               properties:
                 on_rack: { type: boolean }
                 visible: { type: boolean }
+                genders: { $ref: '#/components/schemas/Genders' }
                 links:
                   type: array
-                  items: { $ref: '#/components/schemas/TechLink' }
+                  items:
+                    type: object
+                    required: [fit, url]
+                    properties:
+                      fit: { type: [string, 'null'] }
+                      url: { type: string, maxLength: 2048 }
+                      channel: { $ref: '#/components/schemas/Channel' }
             example:
+              genders: [men]
               links:
                 - fit: Regular
                   url: https://shopee.co.id/No-Void-Minds-AEZY-Regular-T-Shirt-Core-i.462123491.25438116155
+                  channel: shopee
                 - fit: Polo
                   url: https://shopee.co.id/No-Void-Minds-AEZY-Polo-Shirt-Core-i.462123491.41081865803
+                  channel: shopee
       responses:
         '200':
           description: Tech setelah disimpan, dalam bahasa Indonesia.
@@ -509,7 +543,7 @@ paths:
   /api/admin/collabs:
     get:
       tags: [Admin konten]
-      summary: Semua collab, tanpa cache
+      summary: Semua collab dengan kedua link, tanpa cache
       operationId: adminListCollabs
       security: [{ session: [] }]
       responses:
@@ -521,15 +555,17 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Collab' }
+                items: { $ref: '#/components/schemas/AdminCollab' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '500': { $ref: '#/components/responses/Internal' }
 
   /api/admin/collabs/{key}:
     patch:
       tags: [Admin konten]
-      summary: Ubah status atau link koleksi Shopee satu collab
-      description: Minimal satu field. `url` kosong menghapus link. Link hanya boleh ke `https://shopee.co.id`.
+      summary: Ubah status, gender, atau link koleksi satu collab
+      description: |
+        Minimal satu field. `url` (Shopee) atau `url_shopify` kosong menghapus link itu. Link Shopee
+        hanya boleh ke `https://shopee.co.id`, link Shopify ke host `shopify_host` saat disimpan.
       operationId: adminPatchCollab
       security: [{ session: [], csrf: [] }]
       parameters:
@@ -547,6 +583,8 @@ paths:
               properties:
                 available: { type: boolean }
                 url: { type: string, maxLength: 2048 }
+                url_shopify: { type: string, maxLength: 2048 }
+                genders: { $ref: '#/components/schemas/Genders' }
       responses:
         '200':
           description: Collab setelah disimpan.
@@ -554,7 +592,7 @@ paths:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Collab' }
+              schema: { $ref: '#/components/schemas/AdminCollab' }
         '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -1008,18 +1046,106 @@ paths:
       security: [{ session: [] }]
       responses:
         '200':
-          description: Status halaman password.
+          description: Status halaman password, saklar tujuan beli, dan domain toko Shopify.
           headers:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/json:
               schema:
                 type: object
-                required: [password_gate]
+                required: [password_gate, buy_channel, shopify_host]
                 properties:
                   password_gate: { $ref: '#/components/schemas/GateSetting' }
+                  buy_channel: { $ref: '#/components/schemas/ChannelSetting' }
+                  shopify_host: { $ref: '#/components/schemas/HostSetting' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/Internal' }
+
+  /api/admin/settings/shopify-missing:
+    get:
+      tags: [Admin pengaturan]
+      summary: Jumlah tempat beli yang belum punya link Shopify
+      description: |
+        Dihitung dari cut setiap tech yang tampil (satu tempat untuk tech tanpa cut) dan setiap collab
+        yang tersedia. Ditampilkan sebelum saklar dipindah ke shopify, tidak memblokir (FR-155).
+      operationId: adminShopifyMissing
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: Jumlah per jenis dan totalnya.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [techs, collabs, total]
+                properties:
+                  techs: { type: integer, minimum: 0 }
+                  collabs: { type: integer, minimum: 0 }
+                  total: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/Internal' }
+
+  /api/admin/settings/buy-channel:
+    put:
+      tags: [Admin pengaturan]
+      summary: Pindah tujuan beli antara Shopee dan toko Shopify
+      description: Berlaku di request publik berikutnya, karena `/api/techs`, `/api/collabs`, dan `/api/lab-stats` tidak di-cache tanpa pemeriksaan ulang (FR-157).
+      operationId: adminPutBuyChannel
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channel]
+              properties:
+                channel: { $ref: '#/components/schemas/Channel' }
+      responses:
+        '200':
+          description: Pengaturan setelah disimpan.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChannelSetting' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '500': { $ref: '#/components/responses/Internal' }
+
+  /api/admin/settings/shopify-host:
+    put:
+      tags: [Admin pengaturan]
+      summary: Ganti domain toko Shopify
+      description: Hanya link Shopify yang disimpan setelah ini yang dicek dengan domain baru. Link yang sudah tersimpan tidak dihapus (AC-28).
+      operationId: adminPutShopifyHost
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [host]
+              properties:
+                host: { type: string, maxLength: 253, examples: [novoidminds.id] }
+      responses:
+        '200':
+          description: Pengaturan setelah disimpan.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HostSetting' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/TooLarge' }
         '500': { $ref: '#/components/responses/Internal' }
 
   /api/admin/settings/password-gate:
@@ -1113,6 +1239,11 @@ components:
       in: query
       description: Bahasa teks. Selain `id` dan `en` dijawab 400.
       schema: { $ref: '#/components/schemas/Lang' }
+    Gender:
+      name: gender
+      in: query
+      description: Hanya item milik gender ini (FR-141). Tanpa parameter, semua gender. Nilai lain dijawab 400.
+      schema: { type: string, enum: [men, women] }
     SizeChartKey:
       name: key
       in: path
@@ -1144,6 +1275,12 @@ components:
     NoStore:
       required: true
       schema: { type: string, const: no-store }
+    FreshCache:
+      required: true
+      description: '`no-cache`: browser memeriksa ulang setiap kali, sehingga saklar, link, dan gender baru langsung terlihat (FR-157). `private, no-store` saat situs dikunci (FR-122).'
+      schema:
+        type: string
+        enum: [no-cache, 'private, no-store']
     PublicCache:
       required: true
       description: '`private, no-store` saat situs dikunci (FR-122).'
@@ -1266,9 +1403,18 @@ components:
         csrf_token:
           type: string
           description: Dikirim kembali di header `X-CSRF-Token` untuk mutasi admin.
+    Channel:
+      type: string
+      enum: [shopee, shopify]
+      description: Kanal beli. Label tombol di situs mengikuti nilai ini (FR-154).
+    Genders:
+      type: array
+      minItems: 1
+      items: { type: string, enum: [men, women] }
+      examples: [[men]]
     TechLink:
       type: object
-      required: [fit, url]
+      required: [fit, url, channel]
       properties:
         fit:
           type: [string, 'null']
@@ -1277,11 +1423,26 @@ components:
         url:
           type: string
           maxLength: 2048
-          description: Kosong atau `https://shopee.co.id/...`, disimpan apa adanya.
+          description: Link Shopee ke `https://shopee.co.id/...` atau link Shopify ke `shopify_host`, disimpan apa adanya.
           examples: ['https://shopee.co.id/No-Void-Minds-AEZY-Regular-T-Shirt-Core-i.462123491.25438116155']
+        channel: { $ref: '#/components/schemas/Channel' }
+    ChannelSetting:
+      type: object
+      required: [channel, updated_at, updated_by]
+      properties:
+        channel: { $ref: '#/components/schemas/Channel' }
+        updated_at: { type: string, format: date-time }
+        updated_by: { type: [string, 'null'] }
+    HostSetting:
+      type: object
+      required: [host, updated_at, updated_by]
+      properties:
+        host: { type: string, examples: [novoidminds.id] }
+        updated_at: { type: string, format: date-time }
+        updated_by: { type: [string, 'null'] }
     Tech:
       type: object
-      required: [key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, visible, sort, links]
+      required: [key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, visible, sort, genders, links]
       properties:
         key: { type: string, description: 'Tanpa simbol merek dagang.', examples: [aezy] }
         name: { type: string, description: 'UI menambahkan simbol merek dagang di belakangnya.', examples: [AEZY] }
@@ -1308,28 +1469,48 @@ components:
           type: boolean
           description: Selalu true di `/api/techs`. Hanya `/api/admin/techs` yang memuat tech tersembunyi.
         sort: { type: integer }
+        genders: { $ref: '#/components/schemas/Genders' }
         links:
           type: array
           description: Urut sesuai `fits`. Kombinasi tanpa link tidak ada di sini.
           items: { $ref: '#/components/schemas/TechLink' }
     Collab:
       type: object
-      required: [key, name, available, sort, url]
+      required: [key, name, available, sort, genders, url, channel]
       properties:
         key: { type: string }
         name: { type: string }
         available: { type: boolean, description: 'false berarti coming soon.' }
         sort: { type: integer }
+        genders: { $ref: '#/components/schemas/Genders' }
         url:
           type: [string, 'null']
-          description: Link koleksi Shopee, null bila belum diisi.
+          description: Link koleksi sesuai saklar, null bila tidak ada link di kedua kanal.
+        channel:
+          type: [string, 'null']
+          enum: [shopee, shopify, null]
+          description: Kanal `url`, null bila tanpa link.
+    AdminCollab:
+      type: object
+      required: [key, name, available, sort, genders, url, url_shopify]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        available: { type: boolean }
+        sort: { type: integer }
+        genders: { $ref: '#/components/schemas/Genders' }
+        url:
+          type: [string, 'null']
+          description: Link koleksi Shopee.
+        url_shopify:
+          type: [string, 'null']
+          description: Link koleksi Shopify.
     LabStats:
       type: object
-      required: [systems, on_rack, est_year]
+      required: [systems, on_rack]
       properties:
-        systems: { type: integer, description: 'Jumlah tech yang tampil.' }
+        systems: { type: integer, description: 'Jumlah tech yang tampil, ikut `gender` bila ada.' }
         on_rack: { type: integer, description: 'Jumlah tech tampil yang sedang on the rack.' }
-        est_year: { type: integer, description: 'Dari `BRAND_EST_YEAR`.', examples: [2021] }
     Image:
       type: object
       required: [src, srcset, width, height]

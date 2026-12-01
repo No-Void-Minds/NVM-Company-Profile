@@ -48,43 +48,43 @@ test.describe('FR-130, FR-131 tanpa Shopify', () => {
   })
 })
 
-test.describe('FR-132 matriks Produk', () => {
-  test('Lihat hanya bila ada link, fit tanpa link tampil "-"', async ({ page }) => {
-    await page.goto('/produk')
+test.describe('FR-132 kartu Produk', () => {
+  test('tombol beli hanya bila ada link, potongan tanpa link ditandai', async ({ page }) => {
+    await page.goto('/produk?g=men&line=core&tech=aezy')
     await settled(page)
-    const aezy = page.locator('tr', { has: page.getByRole('link', { name: 'AEZY™', exact: true }) })
-    const regular = aezy.getByRole('link', {
-      name: 'Lihat AEZY™ Regular di Shopee (buka di tab baru)',
+    const card = page.locator('article')
+    const regular = card.getByRole('link', {
+      name: 'Beli di Shopee, Regular AEZY™ (buka di tab baru)',
     })
     await expect(regular).toHaveAttribute('href', AEZY_REGULAR)
     await expect(regular).toHaveAttribute('target', '_blank')
     await expect(regular).toHaveAttribute('rel', 'noopener noreferrer')
-    // AEZY Fitted exists as a fit but has no link yet
-    await expect(aezy.getByRole('link', { name: /Fitted/ })).toHaveCount(0)
-    await expect(aezy.getByText('Belum ada link')).toHaveCount(1)
-    await expect(aezy.getByRole('link', { name: /di Shopee/ })).toHaveCount(2)
+    // AEZY Fitted exists as a cut but has no link yet
+    await expect(card.getByRole('link', { name: /Fitted/ })).toHaveCount(0)
+    await expect(card.getByText('Belum ada link beli')).toHaveCount(1)
+    await expect(card.getByRole('link', { name: /^Beli di Shopee/ })).toHaveCount(2)
 
-    const therco = page.locator('tr', { has: page.getByRole('link', { name: 'THERCO™' }) })
+    await page.goto('/produk?g=men&line=core&tech=therco')
+    await settled(page)
     await expect(
-      therco.getByRole('link', {
-        name: 'Lihat THERCO™ di Shopee, tanpa pilihan fit (buka di tab baru)',
-      }),
+      page
+        .locator('article')
+        .getByRole('link', { name: 'Beli di Shopee, THERCO™ (buka di tab baru)' }),
     ).toHaveAttribute('href', THERCO)
-
-    await expect(page.getByRole('link', { name: 'MELTWRAP™' })).toHaveCount(0)
-    await expect(page.locator('tbody tr')).toHaveCount(10)
-    // Seeded collabs have no link: plain text, Coming soon unchanged
-    const marvel = page.getByRole('listitem').filter({ hasText: 'Marvel' })
-    await expect(marvel.getByRole('link')).toHaveCount(0)
+    await expect(page.getByText('MELTWRAP')).toHaveCount(0)
+    // Seeded collabs have no link: no buy button
+    await page.goto('/produk?g=men&line=graphic&tech=marvel')
+    await settled(page)
+    await expect(page.locator('article').getByRole('link')).toHaveCount(0)
   })
 
   test('versi Inggris', async ({ page }) => {
-    await page.goto('/en/produk')
+    await page.goto('/en/produk?g=men&line=core&tech=aezy&cut=polo')
     await settled(page)
     await expect(
-      page.getByRole('link', { name: 'See AEZY™ Polo on Shopee (opens in a new tab)' }),
+      page.getByRole('link', { name: 'Buy on Shopee, Polo AEZY™ (opens in a new tab)' }),
     ).toHaveAttribute('href', AEZY_POLO)
-    await expect(page.getByText('No link yet').first()).toBeAttached()
+    await expect(page.getByText('No buy link yet').first()).toBeAttached()
   })
 })
 
@@ -94,16 +94,16 @@ test.describe('FR-133 link per fit di Teknologi', () => {
     await page.goto('/teknologi#lab-aezy')
     await settled(page)
     const panel = page.locator('article')
-    await expect(panel.getByText('Beli di Shopee')).toBeVisible()
-    const links = panel.getByRole('link', { name: /di Shopee/ })
+    await expect(panel.getByText('Beli', { exact: true })).toBeVisible()
+    const links = panel.getByRole('link', { name: /di toko Shopee/ })
     await expect(links).toHaveText(['Regular', 'Polo'])
     await expect(
-      panel.getByRole('link', { name: 'Regular AEZY™ di Shopee (buka di tab baru)' }),
+      panel.getByRole('link', { name: 'Regular AEZY™ di toko Shopee (buka di tab baru)' }),
     ).toHaveAttribute('href', AEZY_REGULAR)
 
     await page.goto('/teknologi#lab-therco')
     await settled(page)
-    const one = page.locator('article').getByRole('link', { name: /Lihat di Shopee/ })
+    const one = page.locator('article').getByRole('link', { name: /Beli di Shopee/ })
     await expect(one).toHaveAttribute('href', THERCO)
     await expect(one).toHaveAttribute('rel', 'noopener noreferrer')
   })
@@ -112,9 +112,9 @@ test.describe('FR-133 link per fit di Teknologi', () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/en/teknologi#lab-aezy')
     await settled(page)
-    await expect(page.locator('article').getByText('Buy on Shopee')).toBeVisible()
+    await expect(page.locator('article').getByText('Buy', { exact: true })).toBeVisible()
     await expect(
-      page.getByRole('link', { name: 'Polo AEZY™ on Shopee (opens in a new tab)' }),
+      page.getByRole('link', { name: 'Polo AEZY™ at the Shopee store (opens in a new tab)' }),
     ).toHaveAttribute('href', AEZY_POLO)
   })
 })
@@ -138,9 +138,10 @@ test.describe('FR-134 MELTWRAP tersembunyi', () => {
     await page.getByRole('button', { name: 'Ingin yang lembut' }).click()
     await expect(page.getByText('02 cocok')).toBeVisible()
 
-    await page.goto('/size')
+    // MELTWRAP is a women tech, hidden from the Women list as well
+    await page.goto('/size?g=women')
     await settled(page)
-    await expect(page.getByLabel('Tech').locator('option', { hasText: 'MELTWRAP' })).toHaveCount(0)
+    await expect(page.getByLabel('Tech').locator('option')).toHaveText(['CURFLEX™'])
 
     await page.goto('/')
     await settled(page)
@@ -190,9 +191,9 @@ test.describe('FR-136, FR-137 admin link Shopee', () => {
         baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5175',
       })
       const pub = await visitor.newPage()
-      await pub.goto('/produk')
+      await pub.goto('/produk?g=men&line=graphic&tech=marvel')
       await settled(pub)
-      const link = pub.getByRole('link', { name: 'Marvel (buka di tab baru)' })
+      const link = pub.getByRole('link', { name: 'Beli di Shopee, Marvel (buka di tab baru)' })
       // Stored as typed, the collection query stays
       await expect(link).toHaveAttribute('href', collabUrl)
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer')

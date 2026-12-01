@@ -61,7 +61,8 @@ test.describe('AC-01 navigasi', () => {
   }) => {
     await page.goto('/')
     const footer = page.getByRole('contentinfo')
-    await expect(footer.getByText('Bandung')).toBeVisible()
+    // D-03: the production address is not the store, so the footer names no city
+    await expect(footer.getByText('Bandung')).toHaveCount(0)
     const shopee = footer.getByRole('link', { name: 'Shopee (buka di tab baru)' })
     await expect(shopee).toHaveAttribute('href', 'https://shopee.co.id/novoidminds')
     await expect(shopee).toHaveAttribute('rel', 'noopener noreferrer')
@@ -191,28 +192,35 @@ test.describe('AC-04, AC-05 Size', () => {
   test('FR-70 fit mengikuti tech, tech tanpa fit menyembunyikan fit', async ({ page }) => {
     await page.goto('/size?tech=aezy&fit=Regular')
     await settled(page)
-    await expect(page.getByLabel('Fit').locator('option')).toHaveText(['Regular', 'Fitted', 'Polo'])
+    await expect(page.getByLabel('Potongan').locator('option')).toHaveText([
+      'Regular',
+      'Fitted',
+      'Polo',
+    ])
     await page.getByLabel('Tech').selectOption('antshell')
-    await expect(page.getByLabel('Fit')).toHaveCount(0)
+    await expect(page.getByLabel('Potongan')).toHaveCount(0)
     await expect(page.getByText('Size chart untuk kombinasi ini belum tersedia')).toBeVisible()
   })
 })
 
 test.describe('Produk', () => {
-  test('FR-31 sel matriks dan BR-04 Coming soon', async ({ page }) => {
-    await page.goto('/produk')
+  test('FR-182 kartu tech dengan tombol beli per potongan, BR-04 Coming soon', async ({ page }) => {
+    await page.goto('/produk?g=men&line=core&tech=aezy&cut=regular')
     await settled(page)
-    await expect(page.getByRole('link', { name: 'Lihat AEZY™ Regular di Shopee' })).toHaveAttribute(
+    const card = page.locator('article')
+    await expect(card.getByRole('heading', { name: 'AEZY™' })).toBeVisible()
+    await expect(
+      card.getByRole('link', { name: /^Beli di Shopee, Regular AEZY™/ }),
+    ).toHaveAttribute(
       'href',
       'https://shopee.co.id/No-Void-Minds-AEZY-Regular-T-Shirt-Core-i.462123491.25438116155',
     )
-    await expect(
-      page.getByRole('link', { name: 'Lihat CURFLEX™ Mini Fitted di Shopee' }),
-    ).toHaveAttribute(
-      'href',
-      'https://shopee.co.id/No-Void-Minds-Curflex-Mini-Fitted-Crop-Women-T-Shirt-Core-i.462123491.51761294268',
-    )
-    const moana = page.getByRole('listitem').filter({ hasText: 'Moana' })
+    await expect(card.locator('li[aria-current="true"]')).toContainText('Regular')
+    await expect(card.getByText('Belum ada link beli')).toHaveCount(1)
+
+    await page.goto('/produk?g=men&line=graphic&tech=moana')
+    await settled(page)
+    const moana = page.locator('article')
     await expect(moana.getByText('Coming soon')).toBeVisible()
     await expect(moana.getByRole('link')).toHaveCount(0)
   })
@@ -222,7 +230,7 @@ test.describe('AC-10 state', () => {
   test('Teknologi dan Lab index kosong punya pesan jujur', async ({ page }) => {
     await page.route(TECHS_API, (route) => route.fulfill({ json: [] }))
     await page.route('**/api/lab-stats', (route) =>
-      route.fulfill({ json: { systems: 0, on_rack: 0, est_year: 2021 } }),
+      route.fulfill({ json: { systems: 0, on_rack: 0 } }),
     )
     await page.goto('/teknologi')
     await settled(page)
@@ -257,10 +265,10 @@ test.describe('AC-10 state', () => {
   for (const [route, pattern, message] of [
     ['/', '**/api/lab-stats', 'Tidak bisa terhubung'],
     ['/teknologi', TECHS_API, 'Tidak bisa terhubung'],
-    ['/produk', TECHS_API, 'Tidak bisa terhubung'],
+    ['/produk?g=men&line=core', TECHS_API, 'Tidak bisa terhubung'],
     ['/galeri', GALLERY_API, 'Tidak bisa terhubung'],
     ['/testimoni', '**/api/testimonials', 'Tidak bisa terhubung'],
-    ['/size', TECHS_API, 'Tidak bisa terhubung'],
+    ['/size?g=men', TECHS_API, 'Tidak bisa terhubung'],
     // FR-116: the English site gets the English text for the same error code
     ['/en/teknologi', TECHS_API, 'Cannot reach the server'],
   ] as const) {

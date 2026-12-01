@@ -2,36 +2,36 @@ import { adminPage, expect, horizontalOverflow, settled, test, THEMES, useTheme 
 
 // Phone layouts from the Sprint 22 UX audit (docs/audit-sprint22.md)
 test.describe('Sprint 22 layout HP', () => {
-  test('Produk 375: daftar per tech, setiap fit terlihat, tanpa matriks', async ({ page }) => {
+  test('Produk 375: kartu tech terpilih, setiap potongan terlihat', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
-    await page.goto('/produk')
+    await page.goto('/produk?g=men&line=core&tech=aezy')
     await settled(page)
-    const list = page.getByTestId('tech-list')
-    await expect(list).toBeVisible()
-    await expect(page.locator('table')).toHaveCount(0)
-    const aezy = list.locator('> li').filter({ hasText: 'AEZY™' }).first()
-    await expect(aezy.getByRole('link', { name: /^Regular/ })).toBeVisible()
-    await expect(aezy.getByRole('link', { name: /^Polo/ })).toBeVisible()
+    const card = page.locator('article')
+    await expect(card.getByRole('link', { name: /^Beli di Shopee, Regular/ })).toBeVisible()
+    await expect(card.getByRole('link', { name: /^Beli di Shopee, Polo/ })).toBeVisible()
     // Fitted has no link yet and still shows, with a visible mark
-    await expect(aezy.getByText('Fitted: Belum ada link')).toBeVisible()
-    await expect(list.locator('> li').filter({ hasText: 'THERCO™' })).toContainText(
-      'Tanpa pilihan fit',
-    )
+    const fitted = card.locator('li').filter({ hasText: 'Fitted' })
+    await expect(fitted.getByText('Belum ada link beli')).toBeVisible()
+    await page.goto('/produk?g=men&line=core&tech=therco')
+    await settled(page)
+    await expect(page.locator('article')).toContainText('Tanpa pilihan potongan')
   })
 
-  test('Produk 1024: matriks tetap untuk layar lebar', async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 900 })
-    await page.goto('/produk')
+  // FR-180: a long row of choices scrolls inside its box, never the page
+  test('Produk 320: baris pilihan tech bergeser di wadahnya sendiri', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.goto('/produk?g=men&line=core')
     await settled(page)
-    await expect(page.locator('table')).toHaveCount(1)
-    await expect(page.getByTestId('tech-list')).toHaveCount(0)
+    const row = page.getByRole('group', { name: 'Pilih tech' })
+    expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
   })
 
   test('Size 375: setiap kolom terbaca saat digeser, kolom ukuran tetap terlihat', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 812 })
-    await page.goto('/size?tech=aezy&fit=Regular')
+    await page.goto('/size?g=men&tech=aezy&fit=Regular')
     await settled(page)
     await page.locator('#size-height').fill('172')
     await expect(page.getByText('Geser tabel untuk melihat semua kolom.')).toBeVisible()
@@ -59,7 +59,7 @@ test.describe('Sprint 22 layout HP', () => {
   test('Size 375 dengan keyboard HP: hasil masuk layar, fokus tetap di isian', async ({ page }) => {
     // Half of a 812 px phone is taken by the on-screen keyboard
     await page.setViewportSize({ width: 375, height: 420 })
-    await page.goto('/size?tech=aezy&fit=Regular')
+    await page.goto('/size?g=men&tech=aezy&fit=Regular')
     await settled(page)
     const input = page.locator('#size-height')
     await expect(input).toHaveAttribute('enterkeyhint', 'done')
@@ -112,8 +112,8 @@ test.describe('Sprint 22 layout HP', () => {
       for (const width of [320, 375, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 })
         for (const route of [
-          '/produk',
-          '/size?tech=aezy&fit=Regular',
+          '/produk?g=men&line=core&tech=aezy',
+          '/size?g=men&tech=aezy&fit=Regular',
           '/b2b',
           '/admin/inquiry',
           '/admin/katalog',
