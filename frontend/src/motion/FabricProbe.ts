@@ -3,7 +3,7 @@
 
 import { onThemeChange, token } from './theme'
 
-export type ProbeVariant = 'hot' | 'shape' | 'move' | 'soft' | 'cold' | 'layer'
+export type ProbeVariant = 'hot' | 'shape' | 'move' | 'soft' | 'wind' | 'layer'
 
 const DURATION_MS = 2400
 const MAX_DPR = 2
@@ -180,7 +180,7 @@ export class FabricProbe {
     this.drawGrid(swell)
     this.drawNodes(swell)
     if (this.variant === 'hot') this.drawAir(progress)
-    if (this.variant === 'cold') this.drawCover(swell * 0.7)
+    if (this.variant === 'wind') this.drawCover(swell * 0.7)
     if (this.variant === 'layer') this.drawShell(swell)
   }
 }

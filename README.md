@@ -107,14 +107,23 @@ Jalankan dari folder repo di VM. Situs terbuka di `http://<IP VM>:8092`.
    sudo chown "$USER" /srv/nvm-compro/backup
    ```
 
-5. Nyalakan dan buat akun admin pertama:
+5. Font DIN berlisensi berbayar dan tidak ada di repo (`.gitignore`). Salin manual ke `frontend/public/fonts/din/` sebelum build, karena build frontend menyalin `public/` ke image. Cukup empat file woff2: `DIN-Light`, `DIN-Regular`, `DIN-Medium`, `DIN-Bold`. File lain di folder itu (misalnya TTF) ikut tersaji publik, jadi jangan disalin. Tanpa folder ini situs tetap jalan dengan D-DIN:
+
+   ```bash
+   # dari laptop dev, di folder repo
+   scp frontend/public/fonts/din/DIN-{Light,Regular,Medium,Bold}.woff2 nvmadmin@<IP VM>:<folder repo>/frontend/public/fonts/din/
+   # di VM: harus ada empat file
+   ls frontend/public/fonts/din
+   ```
+
+6. Nyalakan dan buat akun admin pertama:
 
    ```bash
    docker compose -f deploy/docker-compose.yml up -d --build
    docker compose -f deploy/docker-compose.yml exec backend compro-admin create-user <username>
    ```
 
-6. Pasang cron lewat `crontab -e` milik user yang ada di grup `docker`: backup harian (simpan 14 hari) dan pembersihan inquiry lebih dari 12 bulan (BR-03). VM memakai UTC, jadi jadwal ditulis dalam UTC:
+7. Pasang cron lewat `crontab -e` milik user yang ada di grup `docker`: backup harian (simpan 14 hari) dan pembersihan inquiry lebih dari 12 bulan (BR-03). VM memakai UTC, jadi jadwal ditulis dalam UTC:
 
    ```cron
    # 19.00 UTC = 02.00 WIB: backup database dan media
@@ -127,7 +136,7 @@ Jalankan dari folder repo di VM. Situs terbuka di `http://<IP VM>:8092`.
 
    Setiap run backup menulis satu baris ke `/srv/nvm-compro/backup/backup.log`: waktu, `OK` atau `GAGAL`, ukuran file db dan media, dan pesan error bila gagal. `cron.log` menampung output lain, misalnya `.env` yang tidak terbaca. Cek dengan `tail /srv/nvm-compro/backup/backup.log`.
 
-7. Link beli ke Shopee per tech dan fit, link koleksi per collab, saklar tampil di situs, dan status on the rack diatur di `/admin/katalog`. Link hanya boleh ke `https://shopee.co.id`. Kombinasi tanpa link tampil "-" di halaman Produk.
+8. Link beli ke Shopee per tech dan fit, link koleksi per collab, saklar tampil di situs, dan status on the rack diatur di `/admin/katalog`. Link hanya boleh ke `https://shopee.co.id`. Kombinasi tanpa link tampil "-" di halaman Produk.
 
 `COOKIE_SECURE` tetap `false` selama akses hanya lewat HTTP LAN. Untuk rilis publik lihat bagian berikut.
 
@@ -354,4 +363,4 @@ Hasil yang benar memuat `statically linked`. Kalau log berisi `no such file or d
 
 ## Kredit
 
-Font [D-DIN](https://www.datto.com/fonts/d-din) oleh Datto, dengan lisensi SIL Open Font License 1.1. Salinan lisensinya ada di `frontend/public/fonts/OFL.txt`.
+Font [D-DIN](https://www.datto.com/fonts/d-din) oleh Datto, dengan lisensi SIL Open Font License 1.1. Salinan lisensinya ada di `frontend/public/fonts/OFL.txt`. Font DIN berlisensi berbayar dari desainer, tidak ada di repo.

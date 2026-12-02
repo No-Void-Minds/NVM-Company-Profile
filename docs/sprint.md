@@ -43,6 +43,7 @@ Acuan kebutuhan: SRS v1.3 (`docs/SRS-NVM-CompanyProfile-v1.3.docx`). Bagian 15 (
 | 27 | v1.3: deploy ke VM (backup, git pull, migrate up 0006, compose up --build, cek ulang) | M | belum |
 | 28 | v1.3.1: Produk kembali landing (semua tech dan collab sekaligus, label gender), pemilih bertingkat dihapus | S | selesai (commit oleh user) |
 | 29 | v1.3.2: nama tech tanpa simbol merek dagang (FR-165), logo tech (FR-166), migrasi 0007 THERCO dan FLEXE ke Women | S | selesai (commit oleh user), deploy menunggu |
+| 30 | v1.3.3: data tech dari The Lab toko (FR-167 sampai FR-175), migrasi 0008, warna tech, font DIN | M | selesai (commit oleh user), deploy menunggu |
 
 ---
 
@@ -283,6 +284,14 @@ Backup, `git pull`, `migrate up` (0006) ke `nvm_compro`, `compose up -d --build`
 2. FR-166: komponen `TechMark` menampilkan logo (mask satu warna) di Produk, Teknologi (daftar dan panel detail), nama tetap terbaca pembaca layar, forced-colors tetap terlihat, ukuran tetap sebelum file dimuat.
 3. Tabel 15.3: migrasi 0007 memindah THERCO dan FLEXE ke Women hanya bila masih `{men}`, down dengan syarat sama. Seed dan test ikut, diuji up, down, up.
 4. Playwright dan axe lokal, data uji dibersihkan. Deploy berikutnya menjalankan `migrate up` (0007).
+
+## Sprint 30: Data tech dari The Lab toko (v1.3.3) dan font DIN
+
+1. Migrasi 0008 dan seed: kolom FR-167 (partner, badge, keunggulan, angka dan pembanding, skor dan pembanding, struktur, material, berat, potongan toko, warna terang dan gelap, teks tambahan logo, status), 11 tech persis dari rangkuman The Lab 2 Desember 2026. Kebutuhan hot, shape, move, soft, wind, layer. Uji up, down, up (AC-37).
+2. Teknologi: panel urut FR-174, angka "Hingga" dengan kalimat pembanding (FR-168), skor titik skala 5 (FR-169), bagian kosong tidak tampil, Your day enam pilihan label toko (FR-172).
+3. Warna tech di TechMark (FR-170, FR-171), Produk berisi ringkasan FR-174, status usulan FR-173.
+4. Font DIN berbayar di luar repo, D-DIN sebagai cadangan. Test lolos dengan dan tanpa folder DIN.
+5. AC-34 sampai AC-36, Playwright dan axe lokal, data uji dibersihkan.
 
 ## Pekerjaan berikutnya
 
@@ -591,3 +600,14 @@ Delivery Gate anti-slop Sprint 26:
 - Migrasi 0007: up dan down satu `UPDATE` bersyarat. Diuji di `nvm_compro_test`: up, down, up, dan nilai admin `{men,women}` tidak berubah oleh up maupun down. `TestMigration0007` dan cek seed di `TestMigration0006` ikut. Cek akhir `90-cleanup-test-data.sql` kini mengharapkan FLEXE `{women}`.
 - Test: selector e2e tanpa simbol, ekspektasi gender Women menjadi CURFLEX, THERCO, FLEXE (03 cocok, Size 3 tech), AC-29 kini mencentang Men pada FLEXE. Test baru: logo dan nama terbaca, 6 file ada, kotak tetap saat file ditahan, forced-colors di dua tema.
 - Hasil: `check.sh` lolos (Vitest 112), build bersih, Playwright dev 153 lolos (30 khusus produksi), build produksi 183/183. Pembersihan data uji: semua kolom cek 0.
+
+### Sprint 30
+
+- Data: migrasi 0008 dibuat dari seed (`techs.json` untuk kolom umum dan teks EN, `techs_id.json` untuk teks ID), jadi seed tetap sumber tunggal. Kolom bahasa-netral di `techs`, badge dan keunggulan per bahasa di `tech_i18n`. jsonb diberi CHECK bentuk dasar (objek, tipe, skor 1 sampai 5), angka atau skor tanpa pembanding ditolak database. Down mengembalikan teks, kebutuhan, dan teknologi ke isi seed commit 1f37bde, lalu menghapus kolom. Diuji di `nvm_compro_test`: up, down, up, hash on_rack, visible, genders, fits, dan tech_links sama di semua langkah.
+- Keputusan: `fits` (tombol beli dan size chart) tidak diubah karena link beli tidak boleh berubah. Potongan toko masuk kolom baru `cuts` dan tampil di spesifikasi. AEZY COTTON tanpa potongan toko, jadi baris itu tidak tampil (15.11.3 no. 8). Teks EN memakai teks ID toko kecuali label angka (FR-167). Label Your day EN dan kalimat usulan EN adalah terjemahan baru di kamus. `sub` dan `chips` lama tidak tampil lagi, kolomnya tetap. Status draft disaring di query publik dan hitungan Lab.
+- sqlc: override jsonb ke `json.RawMessage`, supaya API mengirim JSON, bukan base64. OpenAPI: skema Tech dan contoh `/api/techs` diperbarui (tervalidasi test).
+- Frontend: `TechMark` kini menerima tech, memasang `--tech-light` dan `--tech-dark`, logo AEZY dan FORMLOCK dipakai ulang dengan teks tambahan COTTON dan 2. `TechFigures` (angka plus kalimat pembanding, limit 1 di Produk) dan `ScoreDots` (titik plus "n dari 5"). Panel Teknologi urut FR-174, swatch dan peraga kain tetap (SRS 14.5). `cold` diganti `wind` di swatch dan peraga.
+- Beranda dan Brand: copy tidak diganti. Teks toko yang lebih baru memuat tahun (sejak 2021), dan copy sekarang sudah berasal dari toko (FR-175 boleh, bukan wajib).
+- Font: DIN 300, 400, 500, 700 (woff2) di depan D-DIN. h1, h2, tombol, pilihan, dan navigasi 500. `frontend/public/fonts/din/` di `.gitignore`, Dockerfile dan `.dockerignore` tidak membuangnya. README langkah 5 Deploy LAN: salin empat woff2 saja, karena isi folder ikut tersaji publik. Vite dev dan `e2e/serve-dist.mjs` kini memberi 404 untuk font yang tidak ada (sama dengan nginx), dan 404 file DIN tidak dihitung sebagai error konsol.
+- Test: `e2e/lab.spec.ts` (AC-34 semua angka dan skor dibandingkan dengan seed di panel dan kartu, dua bahasa; AC-35 warna tech dua tema plus axe; AC-36 enam pilihan dan wind ANTSHELL; FR-173 usulan lewat respons API yang diubah; FR-174 urutan dan bagian kosong). Test lama disesuaikan ke data toko (hot 04, soft 04, tagline, label gender lewat `data-gender`). Test hover swatch kini mengukur selisih piksel (tengah peragaan lebih dari 5 persen, akhir kurang dari 1 persen), karena Chrome merasterisasi frame diam yang sama sedikit berbeda antara GPU dan CPU (dibuktikan dengan probe, ukuran kanvas sama).
+- Hasil: `check.sh` lolos, build bersih. Dengan DIN: dev 161 lolos (30 khusus produksi), produksi 191/191. Tanpa DIN: dev 161, produksi 191/191. Lebar 320 sampai 1440, dua tema, dua bahasa, axe 0. Pembersihan data uji: semua kolom cek 0 (cek baru: status tech).

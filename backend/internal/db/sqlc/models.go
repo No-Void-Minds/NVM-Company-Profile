@@ -5,6 +5,7 @@
 package sqlc
 
 import (
+	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -81,10 +82,10 @@ type Session struct {
 }
 
 type SiteSetting struct {
-	Key       string    `json:"key"`
-	Value     []byte    `json:"value"`
-	UpdatedAt time.Time `json:"updated_at"`
-	UpdatedBy *string   `json:"updated_by"`
+	Key       string          `json:"key"`
+	Value     json.RawMessage `json:"value"`
+	UpdatedAt time.Time       `json:"updated_at"`
+	UpdatedBy *string         `json:"updated_by"`
 }
 
 type SizeChart struct {
@@ -97,30 +98,45 @@ type SizeChart struct {
 }
 
 type Tech struct {
-	Key             string   `json:"key"`
-	Name            string   `json:"name"`
-	Family          string   `json:"family"`
-	Generation      int32    `json:"generation"`
-	Needs           []string `json:"needs"`
-	Tagline         string   `json:"tagline"`
-	Sub             string   `json:"sub"`
-	Description     string   `json:"description"`
-	Chips           []string `json:"chips"`
-	Fits            []string `json:"fits"`
-	TechnologyLabel string   `json:"technology_label"`
-	OnRack          bool     `json:"on_rack"`
-	Sort            int32    `json:"sort"`
-	Visible         bool     `json:"visible"`
-	Genders         []string `json:"genders"`
+	Key              string          `json:"key"`
+	Name             string          `json:"name"`
+	Family           string          `json:"family"`
+	Generation       int32           `json:"generation"`
+	Needs            []string        `json:"needs"`
+	Tagline          string          `json:"tagline"`
+	Sub              string          `json:"sub"`
+	Description      string          `json:"description"`
+	Chips            []string        `json:"chips"`
+	Fits             []string        `json:"fits"`
+	TechnologyLabel  string          `json:"technology_label"`
+	OnRack           bool            `json:"on_rack"`
+	Sort             int32           `json:"sort"`
+	Visible          bool            `json:"visible"`
+	Genders          []string        `json:"genders"`
+	Partner          string          `json:"partner"`
+	LogoSuffix       string          `json:"logo_suffix"`
+	ColorLight       string          `json:"color_light"`
+	ColorDark        string          `json:"color_dark"`
+	Status           string          `json:"status"`
+	Material         string          `json:"material"`
+	Weight           string          `json:"weight"`
+	Cuts             []string        `json:"cuts"`
+	Metrics          json.RawMessage `json:"metrics"`
+	MetricComparator string          `json:"metric_comparator"`
+	Scores           json.RawMessage `json:"scores"`
+	ScoreComparator  string          `json:"score_comparator"`
+	Structure        json.RawMessage `json:"structure"`
 }
 
 type TechI18n struct {
-	TechKey     string   `json:"tech_key"`
-	Lang        string   `json:"lang"`
-	Tagline     string   `json:"tagline"`
-	Sub         string   `json:"sub"`
-	Description string   `json:"description"`
-	Chips       []string `json:"chips"`
+	TechKey     string          `json:"tech_key"`
+	Lang        string          `json:"lang"`
+	Tagline     string          `json:"tagline"`
+	Sub         string          `json:"sub"`
+	Description string          `json:"description"`
+	Chips       []string        `json:"chips"`
+	Badge       string          `json:"badge"`
+	Features    json.RawMessage `json:"features"`
 }
 
 type TechLink struct {

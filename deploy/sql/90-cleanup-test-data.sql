@@ -37,4 +37,6 @@ SELECT
   (SELECT count(*) FROM collabs WHERE key = 'moana' AND available) AS moana_available,
   (SELECT count(*) FROM tech_links WHERE url LIKE '%/uji-%') AS link_uji,
   (SELECT count(*) FROM site_settings WHERE key = 'buy_channel' AND value->>'channel' <> 'shopee') AS saklar_bukan_shopee,
-  (SELECT count(*) FROM techs WHERE key = 'flexe' AND genders <> '{women}') AS gender_flexe_berubah;
+  (SELECT count(*) FROM techs WHERE key = 'flexe' AND genders <> '{women}') AS gender_flexe_berubah,
+  -- 0008: only MELTWRAP is usulan, every other tech stays ok
+  (SELECT count(*) FROM techs WHERE status <> CASE key WHEN 'meltwrap' THEN 'usulan' ELSE 'ok' END) AS status_tech_berubah;

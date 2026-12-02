@@ -96,7 +96,7 @@ watch(
           <li v-for="item in MENU" :key="item.to" class="border-b border-line">
             <RouterLink
               :to="item.to"
-              class="flex min-h-[56px] items-center text-h3 active:text-muted"
+              class="flex min-h-[56px] items-center text-h3 font-medium active:text-muted"
               :aria-current="route.path === item.to ? 'page' : undefined"
             >
               {{ item.label }}
@@ -113,6 +113,7 @@ watch(
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  font-weight: 500;
   padding-inline: 8px;
   color: var(--muted);
   transition: color 160ms ease;

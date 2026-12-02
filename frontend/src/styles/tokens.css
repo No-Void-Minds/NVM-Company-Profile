@@ -18,6 +18,40 @@
   font-display: swap;
 }
 
+/* DIN is a paid license from the designer and is not in the repo (see .gitignore and README).
+   When the files are missing the browser fails to load them and uses D-DIN next in the stack. */
+@font-face {
+  font-family: 'DIN';
+  src: url('/fonts/din/DIN-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DIN';
+  src: url('/fonts/din/DIN-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DIN';
+  src: url('/fonts/din/DIN-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DIN';
+  src: url('/fonts/din/DIN-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Semantic tokens (SRS 14.2). Light is the default, including prerendered HTML. */
 :root {
   --bg: #f3f2ee;
@@ -61,7 +95,7 @@
 
 /* static keeps every token as a CSS variable, app.css reads them directly */
 @theme static {
-  --font-sans: 'D-DIN', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'DIN', 'D-DIN', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
 
   --radius-*: initial;
@@ -102,6 +136,12 @@
     font-weight: 400;
     line-height: 1.05;
     text-wrap: balance;
+  }
+
+  /* DIN Medium for titles. D-DIN has no 500, so without DIN they fall back to its 400 */
+  h1,
+  h2 {
+    font-weight: 500;
   }
 
   :focus-visible {

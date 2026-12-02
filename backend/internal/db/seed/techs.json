@@ -5,11 +5,12 @@
     "family": "AEZY",
     "generation": 1,
     "needs": [
-      "hot"
+      "hot",
+      "move"
     ],
-    "tagline": "For days that run hot.",
+    "tagline": "Kenyamanan Maksimal.",
     "sub": "Performance, climate, stretch",
-    "description": "Lightweight performance fabric. Breathable, fast-drying and air-feel soft. Engineered for movement and everyday climate control, with elastic recovery that stays stable after long wear.",
+    "description": "AEZY adalah material eksklusif NO VOID MINDS yang dirancang untuk kenyamanan aktivitas sehari-hari. Bahannya ringan, lembut, lentur, dan adem, supaya kamu tetap nyaman bergerak tanpa merasa dibatasi pakaian yang kaku.",
     "chips": [
       "Breathable",
       "Fast-drying",
@@ -21,12 +22,72 @@
       "Fitted",
       "Polo"
     ],
-    "technology_label": "Air feel technology",
+    "technology_label": "Air Feel Technology",
     "on_rack": false,
     "sort": 1,
     "visible": true,
     "genders": [
       "men"
+    ],
+    "partner": "",
+    "logo_suffix": "",
+    "color_light": "#29687a",
+    "color_dark": "#7cbccc",
+    "metrics": [],
+    "metric_comparator": "",
+    "scores": [
+      {
+        "name": "Anti Kusut",
+        "base": 1,
+        "tech": 3
+      },
+      {
+        "name": "Sentuhan Lembut",
+        "base": 5,
+        "tech": 4
+      },
+      {
+        "name": "Tahan Angin",
+        "base": 2,
+        "tech": 4
+      },
+      {
+        "name": "Sejuk Dipakai",
+        "base": 5,
+        "tech": 5
+      }
+    ],
+    "score_comparator": "Cotton Combed",
+    "structure": [],
+    "material": "Cotton & Polyester Special Blend",
+    "weight": "170-180 GSM",
+    "cuts": [
+      "Regular",
+      "Polo Pique"
+    ],
+    "status": "ok",
+    "badge": "Auto Sejuk",
+    "features": [
+      {
+        "name": "Feather Light",
+        "note": "Bahan terasa ringan untuk dipakai seharian."
+      },
+      {
+        "name": "Rubber Stretch",
+        "note": "Lentur mengikuti gerak tubuh, tidak terasa kaku."
+      },
+      {
+        "name": "Cloud Smooth",
+        "note": "Tekstur halus dan lembut saat menyentuh kulit."
+      },
+      {
+        "name": "Tangle Resistant",
+        "note": "Tidak mudah kusut dan lebih praktis digunakan."
+      },
+      {
+        "name": "Ice Cool",
+        "note": "Terasa adem untuk kegiatan sehari-hari."
+      }
     ]
   },
   {
@@ -38,9 +99,9 @@
       "hot",
       "soft"
     ],
-    "tagline": "AEZY, with a cotton hand.",
+    "tagline": "Kenyamanan Maksimal.",
     "sub": "Cotton touch, breathable, everyday",
-    "description": "The AEZY system with a cotton touch. The natural, familiar feel of cotton on the skin, with the easy breathability AEZY is known for. Made for long days and everyday wear.",
+    "description": "AEZY dengan sentuhan katun. Material eksklusif NO VOID MINDS yang seringan bulu dan selentur karet, untuk kenyamanan hidup aktif sehari-hari. Tinggal ambil dan langsung pakai.",
     "chips": [
       "Cotton hand-feel",
       "Breathable",
@@ -50,12 +111,69 @@
       "Regular",
       "Polo"
     ],
-    "technology_label": "",
+    "technology_label": "Pure Comfort Technology",
     "on_rack": false,
     "sort": 2,
     "visible": true,
     "genders": [
       "men"
+    ],
+    "partner": "",
+    "logo_suffix": "COTTON",
+    "color_light": "#4c6b5c",
+    "color_dark": "#9cc0aa",
+    "metrics": [
+      {
+        "value": "1.6x",
+        "label": "Smoother surface feel",
+        "note": "Lebih halus pada permukaan"
+      },
+      {
+        "value": "1.2x",
+        "label": "Better fabric flexibility",
+        "note": "Lebih lentur"
+      },
+      {
+        "value": "1.1x",
+        "label": "More even fabric surface",
+        "note": "Permukaan kain lebih rata"
+      },
+      {
+        "value": "1.1x",
+        "label": "Lighter fabric feel",
+        "note": "Terasa lebih ringan"
+      }
+    ],
+    "metric_comparator": "Cotton Combed",
+    "scores": [],
+    "score_comparator": "",
+    "structure": [],
+    "material": "Cotton",
+    "weight": "185 GSM",
+    "cuts": [],
+    "status": "ok",
+    "badge": "Auto Sejuk",
+    "features": [
+      {
+        "name": "Feather Light",
+        "note": "Seringan bulu, tubuh tidak cepat lelah."
+      },
+      {
+        "name": "Rubber Stretch",
+        "note": "Selentur karet, bebas bergerak."
+      },
+      {
+        "name": "Cloud Smooth",
+        "note": "Halus dan lembut di kulit."
+      },
+      {
+        "name": "Tangle Resistant",
+        "note": "Tidak mudah kusut."
+      },
+      {
+        "name": "Ice Cool",
+        "note": "Sirkulasi udara tetap aktif, kulit tetap terasa dingin."
+      }
     ]
   },
   {
@@ -64,12 +182,11 @@
     "family": "AEZY",
     "generation": 2,
     "needs": [
-      "hot",
-      "move"
+      "hot"
     ],
-    "tagline": "AEZY, refined.",
+    "tagline": "Sudah Nyaman, Kini Lebih.",
     "sub": "Next generation, air-feel, movement",
-    "description": "The next generation of our AEZY system. The same air-feel lightness you know, refined in the lab for a smoother hand and easier movement through the day.",
+    "description": "Lebih baik dalam memberikan sensasi sejuk dan kenyamanan extra. Sangat lembut dan lebih cepat melepaskan panas dari tubuh. Senyaman tanpa busana.",
     "chips": [
       "Second generation",
       "Air-feel light",
@@ -79,13 +196,60 @@
       "Regular",
       "Fitted"
     ],
-    "technology_label": "",
+    "technology_label": "Air Feel Technology",
     "on_rack": false,
     "sort": 3,
     "visible": true,
     "genders": [
       "men"
-    ]
+    ],
+    "partner": "Tanboocel",
+    "logo_suffix": "",
+    "color_light": "#29687a",
+    "color_dark": "#7cbccc",
+    "metrics": [
+      {
+        "value": "1.8x",
+        "label": "More breathable",
+        "note": "Lebih sejuk dan bernapas"
+      },
+      {
+        "value": "1.9x",
+        "label": "Smoother surface feel",
+        "note": "Lebih halus pada permukaan"
+      },
+      {
+        "value": "1.6x",
+        "label": "Faster heat release",
+        "note": "Lebih cepat melepas panas tubuh"
+      }
+    ],
+    "metric_comparator": "Common polycotton",
+    "scores": [],
+    "score_comparator": "",
+    "structure": [
+      {
+        "layer": "Bamboo Cotton",
+        "note": ""
+      },
+      {
+        "layer": "Polyester",
+        "note": "Mengikat dua permukaan dan membangun struktur."
+      },
+      {
+        "layer": "Filamen",
+        "note": "Benang super halus yang nyaman di kulit."
+      }
+    ],
+    "material": "Poly Bamboo Cotton",
+    "weight": "190-200 GSM",
+    "cuts": [
+      "Regular",
+      "Fitted"
+    ],
+    "status": "ok",
+    "badge": "Anti Risih",
+    "features": []
   },
   {
     "key": "formlock",
@@ -95,9 +259,9 @@
     "needs": [
       "shape"
     ],
-    "tagline": "For cuts that refuse to sag.",
+    "tagline": "Volume Tegas Yang Anti Kusut.",
     "sub": "Structure, hold, construction",
-    "description": "A structural construction system. Seam-lock paneling and dense contour knits engineered to hold their silhouette wash after wash, so the cut stays as sharp as day one.",
+    "description": "Bukan sekadar kaos biasa. FORMLOCK punya bahan yang lebih berisi, tidak mudah terlihat lemas, dan membantu menjaga bentuk kaos tetap rapi saat dipakai. Cocok untuk kamu yang ingin tampil lebih tegap dan proporsional tanpa berlebihan.",
     "chips": [
       "Seam-lock paneling",
       "Dense contour knit",
@@ -109,12 +273,65 @@
       "Boxy",
       "Fitted"
     ],
-    "technology_label": "Contour conditioning technology",
+    "technology_label": "Countour Conditioning Technology",
     "on_rack": false,
     "sort": 4,
     "visible": true,
     "genders": [
       "men"
+    ],
+    "partner": "",
+    "logo_suffix": "",
+    "color_light": "#56606b",
+    "color_dark": "#b3bcc6",
+    "metrics": [
+      {
+        "value": "1.4x",
+        "label": "Better shape retention",
+        "note": "Lebih baik dalam mempertahankan siluet"
+      },
+      {
+        "value": "1.5x",
+        "label": "Higher resistance to fabric fatigue",
+        "note": "Lebih mempertahankan bentuk seiring waktu"
+      },
+      {
+        "value": "1.3x",
+        "label": "More structured appearance",
+        "note": "Lebih berstruktur secara penampilan"
+      }
+    ],
+    "metric_comparator": "Common polycotton",
+    "scores": [],
+    "score_comparator": "",
+    "structure": [],
+    "material": "Polycotton",
+    "weight": "190-200 GSM",
+    "cuts": [
+      "Oversized",
+      "Boxy",
+      "Regular",
+      "Fitted"
+    ],
+    "status": "ok",
+    "badge": "Anti Buncit",
+    "features": [
+      {
+        "name": "Anti Buncit",
+        "note": "Potongan dan struktur bahan membantu menyamarkan area perut."
+      },
+      {
+        "name": "Bahan lebih berisi",
+        "note": "Kaos tampak lebih kokoh dan tidak mudah terlihat jatuh."
+      },
+      {
+        "name": "Tidak mudah kusut",
+        "note": "Praktis untuk tampilan rapi sehari-hari."
+      },
+      {
+        "name": "Bentuk lebih terjaga",
+        "note": "Dirancang untuk membantu mempertahankan siluet kaos."
+      }
     ]
   },
   {
@@ -123,11 +340,12 @@
     "family": "FORMLOCK",
     "generation": 2,
     "needs": [
-      "shape"
+      "shape",
+      "soft"
     ],
-    "tagline": "FORMLOCK, in more cuts.",
+    "tagline": "Sudah Rapi, Kini Nyaman.",
     "sub": "Next generation, structure, silhouette",
-    "description": "The next generation of FORMLOCK. The same shape-holding structure, developed further across more silhouettes, from clean regular cuts to boxy and oversized fits that keep their form.",
+    "description": "Lebih baik dalam mempertahankan siluet dan tegas, kini dengan sentuhan lebih puffy dan lembut. Satu untuk semua situasi.",
     "chips": [
       "Second generation",
       "Shape-holding",
@@ -138,13 +356,65 @@
       "Boxy",
       "Oversized"
     ],
-    "technology_label": "",
+    "technology_label": "Countour Conditioning Technology",
     "on_rack": false,
     "sort": 5,
     "visible": true,
     "genders": [
       "men"
-    ]
+    ],
+    "partner": "creora",
+    "logo_suffix": "2",
+    "color_light": "#33383e",
+    "color_dark": "#d0d5db",
+    "metrics": [
+      {
+        "value": "1.4x",
+        "label": "Better shape retention",
+        "note": "Lebih baik dalam mempertahankan siluet"
+      },
+      {
+        "value": "2.9x",
+        "label": "Smoother surface feel",
+        "note": "Lebih halus pada permukaan"
+      },
+      {
+        "value": "1.8x",
+        "label": "More puffy density",
+        "note": "Lebih puffy dan tebal"
+      }
+    ],
+    "metric_comparator": "Common polycotton",
+    "scores": [],
+    "score_comparator": "",
+    "structure": [
+      {
+        "layer": "Cotton",
+        "note": "Tampilan matte dan natural. Menyerap keringat dari kulit, menyebarkannya, lalu menguap."
+      },
+      {
+        "layer": "Polyester",
+        "note": "Mengikat dua permukaan dan membangun struktur."
+      },
+      {
+        "layer": "Microfilament",
+        "note": "Benang super halus yang nyaman di kulit."
+      },
+      {
+        "layer": "Spandex creora",
+        "note": "Dipadukan di seluruh kain supaya kain selalu kembali ke bentuk semula."
+      }
+    ],
+    "material": "Polycotton Spandex",
+    "weight": "200-220 GSM",
+    "cuts": [
+      "Oversized",
+      "Regular",
+      "Boxy"
+    ],
+    "status": "ok",
+    "badge": "Anti Buncit",
+    "features": []
   },
   {
     "key": "curflex",
@@ -152,11 +422,12 @@
     "family": "CURFLEX",
     "generation": 1,
     "needs": [
+      "shape",
       "move"
     ],
-    "tagline": "For bodies that never sit still.",
+    "tagline": "Made for Every Move.",
     "sub": "Curve, flex, recovery",
-    "description": "Four-way curve-flex stretch. Moves with your body and recovers its shape for all-day mobility without losing structure. Built to flatter the figure and free the movement.",
+    "description": "Inovasi material pertama dari NVM Hers. Didesain untuk mengikuti siluet tubuh dengan sempurna, dengan material fleksibel yang menghadirkan kenyamanan dan kebebasan bergerak sepanjang hari.",
     "chips": [
       "Four-way stretch",
       "Shape recovery",
@@ -167,12 +438,60 @@
       "Fitted",
       "Mini Fitted"
     ],
-    "technology_label": "Smooth flex technology",
+    "technology_label": "Smooth Flex Technology",
     "on_rack": false,
     "sort": 6,
     "visible": true,
     "genders": [
       "women"
+    ],
+    "partner": "creora",
+    "logo_suffix": "",
+    "color_light": "#3f647c",
+    "color_dark": "#9bbad0",
+    "metrics": [
+      {
+        "value": "1.7x",
+        "label": "Better shape retention",
+        "note": "Lebih baik dalam menjaga bentuk pada tubuh"
+      },
+      {
+        "value": "1.8x",
+        "label": "Smoother surface",
+        "note": "Lebih halus dan lembut pada permukaan"
+      },
+      {
+        "value": "2.3x",
+        "label": "More flexible",
+        "note": "Lebih fleksibel mengikuti gerakan tubuh"
+      }
+    ],
+    "metric_comparator": "Cotton Combed",
+    "scores": [],
+    "score_comparator": "",
+    "structure": [],
+    "material": "Polyblend Spandex",
+    "weight": "210-220 GSM",
+    "cuts": [
+      "Mini Fitted",
+      "Fitted",
+      "Regular"
+    ],
+    "status": "ok",
+    "badge": "Anti Was-Was",
+    "features": [
+      {
+        "name": "Auto Slim Look",
+        "note": "Membantu menyamarkan lipatan tubuh tanpa terasa menekan."
+      },
+      {
+        "name": "Coverage lebih baik",
+        "note": "Membantu mengurangi efek nerawang saat dipakai."
+      },
+      {
+        "name": "Everyday Essential",
+        "note": "Sporty, elegant, casual, sampai daily."
+      }
     ]
   },
   {
@@ -181,11 +500,12 @@
     "family": "PUFFMAX",
     "generation": 1,
     "needs": [
-      "soft"
+      "soft",
+      "move"
     ],
-    "tagline": "For when soft is the whole point.",
+    "tagline": "Lebih Tebal. Lebih Berkelas.",
     "sub": "Loft, cushion, softness",
-    "description": "Maximum loft and density. A plush, cushioned hand that feels like being wrapped in a cloud. Extra-soft and substantial, with comfort that holds up wear after wear.",
+    "description": "Memiliki ketebalan yang maksimal, memberikan sensasi seperti dipeluk awan dengan kelembutan yang ekstra. Heavyweight yang lembut.",
     "chips": [
       "Maximum loft",
       "Plush hand",
@@ -195,13 +515,64 @@
       "Oversized",
       "Regular"
     ],
-    "technology_label": "",
+    "technology_label": "Cloud Sense Technology",
     "on_rack": false,
     "sort": 7,
     "visible": true,
     "genders": [
       "men"
-    ]
+    ],
+    "partner": "creora",
+    "logo_suffix": "",
+    "color_light": "#6a4529",
+    "color_dark": "#c9a27a",
+    "metrics": [
+      {
+        "value": "1.6x",
+        "label": "More puffy density",
+        "note": "Lebih puffy dan tebal"
+      },
+      {
+        "value": "2.1x",
+        "label": "Unreal softness",
+        "note": "Lebih halus dan lembut di kulit"
+      },
+      {
+        "value": "2.5x",
+        "label": "Adaptive stretch",
+        "note": "Lebih fleksibel dan mengikuti gerak badan"
+      }
+    ],
+    "metric_comparator": "Danbowl",
+    "scores": [],
+    "score_comparator": "",
+    "structure": [
+      {
+        "layer": "Polycotton",
+        "note": "Permukaan tetap halus dan matte, dengan kekuatan dan stabilitas polyester."
+      },
+      {
+        "layer": "Polyester",
+        "note": "Mengikat dua permukaan dan membangun struktur."
+      },
+      {
+        "layer": "Microfilament",
+        "note": "Benang super halus yang nyaman di kulit."
+      },
+      {
+        "layer": "Spandex creora",
+        "note": "Dipadukan di seluruh kain supaya kain selalu kembali ke bentuk semula."
+      }
+    ],
+    "material": "Polycotton Spandex",
+    "weight": "240-260 GSM",
+    "cuts": [
+      "Oversized",
+      "Regular"
+    ],
+    "status": "ok",
+    "badge": "Anti Lepek",
+    "features": []
   },
   {
     "key": "therco",
@@ -209,23 +580,59 @@
     "family": "THERCO",
     "generation": 1,
     "needs": [
-      "cold"
+      "soft",
+      "layer",
+      "hot"
     ],
-    "tagline": "For cold mornings and freezing offices.",
+    "tagline": "Ekstra Lembut. Terasa Sejuk.",
     "sub": "Thermal, comfort, layering",
-    "description": "A thermal comfort system built for cooler hours. Designed to keep warmth close to the body while staying easy to layer and comfortable from morning to night.",
+    "description": "Pengembangan material terbaru dari NO VOID MINDS untuk pakaian yang terlihat rapi, modern, dan tetap nyaman sepanjang hari. Struktur materialnya seimbang, membentuk siluet yang lebih berisi dan teratur tanpa terasa kaku, jadi penampilan tetap konsisten dari awal sampai akhir aktivitas.",
     "chips": [
       "Thermal comfort",
       "Easy layering",
       "All-day wear"
     ],
     "fits": [],
-    "technology_label": "",
+    "technology_label": "Cloud Form Technology",
     "on_rack": false,
     "sort": 8,
     "visible": true,
     "genders": [
       "women"
+    ],
+    "partner": "",
+    "logo_suffix": "",
+    "color_light": "#6b5638",
+    "color_dark": "#d6c8ac",
+    "metrics": [],
+    "metric_comparator": "",
+    "scores": [],
+    "score_comparator": "",
+    "structure": [],
+    "material": "",
+    "weight": "",
+    "cuts": [
+      "Pullover Hoodie"
+    ],
+    "status": "ok",
+    "badge": "",
+    "features": [
+      {
+        "name": "Cool Touch",
+        "note": "Sensasi sejuk saat bersentuhan dengan kulit."
+      },
+      {
+        "name": "Cloud Smooth",
+        "note": "Lembut dan ringan saat dikenakan."
+      },
+      {
+        "name": "Quick Dry",
+        "note": "Cepat kering dan terasa lebih breathable."
+      },
+      {
+        "name": "Tangle Resistant",
+        "note": "Tetap rapi, minim kusut, tidak mudah kehilangan bentuk."
+      }
     ]
   },
   {
@@ -234,23 +641,79 @@
     "family": "ANTSHELL",
     "generation": 1,
     "needs": [
+      "wind",
       "layer"
     ],
-    "tagline": "For a cleaner outer layer.",
+    "tagline": "Anti Angin. Proteksi Maksimal.",
     "sub": "Shell, light, everyday armor",
-    "description": "An outer-layer system inspired by a lightweight shell. Built to feel light on the body while giving everyday pieces a clean, protective outer face.",
+    "description": "Menciptakan barier yang aktif melawan angin dan air, ANTSHELL dirancang sebagai teknologi proteksi yang mengikuti ritme gerakmu sehari-hari.",
     "chips": [
       "Lightweight shell",
       "Clean outer face",
       "Everyday layer"
     ],
     "fits": [],
-    "technology_label": "",
+    "technology_label": "Protection Layer Technology",
     "on_rack": false,
     "sort": 9,
     "visible": true,
     "genders": [
       "men"
+    ],
+    "partner": "",
+    "logo_suffix": "",
+    "color_light": "#4b5057",
+    "color_dark": "#b9bdc3",
+    "metrics": [],
+    "metric_comparator": "",
+    "scores": [
+      {
+        "name": "Motion Fit",
+        "base": 1,
+        "tech": 5
+      },
+      {
+        "name": "Water Shield",
+        "base": 2,
+        "tech": 4
+      },
+      {
+        "name": "Quick Dry",
+        "base": 2,
+        "tech": 4
+      },
+      {
+        "name": "Smart Vent",
+        "base": 3,
+        "tech": 3
+      }
+    ],
+    "score_comparator": "Parachute",
+    "structure": [],
+    "material": "",
+    "weight": "",
+    "cuts": [
+      "Jacket"
+    ],
+    "status": "ok",
+    "badge": "",
+    "features": [
+      {
+        "name": "Water Shield",
+        "note": ""
+      },
+      {
+        "name": "Quick Dry",
+        "note": ""
+      },
+      {
+        "name": "Smart Vent",
+        "note": ""
+      },
+      {
+        "name": "Motion Fit",
+        "note": ""
+      }
     ]
   },
   {
@@ -261,21 +724,76 @@
     "needs": [
       "move"
     ],
-    "tagline": "For a full range of motion.",
+    "tagline": "Engineered for Comfort.",
     "sub": "Flex, mobility, ease",
-    "description": "A flexible system made for full range of motion. Bends and moves with you, then settles back into shape, so the fit feels easy whether you are moving or standing still.",
+    "description": "Jeans dari NO VOID MINDS yang dirancang untuk kenyamanan maksimal tanpa mengorbankan siluet slim yang clean dan modern.",
     "chips": [
       "Full range of motion",
       "Easy fit",
       "Settles back into shape"
     ],
     "fits": [],
-    "technology_label": "",
+    "technology_label": "Flexe Motion Technology",
     "on_rack": false,
     "sort": 10,
     "visible": true,
     "genders": [
       "women"
+    ],
+    "partner": "",
+    "logo_suffix": "",
+    "color_light": "#2c6684",
+    "color_dark": "#7db6d3",
+    "metrics": [],
+    "metric_comparator": "",
+    "scores": [
+      {
+        "name": "Groin Comfort",
+        "base": 1,
+        "tech": 4
+      },
+      {
+        "name": "Fit Dinamis",
+        "base": 4,
+        "tech": 5
+      },
+      {
+        "name": "Sentuhan Sejuk",
+        "base": 2,
+        "tech": 4
+      },
+      {
+        "name": "Stretch",
+        "base": 2,
+        "tech": 3
+      }
+    ],
+    "score_comparator": "Jeans lain",
+    "structure": [],
+    "material": "",
+    "weight": "",
+    "cuts": [
+      "Jeans"
+    ],
+    "status": "ok",
+    "badge": "",
+    "features": [
+      {
+        "name": "Arc Pattern",
+        "note": "Struktur diamond di area crotch yang memberi ruang ekstra, mengurangi tekanan, dan membuat gerak lebih bebas."
+      },
+      {
+        "name": "Rubber Stretch",
+        "note": "Lentur ekstrem tapi tetap menjaga bentuk ideal jeans, tidak melar."
+      },
+      {
+        "name": "Motion Fit",
+        "note": "Pola mengikuti anatomi gerak, slim fit tetap nyaman dan tidak membatasi."
+      },
+      {
+        "name": "Cool Touch",
+        "note": "Terasa sejuk, breathable, dan nyaman dipakai seharian."
+      }
     ]
   },
   {
@@ -286,9 +804,9 @@
     "needs": [
       "soft"
     ],
-    "tagline": "For a second-skin drape.",
+    "tagline": "",
     "sub": "Drape, softness, second skin",
-    "description": "A soft, fluid system that drapes close to the body. Smooth against the skin and light in the hand, it wraps the figure gently for an easy, second-skin feel.",
+    "description": "",
     "chips": [
       "Fluid drape",
       "Smooth hand",
@@ -301,6 +819,21 @@
     "visible": false,
     "genders": [
       "women"
-    ]
+    ],
+    "partner": "",
+    "logo_suffix": "",
+    "color_light": "#5c6168",
+    "color_dark": "#a3a8b0",
+    "metrics": [],
+    "metric_comparator": "",
+    "scores": [],
+    "score_comparator": "",
+    "structure": [],
+    "material": "",
+    "weight": "",
+    "cuts": [],
+    "status": "usulan",
+    "badge": "",
+    "features": []
   }
 ]

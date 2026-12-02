@@ -127,6 +127,12 @@ createServer(async (req, res) => {
   }
 
   const file = resolve(pathname)
+  // Mirrors try_files $uri =404 for /assets/ and /fonts/, so a missing DIN file is a 404
+  if (/^\/(assets|fonts)\//.test(pathname) && !isFile(join(dist, normalize(pathname)))) {
+    res.writeHead(404, securityHeaders)
+    res.end()
+    return
+  }
   const ext = extname(file)
   const headers = {
     ...securityHeaders,

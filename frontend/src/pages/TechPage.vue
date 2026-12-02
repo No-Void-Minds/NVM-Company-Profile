@@ -172,9 +172,7 @@ function choose(key: string) {
               >
                 {{ pad2(index + 1) }}
               </span>
-              <span class="flex-1 text-h3"
-                ><TechMark :tech-key="tech.key" :name="tech.name"
-              /></span>
+              <span class="flex-1 text-h3"><TechMark :tech="tech" /></span>
               <span class="spec-label">{{ genderLabels(tech) }}</span>
               <IconSvg
                 v-if="!isDesktop"

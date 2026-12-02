@@ -14,13 +14,8 @@ export const MARKETPLACE_LINKS = [
 
 export const INSTAGRAM_URL = (import.meta.env.VITE_INSTAGRAM_URL as string | undefined) || ''
 
-// Labels live in the dictionaries under needs
-export const NEED_KEYS = ['hot', 'shape', 'move', 'soft', 'cold', 'layer'] as const
-export type NeedKey = (typeof NEED_KEYS)[number]
-
-export function isNeedKey(value: string): value is NeedKey {
-  return (NEED_KEYS as readonly string[]).includes(value)
-}
+// Labels live in the dictionaries under needs. Your day choices with the store labels (FR-172)
+export const NEED_KEYS = ['hot', 'shape', 'move', 'soft', 'wind', 'layer'] as const
 
 export const GENDERS: Gender[] = ['men', 'women']
 

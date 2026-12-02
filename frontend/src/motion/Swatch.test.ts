@@ -36,7 +36,7 @@ describe('swatchPattern', () => {
     ['shape', 'ribbed'],
     ['move', 'stretchy'],
     ['soft', 'lofty'],
-    ['cold', 'backed'],
+    ['wind', 'backed'],
     ['layer', 'shelled'],
   ] as const)('kebutuhan %s memberi sifat %s', (need, flag) => {
     const pattern = swatchPattern({ key: 'x', generation: 1, needs: [need] })

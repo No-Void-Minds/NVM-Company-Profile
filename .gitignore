@@ -8,3 +8,8 @@ docs/srs.txt
 test-results/
 playwright-report/
 docs/audit-sprint22/
+
+# Font DIN berlisensi berbayar dari desainer. Repo ini publik, jadi filenya tidak boleh ter-commit.
+# Salin manual ke frontend/public/fonts/din/ sebelum build. Tanpa file ini situs memakai D-DIN.
+frontend/public/fonts/din/
+        

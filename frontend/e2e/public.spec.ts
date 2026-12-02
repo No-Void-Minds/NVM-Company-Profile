@@ -72,7 +72,7 @@ test.describe('AC-01 navigasi', () => {
 })
 
 test.describe('AC-02, AC-03 Teknologi', () => {
-  test('AC-02 10 tech dan filter Mudah gerah', async ({ page }) => {
+  test('AC-02 10 tech dan filter Gampang gerah', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/teknologi')
     await settled(page)
@@ -80,15 +80,16 @@ test.describe('AC-02, AC-03 Teknologi', () => {
     await expect(rows).toHaveCount(10)
     await expect(page.getByText('10 cocok')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Mudah gerah' }).click()
-    await expect(page.getByRole('button', { name: 'Mudah gerah' })).toHaveAttribute(
+    await page.getByRole('button', { name: 'Gampang gerah' }).click()
+    await expect(page.getByRole('button', { name: 'Gampang gerah' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
-    await expect(page.getByText('03 cocok')).toBeVisible()
+    // FR-172: hot is AEZY, AEZY COTTON, AEZY 2, and THERCO in the store data
+    await expect(page.getByText('04 cocok')).toBeVisible()
     const bright = page.locator('.index-row:not(.index-row-dim)')
-    await expect(bright).toHaveText([/AEZY/, /AEZY COTTON/, /AEZY 2/])
-    await expect(page.locator('.index-row-dim')).toHaveCount(7)
+    await expect(bright).toHaveText([/AEZY/, /AEZY COTTON/, /AEZY 2/, /THERCO/])
+    await expect(page.locator('.index-row-dim')).toHaveCount(6)
   })
 
   for (const width of [375, 1440]) {
@@ -99,7 +100,7 @@ test.describe('AC-02, AC-03 Teknologi', () => {
       await expect(
         page.getByRole('heading', { level: 2, name: 'FORMLOCK', exact: true }),
       ).toBeVisible()
-      await expect(page.getByText('Untuk potongan yang menolak melorot.')).toBeVisible()
+      await expect(page.getByText('Volume Tegas Yang Anti Kusut.')).toBeVisible()
       await expect(
         page.getByRole('heading', { level: 2, name: 'FORMLOCK', exact: true }),
       ).toBeInViewport({ ratio: 1 })
@@ -213,7 +214,7 @@ test.describe('Produk', () => {
       'href',
       'https://shopee.co.id/No-Void-Minds-AEZY-Regular-T-Shirt-Core-i.462123491.25438116155',
     )
-    await expect(card.locator('.spec-label').first()).toHaveText('Men')
+    await expect(card.locator('[data-gender]')).toHaveText('Men')
     await expect(card.getByText('Belum ada link beli')).toHaveCount(1)
 
     const moana = page.getByRole('article', { name: 'Moana' })

@@ -59,7 +59,7 @@ export function swatchPattern(source: SwatchSource): SwatchPattern {
     ribbed: needs.has('shape'),
     stretchy,
     lofty: needs.has('soft'),
-    backed: needs.has('cold'),
+    backed: needs.has('wind'),
     shelled: needs.has('layer'),
     // A later generation is a finer, denser knit
     pitch: Math.max(6, 10 - 2 * (source.generation - 1)),
@@ -294,7 +294,7 @@ export class Swatch {
     ctx.fillStyle = this.colors.surface
     ctx.fillRect(0, 0, this.width, this.height)
 
-    // Cold: a second layer behind, which slides into place during the demo
+    // Wind: a second layer behind, which slides into place during the demo
     if (this.pattern.backed) {
       this.drawStitches(
         this.colors.back,

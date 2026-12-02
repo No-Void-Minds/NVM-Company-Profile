@@ -18,7 +18,8 @@ Rencana kerja: `docs/sprint.md`. Kerjakan berurutan, satu sprint selesai baru la
 
 - Backend (`backend/`): Go 1.27, Gin, pgx/v5, sqlc 1.31.1, golang-migrate, excelize (XLSX), encoding/csv, golang.org/x/crypto/argon2, gen2brain/webp atau chai2010/webp untuk konversi WebP (pilih yang build tanpa CGO bila bisa; kalau tidak ada, simpan JPEG/PNG hasil resize dengan `golang.org/x/image/draw` dan catat di laporan).
 - Frontend (`frontend/`): Vue 3.5, TypeScript, Vite, Tailwind v4, Vue Router. Tanpa Pinia; state di composable.
-- Font: D-DIN (file di `frontend/public/fonts/`, disiapkan user), fallback `@fontsource/space-grotesk`, label spec `@fontsource/jetbrains-mono`.
+- Font: DIN berbayar di `frontend/public/fonts/din/` (di `.gitignore`, tidak pernah di-commit, disalin manual ke VM), lalu D-DIN (OFL, di `frontend/public/fonts/`), fallback `@fontsource/space-grotesk`, label spec `@fontsource/jetbrains-mono`. Judul h1 dan h2, tombol, dan navigasi 500, teks 400, penekanan 700. Test dan check.sh harus lolos dengan dan tanpa folder DIN.
+- Data tech dari The Lab toko (SRS 15.11) ada di seed `techs.json` dan `techs_id.json`, migrasi 0008 dibuat dari seed itu. Jangan menulis angka, skor, atau warna tech di kode.
 - Database: PostgreSQL 18 di container yang sudah ada di VM `nvm-server` (Ubuntu, `nvmadmin@192.168.68.69`). Database `nvm_compro`, role `compro_migrator` (DDL) dan `compro_app` (DML saja).
 - Laptop dev: Windows + MSYS2 UCRT64. Dev dan test memakai PostgreSQL 18 lokal `127.0.0.1:5432`, database `nvm_compro_test` (dibuat dengan `deploy/sql/00-bootstrap.sql -v db=nvm_compro_test`). Sebelum migrasi, test, atau server dev, pastikan `DATABASE_URL` di `backend/.env` menunjuk ke situ. Jangan pernah menyambung ke `nvm_compro` produksi. SSH tunnel `127.0.0.1:15432` (`scripts/dev-db-tunnel.sh`) hanya untuk admin produksi.
 

@@ -76,6 +76,8 @@ const EXPECTED_RESOURCE_ERRORS: Array<[RegExp, number]> = [
   // The password page turns the login rate limit into a message (FR-123)
   [/\/api\/admin\/login$/, 429],
   [/\/api\/inquiries$/, 429],
+  // DIN is a paid font kept out of the repo. Without it the page falls back to D-DIN.
+  [/\/fonts\/din\/DIN-(Light|Regular|Medium|Bold)\.woff2$/, 404],
 ]
 
 function isExpectedResourceError(text: string, url: string): boolean {

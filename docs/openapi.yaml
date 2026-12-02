@@ -218,13 +218,37 @@ paths:
                   name: AEZY
                   family: AEZY
                   generation: 1
-                  needs: [hot]
-                  tagline: Untuk hari-hari yang terasa gerah.
+                  needs: [hot, move]
+                  tagline: Kenyamanan Maksimal.
                   sub: Performa, iklim, stretch
-                  description: Kain performa yang ringan. Bernapas, cepat kering, dan lembut seperti udara. Direkayasa untuk bergerak dan menjaga kenyamanan di iklim sehari-hari, dengan pemulihan elastis yang tetap stabil setelah lama dipakai.
+                  description: AEZY adalah material eksklusif NO VOID MINDS yang dirancang untuk kenyamanan aktivitas sehari-hari. Bahannya ringan, lembut, lentur, dan adem, supaya kamu tetap nyaman bergerak tanpa merasa dibatasi pakaian yang kaku.
                   chips: [Bernapas, Cepat kering, Lembut seperti udara, Pemulihan elastis]
                   fits: [Regular, Fitted, Polo]
-                  technology_label: Air feel technology
+                  technology_label: Air Feel Technology
+                  partner: ''
+                  badge: Auto Sejuk
+                  logo_suffix: ''
+                  color_light: '#29687a'
+                  color_dark: '#7cbccc'
+                  status: ok
+                  material: Cotton & Polyester Special Blend
+                  weight: 170-180 GSM
+                  cuts: [Regular, Polo Pique]
+                  metrics: []
+                  metric_comparator: ''
+                  scores:
+                    - { name: Anti Kusut, base: 1, tech: 3 }
+                    - { name: Sentuhan Lembut, base: 5, tech: 4 }
+                    - { name: Tahan Angin, base: 2, tech: 4 }
+                    - { name: Sejuk Dipakai, base: 5, tech: 5 }
+                  score_comparator: Cotton Combed
+                  structure: []
+                  features:
+                    - { name: Feather Light, note: Bahan terasa ringan untuk dipakai seharian. }
+                    - { name: Rubber Stretch, note: 'Lentur mengikuti gerak tubuh, tidak terasa kaku.' }
+                    - { name: Cloud Smooth, note: Tekstur halus dan lembut saat menyentuh kulit. }
+                    - { name: Tangle Resistant, note: Tidak mudah kusut dan lebih praktis digunakan. }
+                    - { name: Ice Cool, note: Terasa adem untuk kegiatan sehari-hari. }
                   on_rack: false
                   visible: true
                   sort: 1
@@ -1470,7 +1494,7 @@ components:
         updated_by: { type: [string, 'null'] }
     Tech:
       type: object
-      required: [key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, visible, sort, genders, links]
+      required: [key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, visible, sort, genders, links, partner, logo_suffix, color_light, color_dark, status, material, weight, cuts, metrics, metric_comparator, scores, score_comparator, structure, badge, features]
       properties:
         key: { type: string, description: 'Tanpa simbol merek dagang.', examples: [aezy] }
         name: { type: string, description: 'Tampil apa adanya, tanpa simbol merek dagang (FR-165).', examples: [AEZY] }
@@ -1478,9 +1502,10 @@ components:
         generation: { type: integer, examples: [1] }
         needs:
           type: array
-          items: { type: string }
-          examples: [[hot]]
-        tagline: { type: string, examples: [Untuk hari-hari yang terasa gerah.] }
+          description: Kebutuhan Your day (FR-172).
+          items: { type: string, enum: [hot, shape, move, soft, wind, layer] }
+          examples: [[hot, move]]
+        tagline: { type: string, examples: [Kenyamanan Maksimal.] }
         sub: { type: string, examples: ['Performa, iklim, stretch'] }
         description: { type: string }
         chips:
@@ -1489,9 +1514,66 @@ components:
           examples: [[Bernapas, Cepat kering, Lembut seperti udara, Pemulihan elastis]]
         fits:
           type: array
+          description: Potongan untuk tombol beli dan size chart.
           items: { type: string }
           examples: [[Regular, Fitted, Polo]]
-        technology_label: { type: string, examples: [Air feel technology] }
+        technology_label: { type: string, description: 'Teknologi dari The Lab toko (FR-167).', examples: [Air Feel Technology] }
+        partner: { type: string, description: 'Kosong bila tidak ada.', examples: [creora] }
+        badge: { type: string, description: 'Per bahasa, kosong bila tidak ada.', examples: [Auto Sejuk] }
+        logo_suffix: { type: string, description: 'Teks setelah logo (FR-171), kosong bila tidak ada.', examples: [COTTON] }
+        color_light: { type: string, pattern: '^#[0-9a-f]{6}$', description: 'Warna tech di tema terang (FR-170).', examples: ['#29687a'] }
+        color_dark: { type: string, pattern: '^#[0-9a-f]{6}$', description: 'Warna tech di tema gelap.', examples: ['#7cbccc'] }
+        status:
+          type: string
+          enum: [ok, usulan, draft]
+          description: 'usulan hanya menampilkan logo dan satu kalimat (FR-173). draft tidak pernah ada di /api/techs.'
+        material: { type: string, examples: [Cotton & Polyester Special Blend] }
+        weight: { type: string, examples: [170-180 GSM] }
+        cuts:
+          type: array
+          description: Potongan seperti tertulis di The Lab toko, untuk spesifikasi.
+          items: { type: string }
+          examples: [[Regular, Polo Pique]]
+        metrics:
+          type: array
+          description: 'Angka perbandingan, tampil sebagai "Hingga <value>" dan selalu dengan metric_comparator (FR-168).'
+          items:
+            type: object
+            required: [value, label, note]
+            properties:
+              value: { type: string, examples: [1.6x] }
+              label: { type: string, description: 'Label bahasa Inggris dari toko.', examples: [Smoother surface feel] }
+              note: { type: string, description: 'Keterangan bahasa Indonesia dari toko.', examples: [Lebih halus pada permukaan] }
+        metric_comparator: { type: string, description: 'Kosong hanya bila metrics kosong.', examples: [Cotton Combed] }
+        scores:
+          type: array
+          description: Skor skala 5 terhadap score_comparator (FR-169).
+          items:
+            type: object
+            required: [name, base, tech]
+            properties:
+              name: { type: string, examples: [Anti Kusut] }
+              base: { type: integer, minimum: 1, maximum: 5, description: Nilai pembanding. }
+              tech: { type: integer, minimum: 1, maximum: 5, description: Nilai tech ini. }
+        score_comparator: { type: string, description: 'Kosong hanya bila scores kosong.', examples: [Cotton Combed] }
+        structure:
+          type: array
+          description: Struktur kain, berurutan.
+          items:
+            type: object
+            required: [layer, note]
+            properties:
+              layer: { type: string, examples: [Polyester] }
+              note: { type: string }
+        features:
+          type: array
+          description: Keunggulan per bahasa. note boleh kosong.
+          items:
+            type: object
+            required: [name, note]
+            properties:
+              name: { type: string, examples: [Feather Light] }
+              note: { type: string }
         on_rack: { type: boolean }
         visible:
           type: boolean

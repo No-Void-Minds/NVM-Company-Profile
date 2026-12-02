@@ -136,18 +136,19 @@ test.describe('AC-19 dua bahasa', () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/teknologi#lab-formlock')
     await settled(page)
-    await expect(page.getByText('Untuk potongan yang menolak melorot.')).toBeVisible()
+    // The tagline is the store text in both languages (FR-167), the comparator sentence is not
+    await expect(page.getByText('Dibandingkan dengan Common polycotton.')).toBeVisible()
     await page.getByRole('link', { name: /Read this page in English/ }).click()
     await expect(page).toHaveURL(/\/en\/teknologi#lab-formlock$/)
     await settled(page)
     await expect(
       page.getByRole('heading', { level: 2, name: 'FORMLOCK', exact: true }),
     ).toBeVisible()
-    await expect(page.getByText('For cuts that refuse to sag.')).toBeVisible()
+    await expect(page.getByText('Compared with Common polycotton.')).toBeVisible()
     await page.getByRole('link', { name: /Bahasa Indonesia/ }).click()
     await expect(page).toHaveURL(/\/teknologi#lab-formlock$/)
     await expect(page).not.toHaveURL(/\/en\//)
-    await expect(page.getByText('Untuk potongan yang menolak melorot.')).toBeVisible()
+    await expect(page.getByText('Dibandingkan dengan Common polycotton.')).toBeVisible()
   })
 
   test('FR-111 query ikut terbawa', async ({ page }) => {
@@ -251,18 +252,39 @@ test.describe('AC-22 swatch', () => {
     await page.goto('/produk')
     await settled(page)
     const link = page.locator('article[data-swatch-host]').first()
-    // A canvas this large starts on the GPU, and the first readback moves it to CPU drawing with
-    // slightly different antialiasing. So read once, play once, and take the rest frame after.
-    await link.evaluate(canvasImage, 'canvas')
+    const pixels = () =>
+      link.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+        // Read through a fresh copy, so the page canvas is never read back itself
+        const copy = document.createElement('canvas')
+        copy.width = canvas.width
+        copy.height = canvas.height
+        const ctx = copy.getContext('2d', { willReadFrequently: true })!
+        ctx.drawImage(canvas, 0, 0)
+        const { data } = ctx.getImageData(0, 0, copy.width, copy.height)
+        return Array.from(data)
+      })
+    // Share of pixels that changed visibly. Chrome antialiases the same drawing slightly
+    // differently between GPU and CPU canvases and over repeated draws, so exact equality of
+    // two rest frames is not something the page can promise.
+    const changed = (a: number[], b: number[]) => {
+      let count = 0
+      for (let i = 0; i < a.length; i += 4) {
+        const delta = Math.max(...[0, 1, 2].map((c) => Math.abs(a[i + c] - b[i + c])))
+        if (delta > 96) count++
+      }
+      return count / (a.length / 4)
+    }
     await link.hover()
     await page.waitForTimeout(1700)
     await page.mouse.move(0, 0)
-    const rest = await link.evaluate(canvasImage, 'canvas')
+    const rest = await pixels()
     await link.hover()
     await page.waitForTimeout(500)
-    expect(await link.evaluate(canvasImage, 'canvas')).not.toBe(rest)
+    const mid = changed(await pixels(), rest)
     await page.waitForTimeout(1200)
-    expect(await link.evaluate(canvasImage, 'canvas')).toBe(rest)
+    const end = changed(await pixels(), rest)
+    expect(mid, 'di tengah peragaan').toBeGreaterThan(0.05)
+    expect(end, 'kembali diam').toBeLessThan(0.01)
   })
 
   // The ANTSHELL shell is striped fabric, not a blank box over the knit

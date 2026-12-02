@@ -7,6 +7,7 @@ package sqlc
 
 import (
 	"context"
+	"encoding/json"
 )
 
 const getSetting = `-- name: GetSetting :one
@@ -36,9 +37,9 @@ RETURNING key, value, updated_at, updated_by
 `
 
 type SaveSettingParams struct {
-	Key       string  `json:"key"`
-	Value     []byte  `json:"value"`
-	UpdatedBy *string `json:"updated_by"`
+	Key       string          `json:"key"`
+	Value     json.RawMessage `json:"value"`
+	UpdatedBy *string         `json:"updated_by"`
 }
 
 // Upsert, so a deleted row is recreated instead of the change being lost.

@@ -1,6 +1,7 @@
 package db
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"regexp"
@@ -62,15 +63,14 @@ func TestMigration0004(t *testing.T) {
 	}
 }
 
-// Same promise as 0002: the migration holds exactly what the seed JSON says.
+// Same promise as 0002: the migration holds exactly what the seed JSON says. Tagline and
+// description were replaced by 0008 (TestMigration0008MatchesSeed), sub and chips are still 0003's.
 func TestMigration0003MatchesSeed(t *testing.T) {
 	up := readFile(t, "../../migrations/0003_i18n.up.sql")
 	var rows []struct {
-		Key         string   `json:"key"`
-		Tagline     string   `json:"tagline"`
-		Sub         string   `json:"sub"`
-		Description string   `json:"description"`
-		Chips       []string `json:"chips"`
+		Key   string   `json:"key"`
+		Sub   string   `json:"sub"`
+		Chips []string `json:"chips"`
 	}
 	if err := json.Unmarshal([]byte(readFile(t, "seed/techs_id.json")), &rows); err != nil {
 		t.Fatal(err)
@@ -84,11 +84,11 @@ func TestMigration0003MatchesSeed(t *testing.T) {
 		for i, c := range r.Chips {
 			chips[i] = quote(c)
 		}
-		line := "(" + strings.Join([]string{
-			quote(r.Key), quote(r.Tagline), quote(r.Sub), quote(r.Description),
-			"ARRAY[" + strings.Join(chips, ", ") + "]::text[]",
-		}, ", ") + ")"
-		if !strings.Contains(up, line) {
+		start := "(" + quote(r.Key) + ", "
+		end := ", " + quote(r.Sub) + ", "
+		chipList := ", ARRAY[" + strings.Join(chips, ", ") + "]::text[])"
+		line := regexp.MustCompile(`(?m)^.*` + regexp.QuoteMeta(start) + `.*$`).FindString(up)
+		if line == "" || !strings.Contains(line, end) || !strings.HasSuffix(strings.TrimRight(line, ","), chipList) {
 			t.Errorf("0003 tidak sama dengan seed untuk %s", r.Key)
 		}
 	}
@@ -155,8 +155,8 @@ func TestMigration0005(t *testing.T) {
 func TestHiddenTechsLeftOutOfPublicQueries(t *testing.T) {
 	queries := readFile(t, "queries/content.sql")
 	for _, want := range []string{
-		"WHERE (t.visible OR @include_hidden::boolean)",
-		"WHERE visible AND (sqlc.narg('gender')::text IS NULL",
+		"WHERE ((t.visible AND t.status <> 'draft') OR @include_hidden::boolean)",
+		"WHERE visible AND status <> 'draft' AND (sqlc.narg('gender')::text IS NULL",
 	} {
 		if !strings.Contains(queries, want) {
 			t.Errorf("content.sql tidak memuat %q", want)
@@ -235,5 +235,74 @@ func TestMigration0007(t *testing.T) {
 	if got := statements.FindAllString(down, -1); len(got) != 1 ||
 		got[0] != "UPDATE techs SET genders = '{men}' WHERE key IN ('therco', 'flexe') AND genders = '{women}';" {
 		t.Errorf("0007 down: %q", got)
+	}
+}
+
+// 0008 (SRS 15.11, AC-37) fills the store Lab data exactly as the seed JSON says and never
+// touches on_rack, visible, genders, fits, or the buy links. Down drops every column it added.
+func TestMigration0008MatchesSeed(t *testing.T) {
+	up := readFile(t, "../../migrations/0008_lab_data.up.sql")
+	down := readFile(t, "../../migrations/0008_lab_data.down.sql")
+	quote := func(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
+	compact := func(raw json.RawMessage) string {
+		var b bytes.Buffer
+		if err := json.Compact(&b, raw); err != nil {
+			t.Fatal(err)
+		}
+		return quote(b.String()) + "::jsonb"
+	}
+	type row struct {
+		Key              string          `json:"key"`
+		Tagline          string          `json:"tagline"`
+		Description      string          `json:"description"`
+		Badge            string          `json:"badge"`
+		Features         json.RawMessage `json:"features"`
+		Technology       string          `json:"technology_label"`
+		Partner          string          `json:"partner"`
+		ColorLight       string          `json:"color_light"`
+		ColorDark        string          `json:"color_dark"`
+		Status           string          `json:"status"`
+		Metrics          json.RawMessage `json:"metrics"`
+		MetricComparator string          `json:"metric_comparator"`
+		Scores           json.RawMessage `json:"scores"`
+		ScoreComparator  string          `json:"score_comparator"`
+		Structure        json.RawMessage `json:"structure"`
+	}
+	for file, lang := range map[string]string{"seed/techs.json": "'en'", "seed/techs_id.json": "'id'"} {
+		var rows []row
+		if err := json.Unmarshal([]byte(readFile(t, file)), &rows); err != nil {
+			t.Fatal(err)
+		}
+		if len(rows) != 11 {
+			t.Fatalf("%s harus 11 tech, ada %d", file, len(rows))
+		}
+		for _, r := range rows {
+			text := "(" + strings.Join([]string{quote(r.Key), lang, quote(r.Tagline), quote(r.Description), quote(r.Badge), compact(r.Features)}, ", ") + ")"
+			if !strings.Contains(up, text) {
+				t.Errorf("0008 teks %s %s tidak sama dengan %s", r.Key, lang, file)
+			}
+			if lang == "'id'" {
+				continue
+			}
+			for _, want := range []string{
+				"(" + quote(r.Key) + ", " + quote(r.Technology) + ", " + quote(r.Partner) + ", ",
+				quote(r.ColorLight) + ", " + quote(r.ColorDark) + ", " + quote(r.Status) + ", ",
+				compact(r.Metrics) + ", " + quote(r.MetricComparator) + ", " + compact(r.Scores) + ", " + quote(r.ScoreComparator) + ", " + compact(r.Structure),
+			} {
+				if !strings.Contains(up, want) {
+					t.Errorf("0008 %s tidak memuat %s", r.Key, want)
+				}
+			}
+		}
+	}
+	for _, column := range []string{"on_rack", "visible", "genders", "fits", "tech_links"} {
+		if strings.Contains(up, column+" =") || strings.Contains(up, "UPDATE "+column) {
+			t.Errorf("0008 up tidak boleh mengubah %s", column)
+		}
+	}
+	for _, column := range []string{"partner", "logo_suffix", "color_light", "color_dark", "status", "material", "weight", "cuts", "metrics", "metric_comparator", "scores", "score_comparator", "structure", "badge", "features"} {
+		if !strings.Contains(down, "DROP COLUMN "+column) {
+			t.Errorf("0008 down tidak menghapus %s", column)
+		}
 	}
 }

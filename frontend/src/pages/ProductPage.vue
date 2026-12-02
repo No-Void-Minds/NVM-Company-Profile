@@ -10,6 +10,7 @@ import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
 import SwatchView from '@/components/SwatchView.vue'
+import TechFigures from '@/components/TechFigures.vue'
 import TechMark from '@/components/TechMark.vue'
 import { SHOPEE_URL, techLink } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
@@ -93,58 +94,69 @@ const stop = watch(loaded, async (ready) => {
               <span class="block h-[48px] border border-line">
                 <SwatchView :tech="tech" />
               </span>
+              <p v-if="tech.badge && tech.status !== 'usulan'" class="spec-label mt-1">
+                {{ tech.badge }}
+              </p>
               <div class="mt-1 flex flex-wrap items-center justify-between gap-x-2">
                 <h3 :id="`produk-${tech.key}-name`" class="text-h3">
                   <RouterLink :to="`${to('/teknologi')}#lab-${tech.key}`" class="text-link">
-                    <TechMark :tech-key="tech.key" :name="tech.name" />
+                    <TechMark :tech="tech" />
                   </RouterLink>
                 </h3>
-                <span class="spec-label">{{ genderLabels(tech.genders) }}</span>
+                <span class="spec-label" data-gender>{{ genderLabels(tech.genders) }}</span>
               </div>
-              <p class="text-muted">{{ tech.tagline }}</p>
+              <!-- A proposed system shows only its mark and one sentence (FR-173) -->
+              <p v-if="tech.status === 'usulan'" class="mt-1 text-muted">
+                {{ t.tech.proposal }}
+              </p>
+              <template v-else>
+                <p v-if="tech.tagline" class="text-muted">{{ tech.tagline }}</p>
+                <!-- The card summary keeps the top figure only (FR-174) -->
+                <TechFigures :tech="tech" :limit="1" class="mt-2" />
 
-              <template v-if="tech.fits.length > 0">
-                <p class="spec-label mt-1">{{ t.product.cuts }}</p>
-                <ul class="mt-1 border-t border-line">
-                  <li
-                    v-for="fit in tech.fits"
-                    :key="fit"
-                    class="flex flex-wrap items-center justify-between gap-2 border-b border-line py-1"
-                  >
-                    <span>{{ fit }}</span>
-                    <ExternalLink
-                      v-if="techLink(tech, fit)"
-                      :href="techLink(tech, fit)!.url"
-                      :label="
-                        t.product.buyLabel(
-                          t.buy[techLink(tech, fit)!.channel],
-                          `${fit} ${tech.name}`,
-                        )
-                      "
-                      class="btn btn-secondary"
+                <template v-if="tech.fits.length > 0">
+                  <p class="spec-label mt-1">{{ t.product.cuts }}</p>
+                  <ul class="mt-1 border-t border-line">
+                    <li
+                      v-for="fit in tech.fits"
+                      :key="fit"
+                      class="flex flex-wrap items-center justify-between gap-2 border-b border-line py-1"
                     >
-                      {{ t.buy[techLink(tech, fit)!.channel] }}
-                    </ExternalLink>
-                    <!-- A cut without a link stays listed, so no cut disappears from view -->
-                    <span v-else class="text-muted">{{ t.product.noLink }}</span>
-                  </li>
-                </ul>
-              </template>
-              <div
-                v-else
-                class="mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-1"
-              >
-                <span class="text-muted">{{ t.product.noCut }}</span>
-                <ExternalLink
-                  v-if="techLink(tech, null)"
-                  :href="techLink(tech, null)!.url"
-                  :label="t.product.buyLabel(t.buy[techLink(tech, null)!.channel], tech.name)"
-                  class="btn btn-secondary"
+                      <span>{{ fit }}</span>
+                      <ExternalLink
+                        v-if="techLink(tech, fit)"
+                        :href="techLink(tech, fit)!.url"
+                        :label="
+                          t.product.buyLabel(
+                            t.buy[techLink(tech, fit)!.channel],
+                            `${fit} ${tech.name}`,
+                          )
+                        "
+                        class="btn btn-secondary"
+                      >
+                        {{ t.buy[techLink(tech, fit)!.channel] }}
+                      </ExternalLink>
+                      <!-- A cut without a link stays listed, so no cut disappears from view -->
+                      <span v-else class="text-muted">{{ t.product.noLink }}</span>
+                    </li>
+                  </ul>
+                </template>
+                <div
+                  v-else
+                  class="mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-1"
                 >
-                  {{ t.buy[techLink(tech, null)!.channel] }}
-                </ExternalLink>
-                <span v-else class="text-muted">{{ t.product.noLink }}</span>
-              </div>
+                  <span class="text-muted">{{ t.product.noCut }}</span>
+                  <ExternalLink
+                    v-if="techLink(tech, null)"
+                    :href="techLink(tech, null)!.url"
+                    :label="t.product.buyLabel(t.buy[techLink(tech, null)!.channel], tech.name)"
+                    class="btn btn-secondary"
+                  >
+                    {{ t.buy[techLink(tech, null)!.channel] }}
+                  </ExternalLink>
+                  <span v-else class="text-muted">{{ t.product.noLink }}</span>
+                </div>
+              </template>
             </article>
           </li>
         </ul>
@@ -183,7 +195,7 @@ const stop = watch(loaded, async (ready) => {
             >
               <div>
                 <h3 :id="`produk-${collab.key}-name`">{{ collab.name }}</h3>
-                <span class="spec-label">{{ genderLabels(collab.genders) }}</span>
+                <span class="spec-label" data-gender>{{ genderLabels(collab.genders) }}</span>
               </div>
               <span v-if="!collab.available" class="spec-label">{{ t.product.comingSoon }}</span>
               <ExternalLink

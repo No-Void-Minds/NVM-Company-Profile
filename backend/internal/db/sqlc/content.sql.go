@@ -7,6 +7,7 @@ package sqlc
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -208,7 +209,7 @@ func (q *Queries) GetGalleryItem(ctx context.Context, id uuid.UUID) (GalleryItem
 
 const getLabStats = `-- name: GetLabStats :one
 SELECT count(*) AS systems, count(*) FILTER (WHERE on_rack) AS on_rack FROM techs
-WHERE visible AND ($1::text IS NULL OR $1::text = ANY (genders))
+WHERE visible AND status <> 'draft' AND ($1::text IS NULL OR $1::text = ANY (genders))
 `
 
 type GetLabStatsRow struct {
@@ -242,7 +243,7 @@ func (q *Queries) GetSizeChart(ctx context.Context, key string) (SizeChart, erro
 }
 
 const getTech = `-- name: GetTech :one
-SELECT key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, sort, visible, genders FROM techs WHERE key = $1
+SELECT key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, sort, visible, genders, partner, logo_suffix, color_light, color_dark, status, material, weight, cuts, metrics, metric_comparator, scores, score_comparator, structure FROM techs WHERE key = $1
 `
 
 func (q *Queries) GetTech(ctx context.Context, key string) (Tech, error) {
@@ -264,6 +265,19 @@ func (q *Queries) GetTech(ctx context.Context, key string) (Tech, error) {
 		&i.Sort,
 		&i.Visible,
 		&i.Genders,
+		&i.Partner,
+		&i.LogoSuffix,
+		&i.ColorLight,
+		&i.ColorDark,
+		&i.Status,
+		&i.Material,
+		&i.Weight,
+		&i.Cuts,
+		&i.Metrics,
+		&i.MetricComparator,
+		&i.Scores,
+		&i.ScoreComparator,
+		&i.Structure,
 	)
 	return i, err
 }
@@ -516,10 +530,14 @@ SELECT t.key, t.name, t.family, t.generation, t.needs,
        COALESCE(i.sub, t.sub)::text AS sub,
        COALESCE(i.description, t.description)::text AS description,
        COALESCE(i.chips, t.chips)::text[] AS chips,
-       t.fits, t.technology_label, t.on_rack, t.visible, t.sort, t.genders
+       t.fits, t.technology_label, t.on_rack, t.visible, t.sort, t.genders,
+       t.partner, t.logo_suffix, t.color_light, t.color_dark, t.status, t.material, t.weight, t.cuts,
+       t.metrics, t.metric_comparator, t.scores, t.score_comparator, t.structure,
+       COALESCE(i.badge, '')::text AS badge,
+       COALESCE(i.features, '[]')::jsonb AS features
 FROM techs t
 LEFT JOIN tech_i18n i ON i.tech_key = t.key AND i.lang = $1::text
-WHERE (t.visible OR $2::boolean)
+WHERE ((t.visible AND t.status <> 'draft') OR $2::boolean)
   AND ($3::text IS NULL OR $3::text = ANY (t.genders))
 ORDER BY t.sort
 `
@@ -531,24 +549,40 @@ type ListTechsByLangParams struct {
 }
 
 type ListTechsByLangRow struct {
-	Key             string   `json:"key"`
-	Name            string   `json:"name"`
-	Family          string   `json:"family"`
-	Generation      int32    `json:"generation"`
-	Needs           []string `json:"needs"`
-	Tagline         string   `json:"tagline"`
-	Sub             string   `json:"sub"`
-	Description     string   `json:"description"`
-	Chips           []string `json:"chips"`
-	Fits            []string `json:"fits"`
-	TechnologyLabel string   `json:"technology_label"`
-	OnRack          bool     `json:"on_rack"`
-	Visible         bool     `json:"visible"`
-	Sort            int32    `json:"sort"`
-	Genders         []string `json:"genders"`
+	Key              string          `json:"key"`
+	Name             string          `json:"name"`
+	Family           string          `json:"family"`
+	Generation       int32           `json:"generation"`
+	Needs            []string        `json:"needs"`
+	Tagline          string          `json:"tagline"`
+	Sub              string          `json:"sub"`
+	Description      string          `json:"description"`
+	Chips            []string        `json:"chips"`
+	Fits             []string        `json:"fits"`
+	TechnologyLabel  string          `json:"technology_label"`
+	OnRack           bool            `json:"on_rack"`
+	Visible          bool            `json:"visible"`
+	Sort             int32           `json:"sort"`
+	Genders          []string        `json:"genders"`
+	Partner          string          `json:"partner"`
+	LogoSuffix       string          `json:"logo_suffix"`
+	ColorLight       string          `json:"color_light"`
+	ColorDark        string          `json:"color_dark"`
+	Status           string          `json:"status"`
+	Material         string          `json:"material"`
+	Weight           string          `json:"weight"`
+	Cuts             []string        `json:"cuts"`
+	Metrics          json.RawMessage `json:"metrics"`
+	MetricComparator string          `json:"metric_comparator"`
+	Scores           json.RawMessage `json:"scores"`
+	ScoreComparator  string          `json:"score_comparator"`
+	Structure        json.RawMessage `json:"structure"`
+	Badge            string          `json:"badge"`
+	Features         json.RawMessage `json:"features"`
 }
 
 // Falls back to the techs columns, so a tech without a translation still shows (FR-113).
+// A draft tech never reaches the public site (FR-173)
 func (q *Queries) ListTechsByLang(ctx context.Context, arg ListTechsByLangParams) ([]ListTechsByLangRow, error) {
 	rows, err := q.db.Query(ctx, listTechsByLang, arg.Lang, arg.IncludeHidden, arg.Gender)
 	if err != nil {
@@ -574,6 +608,21 @@ func (q *Queries) ListTechsByLang(ctx context.Context, arg ListTechsByLangParams
 			&i.Visible,
 			&i.Sort,
 			&i.Genders,
+			&i.Partner,
+			&i.LogoSuffix,
+			&i.ColorLight,
+			&i.ColorDark,
+			&i.Status,
+			&i.Material,
+			&i.Weight,
+			&i.Cuts,
+			&i.Metrics,
+			&i.MetricComparator,
+			&i.Scores,
+			&i.ScoreComparator,
+			&i.Structure,
+			&i.Badge,
+			&i.Features,
 		); err != nil {
 			return nil, err
 		}
@@ -721,7 +770,7 @@ SET on_rack = COALESCE($1::boolean, on_rack),
     visible = COALESCE($2::boolean, visible),
     genders = COALESCE($3::text[], genders)
 WHERE key = $4
-RETURNING key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, sort, visible, genders
+RETURNING key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, sort, visible, genders, partner, logo_suffix, color_light, color_dark, status, material, weight, cuts, metrics, metric_comparator, scores, score_comparator, structure
 `
 
 type UpdateTechParams struct {
@@ -755,6 +804,19 @@ func (q *Queries) UpdateTech(ctx context.Context, arg UpdateTechParams) (Tech, e
 		&i.Sort,
 		&i.Visible,
 		&i.Genders,
+		&i.Partner,
+		&i.LogoSuffix,
+		&i.ColorLight,
+		&i.ColorDark,
+		&i.Status,
+		&i.Material,
+		&i.Weight,
+		&i.Cuts,
+		&i.Metrics,
+		&i.MetricComparator,
+		&i.Scores,
+		&i.ScoreComparator,
+		&i.Structure,
 	)
 	return i, err
 }

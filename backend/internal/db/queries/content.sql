@@ -5,10 +5,15 @@ SELECT t.key, t.name, t.family, t.generation, t.needs,
        COALESCE(i.sub, t.sub)::text AS sub,
        COALESCE(i.description, t.description)::text AS description,
        COALESCE(i.chips, t.chips)::text[] AS chips,
-       t.fits, t.technology_label, t.on_rack, t.visible, t.sort, t.genders
+       t.fits, t.technology_label, t.on_rack, t.visible, t.sort, t.genders,
+       t.partner, t.logo_suffix, t.color_light, t.color_dark, t.status, t.material, t.weight, t.cuts,
+       t.metrics, t.metric_comparator, t.scores, t.score_comparator, t.structure,
+       COALESCE(i.badge, '')::text AS badge,
+       COALESCE(i.features, '[]')::jsonb AS features
 FROM techs t
 LEFT JOIN tech_i18n i ON i.tech_key = t.key AND i.lang = @lang::text
-WHERE (t.visible OR @include_hidden::boolean)
+-- A draft tech never reaches the public site (FR-173)
+WHERE ((t.visible AND t.status <> 'draft') OR @include_hidden::boolean)
   AND (sqlc.narg('gender')::text IS NULL OR sqlc.narg('gender')::text = ANY (t.genders))
 ORDER BY t.sort;
 
@@ -49,7 +54,7 @@ RETURNING *;
 
 -- name: GetLabStats :one
 SELECT count(*) AS systems, count(*) FILTER (WHERE on_rack) AS on_rack FROM techs
-WHERE visible AND (sqlc.narg('gender')::text IS NULL OR sqlc.narg('gender')::text = ANY (genders));
+WHERE visible AND status <> 'draft' AND (sqlc.narg('gender')::text IS NULL OR sqlc.narg('gender')::text = ANY (genders));
 
 -- name: ListSizeCharts :many
 SELECT * FROM size_charts ORDER BY key;

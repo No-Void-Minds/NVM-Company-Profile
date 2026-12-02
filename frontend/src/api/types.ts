@@ -18,9 +18,38 @@ export interface Tech {
   visible: boolean
   sort: number
   genders: Gender[]
+  // The Lab data from the store (FR-167). Empty strings and lists mean the store has none.
+  partner: string
+  badge: string
+  logo_suffix: string
+  color_light: string
+  color_dark: string
+  status: 'ok' | 'usulan' | 'draft'
+  material: string
+  weight: string
+  // Cuts as the store lists them, for the spec. fits drives the buy links and size charts.
+  cuts: string[]
+  metrics: TechMetric[]
+  metric_comparator: string
+  scores: TechScore[]
+  score_comparator: string
+  structure: { layer: string; note: string }[]
+  features: { name: string; note: string }[]
   // Buy links in fit order. fit null is the one link of a tech without fits. The public API sends
   // one per fit chosen by the buy switch, the admin API every stored link of both channels.
   links: TechLink[]
+}
+
+export interface TechMetric {
+  value: string
+  label: string
+  note: string
+}
+
+export interface TechScore {
+  name: string
+  base: number
+  tech: number
 }
 
 export interface TechLink {

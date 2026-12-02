@@ -28,5 +28,10 @@ sql:
             go_type:
               type: time.Time
               pointer: true
+          # jsonb goes out as JSON, not as base64 bytes
+          - db_type: jsonb
+            go_type:
+              import: encoding/json
+              type: RawMessage
           - db_type: date
             go_type: time.Time

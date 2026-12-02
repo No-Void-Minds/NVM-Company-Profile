@@ -130,9 +130,9 @@ test.describe('FR-134 MELTWRAP tersembunyi', () => {
     await expect(page.getByText('MELTWRAP')).toHaveCount(0)
     await expect(page.locator('.index-row')).toHaveCount(10)
     await expect(page.locator('.index-row').last()).toContainText('10')
-    // Your day filter: soft counted MELTWRAP before, now AEZY COTTON and PUFFMAX only
-    await page.getByRole('button', { name: 'Ingin yang lembut' }).click()
-    await expect(page.getByText('02 cocok')).toBeVisible()
+    // Your day filter: hidden MELTWRAP is not counted, soft is AEZY COTTON, FORMLOCK 2, PUFFMAX, THERCO
+    await page.getByRole('button', { name: 'Mau yang lembut' }).click()
+    await expect(page.getByText('04 cocok')).toBeVisible()
 
     // MELTWRAP is a women tech, hidden from the Women list as well
     await page.goto('/size?g=women')
