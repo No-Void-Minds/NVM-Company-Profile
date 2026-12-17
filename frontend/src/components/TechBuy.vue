@@ -75,7 +75,7 @@ function onKey(event: KeyboardEvent, index: number) {
           ? t.product.buyLabel(t.product.buyCut[link.channel](current), tech.name)
           : t.product.buyLabel(t.buy[link.channel], tech.name)
       "
-      class="btn btn-primary mt-2 w-full md:w-auto"
+      class="btn btn-solid mt-2 w-full md:w-auto"
       data-buy
     >
       {{ current ? t.product.buyCut[link.channel](current) : t.buy[link.channel] }}

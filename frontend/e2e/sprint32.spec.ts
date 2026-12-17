@@ -68,17 +68,15 @@ test.describe('cara beli satu tombol', () => {
   })
 
   for (const theme of THEMES) {
-    test(`${theme}: tombol beli memakai gaya utama signal, collab sama tapi lebih kecil`, async ({
-      page,
-    }) => {
+    test(`${theme}: tombol beli solid netral, collab sama tapi lebih kecil`, async ({ page }) => {
       await collabsWithLinks(page)
       await useTheme(page, theme)
       await page.setViewportSize({ width: 375, height: 812 })
       await page.goto('/produk')
       await settled(page)
-      const signal = await page.evaluate(() => {
+      const solid = await page.evaluate(() => {
         const probe = document.createElement('span')
-        probe.style.color = 'var(--signal)'
+        probe.style.color = 'var(--fg)'
         document.body.append(probe)
         const color = getComputedStyle(probe).color
         probe.remove()
@@ -86,7 +84,7 @@ test.describe('cara beli satu tombol', () => {
       })
       const card = page.getByRole('article', { name: 'AEZY', exact: true })
       const buy = card.locator('[data-buy]')
-      await expect(buy).toHaveCSS('background-color', signal)
+      await expect(buy).toHaveCSS('background-color', solid)
       // Below 768 px the button spans the card, inside its 16 px padding
       const [buyBox, cardBox] = [await buy.boundingBox(), await card.boundingBox()]
       expect(buyBox!.width).toBeGreaterThanOrEqual(cardBox!.width - 2 * 16 - 2)
@@ -99,7 +97,7 @@ test.describe('cara beli satu tombol', () => {
       const collab = page
         .getByRole('article', { name: 'Marvel' })
         .getByRole('link', { name: /^Beli di Shopee, Marvel/ })
-      await expect(collab).toHaveCSS('background-color', signal)
+      await expect(collab).toHaveCSS('background-color', solid)
       const collabBox = (await collab.boundingBox())!
       expect(collabBox.height).toBeLessThan(buyBox!.height)
       expect(collabBox.height).toBeGreaterThanOrEqual(44)

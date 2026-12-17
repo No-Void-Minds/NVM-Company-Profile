@@ -237,7 +237,7 @@ const stop = watch(loaded, async (ready) => {
                 v-else-if="collab.url && collab.channel"
                 :href="collab.url"
                 :label="t.product.buyLabel(t.buy[collab.channel], collab.name)"
-                class="btn btn-primary btn-compact"
+                class="btn btn-solid btn-compact"
               >
                 {{ t.buy[collab.channel] }}
               </ExternalLink>

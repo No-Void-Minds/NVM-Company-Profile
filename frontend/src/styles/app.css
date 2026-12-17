@@ -102,7 +102,20 @@
     background: var(--fg);
   }
 
-  /* A smaller buy button for collab rows, same look as the main one */
+  /* Buy buttons on Produk: solid in the theme text color, so signal stays for the main CTAs.
+     fg on bg is about 17:1 in both themes, and the dimmer state stays above 10:1. */
+  .btn-solid {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .btn-solid:active {
+    border-color: color-mix(in srgb, var(--fg) 82%, var(--bg));
+    background: color-mix(in srgb, var(--fg) 82%, var(--bg));
+  }
+
+  /* A smaller buy button for collab rows, same look as the card one */
   .btn-compact {
     min-height: 44px;
     padding: 8px 16px;
@@ -129,6 +142,11 @@
   }
 
   @media (hover: hover) {
+    .btn-solid:hover {
+      border-color: color-mix(in srgb, var(--fg) 82%, var(--bg));
+      background: color-mix(in srgb, var(--fg) 82%, var(--bg));
+    }
+
     .btn-primary:not(:disabled):hover {
       background: var(--fg);
     }
