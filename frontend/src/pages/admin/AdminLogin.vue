@@ -56,7 +56,7 @@ async function submit() {
         />
       </FormField>
       <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-      <button type="submit" class="btn btn-primary" :disabled="submitting">
+      <button type="submit" class="btn btn-solid" :disabled="submitting">
         {{ submitting ? 'Memeriksa' : 'Masuk ke panel admin' }}
       </button>
     </form>

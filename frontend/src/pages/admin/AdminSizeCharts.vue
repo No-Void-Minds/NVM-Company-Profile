@@ -173,7 +173,7 @@ async function save() {
 
     <p v-if="formError" role="alert" class="field-error">{{ formError }}</p>
     <div class="flex flex-wrap gap-2">
-      <button type="submit" class="btn btn-primary" :disabled="saving">
+      <button type="submit" class="btn btn-solid" :disabled="saving">
         {{ saving ? 'Menyimpan' : 'Simpan size chart' }}
       </button>
       <button v-if="editing" type="button" class="btn btn-secondary" @click="resetForm">
@@ -212,6 +212,7 @@ async function save() {
     title="Hapus size chart ini?"
     :message="`Pengunjung akan melihat pesan belum tersedia untuk ${deleting?.key ?? ''}.`"
     confirm-label="Hapus size chart"
+    danger
     @confirm="confirmDelete"
     @cancel="deleting = null"
   />

@@ -7,6 +7,8 @@ const props = defineProps<{
   title: string
   message: string
   confirmLabel: string
+  // Deleting: outlined instead of solid, so it never reads as the safe default
+  danger?: boolean
 }>()
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
 
@@ -32,7 +34,12 @@ useFocusTrap(panel, toRef(props, 'open'), () => emit('cancel'))
       <p id="confirm-message" class="mt-2 text-muted">{{ message }}</p>
       <div class="mt-3 flex flex-wrap justify-end gap-2">
         <button type="button" class="btn btn-secondary" @click="emit('cancel')">Batal</button>
-        <button type="button" class="btn btn-primary" @click="emit('confirm')">
+        <button
+          type="button"
+          class="btn"
+          :class="danger ? 'btn-danger' : 'btn-solid'"
+          @click="emit('confirm')"
+        >
           {{ confirmLabel }}
         </button>
       </div>

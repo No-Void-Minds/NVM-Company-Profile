@@ -14,7 +14,9 @@ const props = withDefaults(
   { variant: 'primary', to: undefined, href: undefined, type: 'button' },
 )
 
-const classes = computed(() => ['btn', `btn-${props.variant}`])
+// The main variant is the neutral solid button; no button is filled with signal
+const VARIANT_CLASS = { primary: 'btn-solid', secondary: 'btn-secondary', link: 'btn-link' }
+const classes = computed(() => ['btn', VARIANT_CLASS[props.variant]])
 const { t } = useI18n()
 </script>
 

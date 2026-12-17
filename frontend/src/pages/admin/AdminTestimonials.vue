@@ -273,7 +273,7 @@ async function togglePublished(item: AdminTestimonial) {
     </label>
     <p v-if="formError" role="alert" class="field-error">{{ formError }}</p>
     <div class="flex flex-wrap gap-2">
-      <button type="submit" class="btn btn-primary" :disabled="saving">
+      <button type="submit" class="btn btn-solid" :disabled="saving">
         {{ saving ? 'Menyimpan' : editingId ? 'Simpan perubahan testimoni' : 'Unggah testimoni' }}
       </button>
       <button v-if="editingId" type="button" class="btn btn-secondary" @click="resetForm">
@@ -329,6 +329,7 @@ async function togglePublished(item: AdminTestimonial) {
     title="Hapus testimoni ini?"
     message="Tangkapan layar dan transkripnya dihapus permanen."
     confirm-label="Hapus testimoni"
+    danger
     @confirm="confirmDelete"
     @cancel="deleting = null"
   />

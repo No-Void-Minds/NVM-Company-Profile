@@ -243,7 +243,7 @@ async function saveHost() {
           :aria-invalid="f.invalid"
         />
       </FormField>
-      <button type="submit" class="btn btn-primary" :aria-busy="saving">Simpan domain</button>
+      <button type="submit" class="btn btn-solid" :aria-busy="saving">Simpan domain</button>
     </form>
   </section>
 

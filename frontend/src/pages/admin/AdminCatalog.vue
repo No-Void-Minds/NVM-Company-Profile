@@ -327,7 +327,7 @@ async function saveCollabLinks(collab: AdminCollab) {
             <div class="md:col-span-2">
               <button
                 type="submit"
-                class="btn btn-primary"
+                class="btn btn-solid"
                 :aria-busy="saving.has(`tech:${tech.key}`)"
               >
                 Simpan link {{ tech.name }}
@@ -418,7 +418,7 @@ async function saveCollabLinks(collab: AdminCollab) {
           <div class="md:col-span-2">
             <button
               type="submit"
-              class="btn btn-primary"
+              class="btn btn-solid"
               :aria-busy="saving.has(`collab:${collab.key}`)"
             >
               Simpan link {{ collab.name }}

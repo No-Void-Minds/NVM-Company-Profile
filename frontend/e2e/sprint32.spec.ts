@@ -226,6 +226,43 @@ test.describe('cara beli satu tombol', () => {
   })
 })
 
+test.describe('tanpa tombol berwarna signal', () => {
+  for (const theme of THEMES) {
+    test(`${theme}: tombol utama solid netral, tidak ada tombol berisi signal`, async ({
+      page,
+    }) => {
+      await useTheme(page, theme)
+      const tokens = async () =>
+        page.evaluate(() =>
+          ['--fg', '--signal'].map((name) => {
+            const probe = document.createElement('span')
+            probe.style.color = `var(${name})`
+            document.body.append(probe)
+            const color = getComputedStyle(probe).color
+            probe.remove()
+            return color
+          }),
+        )
+      for (const route of PUBLIC_ROUTES) {
+        await page.goto(route)
+        await settled(page)
+        const [fg, signal] = await tokens()
+        const filled = await page
+          .locator('.btn')
+          .evaluateAll(
+            (all, color) =>
+              all.filter((el) => getComputedStyle(el).backgroundColor === color).length,
+            signal,
+          )
+        expect(filled, route).toBe(0)
+        if (route === '/') {
+          await expect(page.locator('main .btn-solid').first()).toHaveCSS('background-color', fg!)
+        }
+      }
+    })
+  }
+})
+
 test.describe('lebar dan Graphic di kanan', () => {
   for (const width of [320, 768, 1280, 1920]) {
     test(`${width}: tanpa scroll horizontal di halaman publik`, async ({ page }) => {

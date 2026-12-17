@@ -227,7 +227,7 @@ async function toggleVisible(item: AdminGalleryItem) {
     </label>
     <p v-if="formError" role="alert" class="field-error">{{ formError }}</p>
     <div class="flex flex-wrap gap-2">
-      <button type="submit" class="btn btn-primary" :disabled="saving">
+      <button type="submit" class="btn btn-solid" :disabled="saving">
         {{ saving ? 'Menyimpan' : editingId ? 'Simpan perubahan foto' : 'Unggah foto' }}
       </button>
       <button v-if="editingId" type="button" class="btn btn-secondary" @click="resetForm">
@@ -285,6 +285,7 @@ async function toggleVisible(item: AdminGalleryItem) {
     title="Hapus foto ini?"
     :message="`Foto dan semua ukurannya dihapus permanen: ${deleting?.alt ?? ''}`"
     confirm-label="Hapus foto"
+    danger
     @confirm="confirmDelete"
     @cancel="deleting = null"
   />

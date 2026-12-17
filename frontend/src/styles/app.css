@@ -92,25 +92,15 @@
     color: var(--muted);
   }
 
-  /* The one signal accent is the main call to action */
-  .btn-primary {
-    background: var(--signal);
-    color: var(--bg);
-  }
-
-  .btn-primary:not(:disabled):active {
-    background: var(--fg);
-  }
-
-  /* Buy buttons on Produk: solid in the theme text color, so signal stays for the main CTAs.
-     fg on bg is about 17:1 in both themes, and the dimmer state stays above 10:1. */
+  /* Every main button, public and admin: solid in the theme text color. Signal stays for focus
+     and status only. fg on bg is about 17:1 in both themes, the dimmer state above 10:1. */
   .btn-solid {
     border-color: var(--fg);
     background: var(--fg);
     color: var(--bg);
   }
 
-  .btn-solid:active {
+  .btn-solid:not(:disabled):active {
     border-color: color-mix(in srgb, var(--fg) 82%, var(--bg));
     background: color-mix(in srgb, var(--fg) 82%, var(--bg));
   }
@@ -119,6 +109,16 @@
   .btn-compact {
     min-height: 44px;
     padding: 8px 16px;
+  }
+
+  /* A destructive confirm: outlined, the clear label carries the meaning, signal only on the edge */
+  .btn-danger {
+    border-color: var(--signal);
+    color: var(--fg);
+  }
+
+  .btn-danger:not(:disabled):active {
+    background: var(--line);
   }
 
   .btn-secondary {
@@ -142,13 +142,13 @@
   }
 
   @media (hover: hover) {
-    .btn-solid:hover {
+    .btn-solid:not(:disabled):hover {
       border-color: color-mix(in srgb, var(--fg) 82%, var(--bg));
       background: color-mix(in srgb, var(--fg) 82%, var(--bg));
     }
 
-    .btn-primary:not(:disabled):hover {
-      background: var(--fg);
+    .btn-danger:not(:disabled):hover {
+      background: var(--raised);
     }
 
     .btn-secondary:not(:disabled):hover {
