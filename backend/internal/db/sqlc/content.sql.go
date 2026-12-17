@@ -243,7 +243,7 @@ func (q *Queries) GetSizeChart(ctx context.Context, key string) (SizeChart, erro
 }
 
 const getTech = `-- name: GetTech :one
-SELECT key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, sort, visible, genders, partner, logo_suffix, color_light, color_dark, status, material, weight, cuts, metrics, metric_comparator, scores, score_comparator, structure FROM techs WHERE key = $1
+SELECT key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, sort, visible, genders, partner, logo_suffix, color_light, color_dark, status, material, weight, cuts, metrics, metric_comparator, scores, score_comparator, structure, summary FROM techs WHERE key = $1
 `
 
 func (q *Queries) GetTech(ctx context.Context, key string) (Tech, error) {
@@ -278,6 +278,7 @@ func (q *Queries) GetTech(ctx context.Context, key string) (Tech, error) {
 		&i.Scores,
 		&i.ScoreComparator,
 		&i.Structure,
+		&i.Summary,
 	)
 	return i, err
 }
@@ -527,6 +528,7 @@ func (q *Queries) ListTechLinks(ctx context.Context) ([]TechLink, error) {
 const listTechsByLang = `-- name: ListTechsByLang :many
 SELECT t.key, t.name, t.family, t.generation, t.needs,
        COALESCE(i.tagline, t.tagline)::text AS tagline,
+       t.summary,
        COALESCE(i.sub, t.sub)::text AS sub,
        COALESCE(i.description, t.description)::text AS description,
        COALESCE(i.chips, t.chips)::text[] AS chips,
@@ -555,6 +557,7 @@ type ListTechsByLangRow struct {
 	Generation       int32           `json:"generation"`
 	Needs            []string        `json:"needs"`
 	Tagline          string          `json:"tagline"`
+	Summary          string          `json:"summary"`
 	Sub              string          `json:"sub"`
 	Description      string          `json:"description"`
 	Chips            []string        `json:"chips"`
@@ -599,6 +602,7 @@ func (q *Queries) ListTechsByLang(ctx context.Context, arg ListTechsByLangParams
 			&i.Generation,
 			&i.Needs,
 			&i.Tagline,
+			&i.Summary,
 			&i.Sub,
 			&i.Description,
 			&i.Chips,
@@ -770,7 +774,7 @@ SET on_rack = COALESCE($1::boolean, on_rack),
     visible = COALESCE($2::boolean, visible),
     genders = COALESCE($3::text[], genders)
 WHERE key = $4
-RETURNING key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, sort, visible, genders, partner, logo_suffix, color_light, color_dark, status, material, weight, cuts, metrics, metric_comparator, scores, score_comparator, structure
+RETURNING key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, sort, visible, genders, partner, logo_suffix, color_light, color_dark, status, material, weight, cuts, metrics, metric_comparator, scores, score_comparator, structure, summary
 `
 
 type UpdateTechParams struct {
@@ -817,6 +821,7 @@ func (q *Queries) UpdateTech(ctx context.Context, arg UpdateTechParams) (Tech, e
 		&i.Scores,
 		&i.ScoreComparator,
 		&i.Structure,
+		&i.Summary,
 	)
 	return i, err
 }

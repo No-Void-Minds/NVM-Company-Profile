@@ -22,6 +22,8 @@ export interface Tech {
   partner: string
   badge: string
   logo_suffix: string
+  // One sentence for the Produk card, the same in both languages
+  summary: string
   color_light: string
   color_dark: string
   status: 'ok' | 'usulan' | 'draft'

@@ -2,6 +2,7 @@
 -- name: ListTechsByLang :many
 SELECT t.key, t.name, t.family, t.generation, t.needs,
        COALESCE(i.tagline, t.tagline)::text AS tagline,
+       t.summary,
        COALESCE(i.sub, t.sub)::text AS sub,
        COALESCE(i.description, t.description)::text AS description,
        COALESCE(i.chips, t.chips)::text[] AS chips,

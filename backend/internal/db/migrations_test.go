@@ -266,6 +266,40 @@ func TestMigration0009(t *testing.T) {
 	}
 }
 
+// 0010 adds the card summary and fills it exactly as the seed says; down only drops the column.
+func TestMigration0010MatchesSeed(t *testing.T) {
+	up := readFile(t, "../../migrations/0010_tech_summary.up.sql")
+	down := readFile(t, "../../migrations/0010_tech_summary.down.sql")
+	var rows []struct {
+		Key     string `json:"key"`
+		Summary string `json:"summary"`
+	}
+	if err := json.Unmarshal([]byte(readFile(t, "seed/techs.json")), &rows); err != nil {
+		t.Fatal(err)
+	}
+	filled := 0
+	for _, r := range rows {
+		pair := "('" + r.Key + "', '" + strings.ReplaceAll(r.Summary, "'", "''") + "')"
+		if r.Summary == "" {
+			if strings.Contains(up, "('"+r.Key+"',") {
+				t.Errorf("0010 tidak boleh mengisi %s", r.Key)
+			}
+			continue
+		}
+		filled++
+		if !strings.Contains(up, pair) {
+			t.Errorf("0010 summary %s tidak sama dengan seed", r.Key)
+		}
+	}
+	if filled != 10 || strings.Count(up, "', '") != filled {
+		t.Errorf("0010 harus mengisi 10 tech dari seed, seed %d", filled)
+	}
+	statements := regexp.MustCompile(`(?m)^[A-Z]+ .*$`)
+	if got := statements.FindAllString(down, -1); len(got) != 1 || got[0] != "ALTER TABLE techs DROP COLUMN summary;" {
+		t.Errorf("0010 down: %q", got)
+	}
+}
+
 // 0008 (SRS 15.11, AC-37) fills the store Lab data exactly as the seed JSON says and never
 // touches on_rack, visible, genders, fits, or the buy links. Down drops every column it added.
 func TestMigration0008MatchesSeed(t *testing.T) {

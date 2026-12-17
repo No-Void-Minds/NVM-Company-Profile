@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { Tech } from '@/api/types'
 import AppButton from '@/components/AppButton.vue'
 import ExternalLink from '@/components/ExternalLink.vue'
-import ScoreDots from '@/components/ScoreDots.vue'
+import ScoreTable from '@/components/ScoreTable.vue'
 import SpecLabel from '@/components/SpecLabel.vue'
 import TechFigures from '@/components/TechFigures.vue'
 import TechMark from '@/components/TechMark.vue'
@@ -65,29 +65,7 @@ const sizeLink = computed(() => ({
 
       <TechFigures :tech="tech" class="mt-3" />
 
-      <div v-if="tech.score_comparator && tech.scores.length > 0" class="mt-3 scroll-x">
-        <table class="score-table w-full">
-          <caption class="spec-label text-left">
-            {{
-              t.tech.scoreCaption(tech.score_comparator)
-            }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ t.tech.scoreAspect }}</th>
-              <th scope="col">{{ tech.score_comparator }}</th>
-              <th scope="col">{{ tech.name }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="score in tech.scores" :key="score.name">
-              <th scope="row">{{ score.name }}</th>
-              <td><ScoreDots :value="score.base" /></td>
-              <td><ScoreDots :value="score.tech" /></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <ScoreTable :tech="tech" class="mt-3" />
 
       <section v-if="tech.features.length > 0" class="mt-3" :aria-label="t.tech.features">
         <p class="spec-label">{{ t.tech.features }}</p>
@@ -152,22 +130,5 @@ const sizeLink = computed(() => ({
   line-height: 1;
   color: transparent;
   -webkit-text-stroke: 1px var(--fg);
-}
-
-.score-table th,
-.score-table td {
-  padding: 8px 8px 8px 0;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  font-weight: 400;
-  white-space: nowrap;
-}
-
-.score-table th[scope='row'] {
-  white-space: normal;
-}
-
-.score-table thead th {
-  font-weight: 500;
 }
 </style>

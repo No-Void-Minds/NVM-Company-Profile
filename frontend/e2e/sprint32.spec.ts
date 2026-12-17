@@ -124,19 +124,45 @@ test.describe('cara beli satu tombol', () => {
     }
   })
 
-  test('kartu: deskripsi dua baris, satu sorotan, tanpa teks potongan kosong', async ({ page }) => {
+  test('kartu: ringkasan utuh, satu sorotan berurutan angka, skor, keunggulan', async ({
+    page,
+  }) => {
     await page.goto('/produk')
     await settled(page)
     for (const card of await page.locator('article.tech-card').all()) {
       const figures = await card.locator('.tech-figures').count()
+      const scores = await card.getByRole('table').count()
       const features = await card.getByRole('list', { name: 'Keunggulan' }).count()
-      expect(figures + features).toBeLessThanOrEqual(1)
+      expect(figures + scores + features).toBeLessThanOrEqual(1)
       if (features) {
         expect(
           await card.getByRole('list', { name: 'Keunggulan' }).locator('li').count(),
         ).toBeLessThanOrEqual(3)
       }
+      // No clipped or ellipsized text anywhere in the card
+      const text = await card.innerText()
+      expect(text).not.toMatch(/(\.\.\.|\u2026)\s*$/m)
+      const clipped = await card.locator('*').evaluateAll(
+        (all) =>
+          all.filter((el) => {
+            const style = getComputedStyle(el)
+            return style.textOverflow === 'ellipsis' || style.webkitLineClamp !== 'none'
+          }).length,
+      )
+      expect(clipped).toBe(0)
     }
+    const aezy = page.getByRole('article', { name: 'AEZY', exact: true })
+    await expect(aezy).toContainText(
+      'Ringan, lembut, lentur, dan adem untuk aktivitas sehari-hari.',
+    )
+    const table = aezy.getByRole('table')
+    await expect(table).toBeVisible()
+    await expect(table.getByRole('columnheader').last()).toHaveText('AEZY')
+    await expect(table.getByText(/dari 5/).first()).toBeAttached()
+    await expect(aezy.getByRole('list', { name: 'Keunggulan' })).toHaveCount(0)
+    const therco = page.getByRole('article', { name: 'THERCO', exact: true })
+    await expect(therco.getByRole('list', { name: 'Keunggulan' }).locator('li')).toHaveCount(3)
+    await expect(therco.getByRole('table')).toHaveCount(0)
     await expect(page.getByText(/Tanpa pilihan potongan|Belum ada link beli:/)).toHaveCount(0)
   })
 

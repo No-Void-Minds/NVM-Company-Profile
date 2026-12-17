@@ -220,6 +220,7 @@ paths:
                   generation: 1
                   needs: [hot, move]
                   tagline: Kenyamanan Maksimal.
+                  summary: Ringan, lembut, lentur, dan adem untuk aktivitas sehari-hari.
                   sub: Performa, iklim, stretch
                   description: AEZY adalah material eksklusif NO VOID MINDS yang dirancang untuk kenyamanan aktivitas sehari-hari. Bahannya ringan, lembut, lentur, dan adem, supaya kamu tetap nyaman bergerak tanpa merasa dibatasi pakaian yang kaku.
                   chips: [Bernapas, Cepat kering, Lembut seperti udara, Pemulihan elastis]
@@ -1494,7 +1495,7 @@ components:
         updated_by: { type: [string, 'null'] }
     Tech:
       type: object
-      required: [key, name, family, generation, needs, tagline, sub, description, chips, fits, technology_label, on_rack, visible, sort, genders, links, partner, logo_suffix, color_light, color_dark, status, material, weight, cuts, metrics, metric_comparator, scores, score_comparator, structure, badge, features]
+      required: [key, name, family, generation, needs, tagline, summary, sub, description, chips, fits, technology_label, on_rack, visible, sort, genders, links, partner, logo_suffix, color_light, color_dark, status, material, weight, cuts, metrics, metric_comparator, scores, score_comparator, structure, badge, features]
       properties:
         key: { type: string, description: 'Tanpa simbol merek dagang.', examples: [aezy] }
         name: { type: string, description: 'Tampil apa adanya, tanpa simbol merek dagang (FR-165).', examples: [AEZY] }
@@ -1520,6 +1521,7 @@ components:
         technology_label: { type: string, description: 'Teknologi dari The Lab toko (FR-167).', examples: [Air Feel Technology] }
         partner: { type: string, description: 'Kosong bila tidak ada.', examples: [creora] }
         badge: { type: string, description: 'Per bahasa, kosong bila tidak ada.', examples: [Auto Sejuk] }
+        summary: { type: string, description: 'Deskripsi ringkas untuk kartu Produk, sama di kedua bahasa, kosong bila tidak ada.', examples: ['Jeans slim yang nyaman dipakai bergerak.'] }
         logo_suffix: { type: string, description: 'Teks setelah logo (FR-171), kosong bila tidak ada.', examples: [COTTON] }
         color_light: { type: string, pattern: '^#[0-9a-f]{6}$', description: 'Warna tech di tema terang (FR-170).', examples: ['#29687a'] }
         color_dark: { type: string, pattern: '^#[0-9a-f]{6}$', description: 'Warna tech di tema gelap.', examples: ['#7cbccc'] }

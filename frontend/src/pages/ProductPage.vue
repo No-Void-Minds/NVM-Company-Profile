@@ -11,6 +11,7 @@ import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
 import TechFigures from '@/components/TechFigures.vue'
 import TechIndex from '@/components/TechIndex.vue'
+import ScoreTable from '@/components/ScoreTable.vue'
 import TechBuy from '@/components/TechBuy.vue'
 import TechMark from '@/components/TechMark.vue'
 import { GENDERS, pad2, SHOPEE_URL } from '@/composables/site'
@@ -32,8 +33,9 @@ watch(lang, () => {
 const list = computed(() => techs.data.value ?? [])
 const genderLabels = (genders: Gender[]) =>
   genders.map((g) => t.value.product.genders[g]).join(', ')
-// One highlight per card: the top figure when there is one, else up to three feature names
+// One highlight per card: the top figure, else the scores, else up to three feature names
 const hasFigure = (tech: Tech) => Boolean(tech.metric_comparator) && tech.metrics.length > 0
+const hasScores = (tech: Tech) => Boolean(tech.score_comparator) && tech.scores.length > 0
 // Same numbering as the Teknologi index, which lists the same API order
 const numberOf = computed(() => new Map(list.value.map((tech, index) => [tech.key, index + 1])))
 
@@ -178,12 +180,11 @@ const stop = watch(loaded, async (ready) => {
                     </p>
                     <template v-else>
                       <p v-if="tech.tagline" class="mt-1">{{ tech.tagline }}</p>
-                      <!-- Two lines on screen, the whole text stays in the DOM for screen readers -->
-                      <p v-if="tech.description" class="mt-1 line-clamp-2 text-muted">
-                        {{ tech.description }}
-                      </p>
+                      <!-- The short summary in full; the long description stays on Teknologi -->
+                      <p v-if="tech.summary" class="mt-1 text-muted">{{ tech.summary }}</p>
                       <!-- The card summary keeps the top figure only (FR-174) -->
                       <TechFigures v-if="hasFigure(tech)" :tech="tech" :limit="1" class="mt-2" />
+                      <ScoreTable v-else-if="hasScores(tech)" :tech="tech" class="mt-2" />
                       <ul
                         v-else-if="tech.features.length > 0"
                         class="mt-2 list-disc pl-3"

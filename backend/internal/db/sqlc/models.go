@@ -126,6 +126,7 @@ type Tech struct {
 	Scores           json.RawMessage `json:"scores"`
 	ScoreComparator  string          `json:"score_comparator"`
 	Structure        json.RawMessage `json:"structure"`
+	Summary          string          `json:"summary"`
 }
 
 type TechI18n struct {
