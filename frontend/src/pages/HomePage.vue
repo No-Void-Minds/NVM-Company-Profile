@@ -1,27 +1,33 @@
 <script setup lang="ts">
 import { useSystemCount } from '@/composables/useSystemCount'
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { api } from '@/api/client'
-import type { Gender } from '@/api/types'
 import AppButton from '@/components/AppButton.vue'
 import SectionHeading from '@/components/SectionHeading.vue'
-import StateEmpty from '@/components/state/StateEmpty.vue'
-import StateError from '@/components/state/StateError.vue'
-import StateLoading from '@/components/state/StateLoading.vue'
-import TechIndex from '@/components/TechIndex.vue'
-import { GENDERS, pad2, SHOPEE_URL } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
 import { useStore } from '@/composables/useStore'
 import { formatDate, useI18n } from '@/i18n'
+import { KnitField } from '@/motion/KnitField'
 
 const { lang, t, to } = useI18n()
+const hero = ref<HTMLElement | null>(null)
+const canvas = ref<HTMLCanvasElement | null>(null)
+let field: KnitField | null = null
 
-// The counts follow the gender filter (FR-148, FR-183)
-const labGender = ref<Gender | null>(null)
-const stats = useAsync(() => api.labStats(labGender.value ?? undefined))
-watch(labGender, () => void stats.run())
-// These only decide whether a part shows, so a failure just hides it (FR-13).
-const techs = useAsync(() => api.techs(lang.value).catch(() => []))
+onMounted(() => {
+  if (!hero.value || !canvas.value) return
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  try {
+    field = new KnitField(canvas.value, hero.value, reduced)
+    field.start()
+  } catch {
+    // Without a 2D canvas the hero stays plain text on the page background
+    field = null
+  }
+})
+onBeforeUnmount(() => field?.destroy())
+
+// These two only decide whether a section exists, so a failure just hides it (FR-13).
 const gallery = useAsync(() => api.gallery(lang.value).catch(() => []))
 const testimonials = useAsync(() => api.testimonials().catch(() => []))
 
@@ -34,75 +40,17 @@ const { channel: storeChannel, url: storeUrl } = useStore()
 </script>
 
 <template>
-  <section class="wrap border-b border-line pt-6 pb-4 lg:pt-12">
-    <!-- Brand slogan, kept in English on both sites (FR-161) -->
-    <h1 class="text-h1" :lang="lang === 'id' ? 'en' : undefined">Engineered to perfection.</h1>
-    <p class="mt-3 max-w-[44ch] text-h3">{{ t.home.lead }}</p>
-    <div class="mt-4 flex flex-wrap gap-2">
-      <AppButton :to="to('/teknologi')">{{ t.cta.seeSystems(systemCount) }}</AppButton>
-      <AppButton variant="secondary" :href="storeUrl">{{ t.buy[storeChannel] }}</AppButton>
-    </div>
-    <!-- The colored logos carry the identity the canvas used to (FR-183a) -->
-    <TechIndex
-      :techs="techs.data.value ?? []"
-      target="teknologi"
-      :label="t.home.systems"
-      class="mt-6"
-    />
-  </section>
-
-  <section aria-labelledby="lab-index-title" class="wrap section">
-    <h2 id="lab-index-title" class="spec-label">{{ t.home.labIndex }}</h2>
-    <div role="group" :aria-label="t.home.labFilter" class="mt-2 flex flex-wrap gap-1">
-      <button
-        type="button"
-        class="choice"
-        :aria-pressed="labGender === null"
-        @click="labGender = null"
-      >
-        {{ t.gender.all }}
-      </button>
-      <button
-        v-for="key in GENDERS"
-        :key="key"
-        type="button"
-        class="choice"
-        :aria-pressed="labGender === key"
-        @click="labGender = key"
-      >
-        {{ t.gender[key] }}
-      </button>
-    </div>
-    <StateLoading
-      v-if="stats.loading.value"
-      :label="t.home.labLoading"
-      height="120px"
-      class="mt-3"
-    />
-    <StateError
-      v-else-if="stats.error.value"
-      :message="stats.error.value"
-      class="mt-3"
-      @retry="stats.run"
-    />
-    <StateEmpty
-      v-else-if="stats.data.value?.systems === 0"
-      :title="t.home.labEmpty"
-      :message="t.state.shopFallback"
-      class="mt-3"
-    >
-      <AppButton variant="secondary" :href="SHOPEE_URL">{{ t.layout.shop }}</AppButton>
-    </StateEmpty>
-    <dl v-else-if="stats.data.value" class="mt-3 flex flex-wrap gap-x-8 gap-y-4">
-      <div>
-        <dd class="text-h1 leading-none">{{ pad2(stats.data.value.systems) }}</dd>
-        <dt class="spec-label mt-1">{{ t.home.systems }}</dt>
+  <section ref="hero" class="hero relative overflow-hidden border-b border-line">
+    <canvas ref="canvas" aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
+    <div class="wrap pointer-events-none relative py-8 lg:py-12">
+      <!-- Brand slogan, kept in English on both sites (FR-161) -->
+      <h1 class="text-h1" :lang="lang === 'id' ? 'en' : undefined">Engineered to perfection.</h1>
+      <p class="mt-3 max-w-[44ch] bg-bg text-h3">{{ t.home.lead }}</p>
+      <div class="pointer-events-auto mt-4 flex flex-wrap gap-2">
+        <AppButton :to="to('/teknologi')">{{ t.cta.seeSystems(systemCount) }}</AppButton>
+        <AppButton variant="secondary" :href="storeUrl">{{ t.buy[storeChannel] }}</AppButton>
       </div>
-      <div v-if="stats.data.value.on_rack > 0">
-        <dd class="text-h1 leading-none">{{ pad2(stats.data.value.on_rack) }}</dd>
-        <dt class="spec-label mt-1 text-signal">{{ t.home.onRack }}</dt>
-      </div>
-    </dl>
+    </div>
   </section>
 
   <section class="wrap section grid gap-6 lg:grid-cols-[3fr_2fr] lg:gap-12">
@@ -161,3 +109,20 @@ const { channel: storeChannel, url: storeUrl } = useStore()
     </section>
   </template>
 </template>
+
+<style scoped>
+/* Vertical swipes must still scroll the page on touch screens */
+.hero {
+  touch-action: pan-y;
+  min-height: min(80svh, 720px);
+  display: flex;
+  align-items: flex-end;
+}
+
+/* On a phone the field stays behind the text, but the next section starts in the first screen */
+@media (max-width: 47.99rem) {
+  .hero {
+    min-height: min(60svh, 520px);
+  }
+}
+</style>

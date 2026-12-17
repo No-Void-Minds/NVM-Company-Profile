@@ -17,27 +17,35 @@ import {
 const PROD = Boolean(process.env.E2E_BASE_URL)
 
 test.describe('AC-38 tanpa ilustrasi dan PWA', () => {
-  test('build produksi tanpa canvas, KnitField, Swatch, FabricProbe, dan manifest', () => {
+  test('build produksi: canvas hanya di HTML Beranda, tanpa Swatch, FabricProbe, KnitDivider, dan manifest', () => {
     test.skip(!PROD, 'Hanya untuk hasil build produksi')
-    const words =
-      /<canvas|getContext\(|KnitField|Swatch|FabricProbe|rel="manifest"|webmanifest|serviceWorker/
+    const words = /Swatch|FabricProbe|KnitDivider|knit-bg|rel="manifest"|webmanifest|serviceWorker/
+    const homes = [path.join('dist', 'index.html'), path.join('dist', 'en', 'index.html')]
     const found: string[] = []
     for (const file of fs.readdirSync('dist', { recursive: true }) as string[]) {
       const full = path.join('dist', file)
       if (!fs.statSync(full).isFile()) continue
       if (/icon-(192|512)\.png$|manifest|(^|[\\/])sw\.js$/.test(full)) found.push(full)
       if (!/\.(html|js|css|json)$/.test(full)) continue
-      const match = fs.readFileSync(full, 'utf8').match(words)
+      const text = fs.readFileSync(full, 'utf8')
+      const match = text.match(words)
       if (match) found.push(`${full}: ${match[0]}`)
+      // The Knit Field hero is the one canvas, prerendered only into the two Beranda pages
+      const canvases = text.match(/<canvas/g)?.length ?? 0
+      if (canvases !== (homes.includes(full) ? 1 : 0)) found.push(`${full}: ${canvases} canvas`)
     }
     expect(found).toEqual([])
   })
 
-  test('tidak ada canvas di halaman publik, ikon PWA tidak ada', async ({ page, request }) => {
-    for (const route of PUBLIC_ROUTES) {
+  test('hanya hero Beranda yang punya canvas, ikon PWA tidak ada', async ({ page, request }) => {
+    for (const route of [...PUBLIC_ROUTES, ...EN_ROUTES]) {
       await page.goto(route)
       await settled(page)
-      await expect(page.locator('canvas'), route).toHaveCount(0)
+      const home = route === '/' || route === '/en'
+      await expect(page.locator('canvas'), route).toHaveCount(home ? 1 : 0)
+      if (home)
+        await expect(page.locator('section.hero > canvas[aria-hidden="true"]')).toHaveCount(1)
+      await expect(page.locator('[data-swatch-host], .knit-bg'), route).toHaveCount(0)
     }
     await expect(page.locator('link[rel="manifest"]')).toHaveCount(0)
     for (const icon of ['/icon-192.png', '/icon-512.png']) {
@@ -70,27 +78,6 @@ test('favicon baru: urutan tautan ikon dan SVG sebagai image/svg+xml', async ({
   }
   const old = await request.get('/favicon-32.png')
   expect(old.headers()['content-type'] ?? '').not.toContain('image/png')
-})
-
-test.describe('FR-183a Beranda', () => {
-  test('hero dari judul, lead, dan logo tech yang menuju Teknologi', async ({ page }) => {
-    const techs = (await (await page.request.get('/api/techs?lang=id')).json()) as Tech[]
-    await page.goto('/')
-    await settled(page)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Engineered to perfection.')
-    const strip = page.getByRole('navigation', { name: 'Material system' })
-    const links = strip.getByRole('link')
-    await expect(links).toHaveCount(techs.length)
-    for (const [index, tech] of techs.entries()) {
-      await expect(links.nth(index)).toHaveAccessibleName(tech.name)
-      await expect(links.nth(index)).toHaveAttribute('href', `/teknologi#lab-${tech.key}`)
-    }
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await strip.getByRole('link', { name: 'CURFLEX' }).click()
-    await expect(page).toHaveURL(/\/teknologi#lab-curflex$/)
-    await settled(page)
-    await expect(page.getByRole('heading', { level: 2, name: 'CURFLEX' })).toBeVisible()
-  })
 })
 
 test.describe('AC-39 Produk untuk semua kalangan', () => {

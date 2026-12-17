@@ -214,7 +214,7 @@ test.describe('FR-165, FR-166 nama dan logo tech', () => {
 })
 
 test.describe('FR-145, FR-146, FR-183 filter gender', () => {
-  test('Teknologi, Beranda, dan Size mengikuti gender', async ({ page }) => {
+  test('Teknologi dan Size mengikuti gender', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/teknologi#lab-curflex')
     await settled(page)
@@ -223,14 +223,6 @@ test.describe('FR-145, FR-146, FR-183 filter gender', () => {
     await expect(page.getByText('03 cocok')).toBeVisible()
     await expect(page.locator('#lab-curflex .spec-label')).toHaveText('Women')
     await expect(page.locator('.tech-panel')).toContainText('CURFLEX')
-
-    await page.goto('/')
-    await settled(page)
-    await page
-      .getByRole('group', { name: 'Saring Lab index menurut gender' })
-      .getByRole('button', { name: 'Women' })
-      .click()
-    await expect(page.locator('dd').first()).toHaveText('03')
 
     await page.goto('/size')
     await settled(page)

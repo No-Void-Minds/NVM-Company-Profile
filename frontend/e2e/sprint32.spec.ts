@@ -376,3 +376,128 @@ test.describe('logo FLEXE dan AEZY 2', () => {
     })
   }
 })
+
+// Sprint 32 revision: the Knit Field hero is back on Beranda, the Lab index section is gone
+test.describe('Revisi Beranda: hero Knit Field', () => {
+  const image = (page: Page) =>
+    page.locator('section.hero canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
+
+  test('hero tanpa logo tech dan tanpa Lab index, dua tombol tetap, axe bersih', async ({
+    page,
+  }) => {
+    for (const theme of THEMES) {
+      await useTheme(page, theme)
+      await page.goto('/')
+      await settled(page)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Engineered to perfection.')
+      const hero = page.locator('section.hero')
+      await expect(hero.getByRole('link', { name: /^Lihat \d+ material system$/ })).toBeVisible()
+      await expect(hero.getByRole('link', { name: /^Beli di Shopee/ })).toBeVisible()
+      await expect(page.getByRole('navigation', { name: 'Material system' })).toHaveCount(0)
+      await expect(page.locator('#lab-index-title')).toHaveCount(0)
+      await expect(page.getByText(/Lab index/i)).toHaveCount(0)
+      await expect(page.getByRole('group', { name: /gender/i })).toHaveCount(0)
+      expect(await axeViolations(page), theme).toEqual([])
+    }
+    await page.setViewportSize({ width: 320, height: 700 })
+    await page.goto('/en')
+    await settled(page)
+    expect(await horizontalOverflow(page)).toBe(0)
+    expect(await smallTargets(page)).toEqual([])
+  })
+
+  test('bereaksi pada pointer lalu berhenti sendiri', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await settled(page)
+    const before = await image(page)
+    expect(before.length).toBeGreaterThan(1000)
+    await page.mouse.move(500, 300)
+    await page.mouse.move(640, 360, { steps: 8 })
+    await page.waitForTimeout(120)
+    expect(await image(page)).not.toBe(before)
+
+    // Pointer leaves the hero: the spring settles and the frame loop stops
+    await page.mouse.move(640, 899)
+    await page.waitForTimeout(3000)
+    const rest = await image(page)
+    await page.waitForTimeout(300)
+    expect(await image(page)).toBe(rest)
+  })
+
+  test('berhenti saat tab tersembunyi dan saat hero keluar layar', async ({ page }) => {
+    await page.addInitScript(() => {
+      const raf = window.requestAnimationFrame.bind(window)
+      ;(window as unknown as { frames: number }).frames = 0
+      window.requestAnimationFrame = (cb) => {
+        ;(window as unknown as { frames: number }).frames++
+        return raf(cb)
+      }
+    })
+    const frames = () => page.evaluate(() => (window as unknown as { frames: number }).frames)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await settled(page)
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    const hidden = await frames()
+    await page.mouse.move(500, 300)
+    await page.mouse.move(640, 360, { steps: 8 })
+    await page.waitForTimeout(200)
+    expect(await frames()).toBe(hidden)
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await page.mouse.move(700, 380, { steps: 8 })
+    await page.waitForTimeout(100)
+    expect(await frames()).toBeGreaterThan(hidden)
+
+    // Still springing back, then scrolled away: the observer stops the loop
+    // Beranda is shorter than two screens, so a test-only spacer lets the hero leave the viewport
+    await page.evaluate(() => {
+      document.body.append(Object.assign(document.createElement('div'), { style: 'height:200vh' }))
+      window.scrollTo(0, document.body.scrollHeight)
+    })
+    await expect(page.locator('section.hero')).not.toBeInViewport()
+    await page.waitForTimeout(200)
+    const away = await frames()
+    await page.waitForTimeout(400)
+    expect(await frames()).toBe(away)
+  })
+
+  test.describe('reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    test('kanvas digambar diam dan tidak bereaksi', async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto('/')
+      await settled(page)
+      const before = await image(page)
+      expect(before.length).toBeGreaterThan(1000)
+      await page.mouse.move(600, 300)
+      await page.mouse.move(700, 350, { steps: 5 })
+      await page.waitForTimeout(200)
+      expect(await image(page)).toBe(before)
+    })
+  })
+
+  test('hero tetap terbaca dan tombol bekerja bila kanvas gagal', async ({ page }) => {
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null
+    })
+    await page.goto('/')
+    await settled(page)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.locator('section.hero p')).toBeVisible()
+    await page
+      .locator('section.hero')
+      .getByRole('link', { name: /^Lihat/ })
+      .click()
+    await expect(page).toHaveURL(/\/teknologi$/)
+  })
+})

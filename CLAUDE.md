@@ -80,7 +80,7 @@ Jangan pakai 8080, 8081, 8090, 5173, 5174 (dipakai NVM-Internal dan nvm-doomsday
 
 - Token warna semantik di `frontend/src/styles/tokens.css`: `--bg`, `--surface`, `--raised`, `--fg`, `--muted`, `--line-strong`, `--line`, `--signal`. Tema terang (default, SRS 14.2): `#F3F2EE`, `#FFFFFF`, `#E8E6E0`, `#111317`, `#4A505A`, `#5A606A`, `#D4D1CA`, `#B83218`. Tema gelap (`data-theme="dark"`, token v1.1): `#08090B`, `#0D0F12`, `#15181D`, `#E8EBEF`, `#9AA1AB`, `#6B7380`, `#2A2F36`, `#FF5A36`. `#FF5A36` dilarang di tema terang. Komponen memakai token, bukan hex. Jangan tambah warna lain.
 - Radius 2px untuk kontrol, 0 untuk panel. Jarak kelipatan 8px. Skala huruf pakai `clamp()`.
-- Motif (SRS 15.12, FR-178): nomor indeks tech 01 sampai 11, label spec JetBrains Mono, logo dan garis warna tech di kartu. Tanpa ilustrasi buatan kode: tidak ada kanvas, pola latar, gradien, glow, atau gambar dekoratif (FR-176). Tanpa PWA (FR-177).
+- Motif (SRS 15.12, FR-178): nomor indeks tech 01 sampai 11, label spec JetBrains Mono, logo dan garis warna tech di kartu. Tanpa ilustrasi buatan kode: tidak ada kanvas (kecuali Knit Field di hero Beranda, revisi Sprint 32 atas permintaan Rifky), pola latar, gradien, glow, atau gambar dekoratif (FR-176). Tanpa PWA (FR-177).
 - Animasi (FR-184a): hanya transisi hover dan fokus, dan reveal judul sekali per section. Semua mati di `prefers-reduced-motion`, tidak ada loop, dan konten tetap terlihat tanpa JavaScript atau IntersectionObserver. Tanpa glow, glassmorphism, gradien neon, emoji, ikon sparkle atau robot. Ikon pakai SVG inline.
 
 ## Gerbang kualitas (AntiSlop)

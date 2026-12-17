@@ -119,7 +119,7 @@ test.describe('FR-133 link per fit di Teknologi', () => {
 })
 
 test.describe('FR-134 MELTWRAP tersembunyi', () => {
-  test('tidak ada di API, Teknologi, Size, B2B, dan Lab index 10', async ({ page, request }) => {
+  test('tidak ada di API, Teknologi, Size, dan B2B', async ({ page, request }) => {
     for (const lang of ['id', 'en']) {
       const techs = await (await request.get(`/api/techs?lang=${lang}`)).json()
       expect(techs.map((t: { key: string }) => t.key)).not.toContain('meltwrap')
@@ -145,10 +145,6 @@ test.describe('FR-134 MELTWRAP tersembunyi', () => {
       'THERCO',
       'FLEXE',
     ])
-
-    await page.goto('/')
-    await settled(page)
-    await expect(page.locator('dd').first()).toHaveText('10')
   })
 })
 
@@ -286,7 +282,6 @@ test.describe('FR-134 jumlah material system dari data', () => {
       const pub = await visitor.newPage()
       await pub.goto('/')
       await settled(pub)
-      await expect(pub.locator('dd').first()).toHaveText('09')
       await expect(pub.getByRole('link', { name: 'Lihat 9 material system' })).toBeVisible()
       await expect(metaDescription(pub)).toHaveAttribute('content', /Kenali 9 material system,/)
 
@@ -324,7 +319,6 @@ test.describe('FR-134 jumlah material system dari data', () => {
   test('angka kembali 10 setelah FLEXE tampil lagi', async ({ page }) => {
     await page.goto('/')
     await settled(page)
-    await expect(page.locator('dd').first()).toHaveText('10')
     await expect(page.getByRole('link', { name: 'Lihat 10 material system' })).toBeVisible()
     await expect(metaDescription(page)).toHaveAttribute('content', /Kenali 10 material system,/)
   })

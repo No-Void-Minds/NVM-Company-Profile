@@ -142,12 +142,6 @@ export const en: Messages = {
 
   home: {
     lead: 'Most brands draw the shirt, then go looking for a fabric. We do it the other way round.',
-    labIndex: 'Lab index',
-    labLoading: 'Loading the Lab index',
-    labEmpty: 'The Lab index is not available yet',
-    labFilter: 'Filter the Lab index by gender',
-    systems: 'Material systems',
-    onRack: 'On the rack',
     lineTitle: 'Core and Graphic',
     lineBody:
       'Core covers every product except collabs, chosen by tech and cut. Graphic covers licensed character collab products, chosen by collab name.',

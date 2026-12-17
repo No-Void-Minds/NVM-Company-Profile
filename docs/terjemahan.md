@@ -139,12 +139,6 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | Kunci | Teks EN | Teks ID |
 |---|---|---|
 | `home.lead` * | Most brands draw the shirt, then go looking for a fabric. We do it the other way round. | Kebanyakan brand menggambar kausnya dulu, baru mencari kainnya. Kami melakukannya sebaliknya. |
-| `home.labIndex` | Lab index | Lab index |
-| `home.labLoading` | Loading the Lab index | Memuat Lab index |
-| `home.labEmpty` | The Lab index is not available yet | Lab index belum tersedia |
-| `home.labFilter` | Filter the Lab index by gender | Saring Lab index menurut gender |
-| `home.systems` | Material systems | Material system |
-| `home.onRack` | On the rack | On the rack |
 | `home.lineTitle` | Core and Graphic | Core dan Graphic |
 | `home.lineBody` | Core covers every product except collabs, chosen by tech and cut. Graphic covers licensed character collab products, chosen by collab name. | Core berisi semua produk selain collab, dipilih dari tech dan potongan. Graphic berisi produk collab karakter berlisensi, dipilih dari nama collab. |
 | `home.lineCta` | Compare Core and Graphic | Bandingkan Core dan Graphic |

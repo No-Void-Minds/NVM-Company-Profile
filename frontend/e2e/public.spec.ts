@@ -224,17 +224,11 @@ test.describe('Produk', () => {
 })
 
 test.describe('AC-10 state', () => {
-  test('Teknologi dan Lab index kosong punya pesan jujur', async ({ page }) => {
+  test('Teknologi kosong punya pesan jujur', async ({ page }) => {
     await page.route(TECHS_API, (route) => route.fulfill({ json: [] }))
-    await page.route('**/api/lab-stats', (route) =>
-      route.fulfill({ json: { systems: 0, on_rack: 0 } }),
-    )
     await page.goto('/teknologi')
     await settled(page)
     await expect(page.getByText('Daftar material system belum tersedia')).toBeVisible()
-    await page.goto('/')
-    await settled(page)
-    await expect(page.getByText('Lab index belum tersedia')).toBeVisible()
   })
 
   test('Galeri dan Testimoni kosong jujur', async ({ page }) => {
@@ -260,7 +254,6 @@ test.describe('AC-10 state', () => {
   })
 
   for (const [route, pattern, message] of [
-    ['/', '**/api/lab-stats', 'Tidak bisa terhubung'],
     ['/teknologi', TECHS_API, 'Tidak bisa terhubung'],
     ['/produk', TECHS_API, 'Tidak bisa terhubung'],
     ['/galeri', GALLERY_API, 'Tidak bisa terhubung'],

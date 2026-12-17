@@ -149,12 +149,6 @@ export const id = {
   home: {
     // The Lab concept, also the lead of Teknologi
     lead: 'Kebanyakan brand menggambar kausnya dulu, baru mencari kainnya. Kami melakukannya sebaliknya.',
-    labIndex: 'Lab index',
-    labLoading: 'Memuat Lab index',
-    labEmpty: 'Lab index belum tersedia',
-    labFilter: 'Saring Lab index menurut gender',
-    systems: 'Material system',
-    onRack: 'On the rack',
     lineTitle: 'Core dan Graphic',
     lineBody:
       'Core berisi semua produk selain collab, dipilih dari tech dan potongan. Graphic berisi produk collab karakter berlisensi, dipilih dari nama collab.',
