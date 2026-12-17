@@ -11,8 +11,9 @@ import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
 import TechFigures from '@/components/TechFigures.vue'
 import TechIndex from '@/components/TechIndex.vue'
+import TechBuy from '@/components/TechBuy.vue'
 import TechMark from '@/components/TechMark.vue'
-import { GENDERS, pad2, SHOPEE_URL, techLink } from '@/composables/site'
+import { GENDERS, pad2, SHOPEE_URL } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
 import { useI18n } from '@/i18n'
 
@@ -56,7 +57,6 @@ const photoOf = computed(() => {
 
 // Cards wait for the photos too, so a photo never pushes a card down after it shows
 const techsLoading = computed(() => techs.loading.value || photos.loading.value)
-const unlinked = (tech: Tech) => tech.fits.filter((fit) => !techLink(tech, fit))
 
 // The store named in the lead follows the links the API returned (FR-154)
 const storeChannel = computed<Channel>(() =>
@@ -97,187 +97,156 @@ const stop = watch(loaded, async (ready) => {
       class="mt-4 border-y border-line"
     />
 
-    <section aria-labelledby="core-title" class="mt-6">
-      <h2 id="core-title" class="text-h2">Core</h2>
-      <p class="mt-1 max-w-[56ch] text-muted">{{ t.product.lines.core }}</p>
+    <!-- From 1280px Graphic is a narrow column beside Core, below it it follows Core -->
+    <div class="produk-layout mt-6">
+      <section aria-labelledby="core-title">
+        <h2 id="core-title" class="text-h2">Core</h2>
+        <p class="mt-1 max-w-[56ch] text-muted">{{ t.product.lines.core }}</p>
 
-      <StateLoading
-        v-if="techsLoading"
-        :label="t.product.techLoading"
-        height="400px"
-        class="mt-3"
-      />
-      <StateError
-        v-else-if="techs.error.value"
-        :message="techs.error.value"
-        class="mt-3"
-        @retry="techs.run"
-      />
-      <StateEmpty
-        v-else-if="list.length === 0"
-        :title="t.product.techEmpty"
-        :message="t.state.shopFallback"
-        class="mt-3"
-      >
-        <AppButton variant="secondary" :href="SHOPEE_URL">{{ t.layout.shop }}</AppButton>
-      </StateEmpty>
-
-      <template v-else>
-        <section
-          v-for="group in groups"
-          :key="group.gender"
-          :aria-labelledby="`core-${group.gender}`"
-          class="mt-4"
-          :data-group="group.gender"
+        <StateLoading
+          v-if="techsLoading"
+          :label="t.product.techLoading"
+          height="400px"
+          class="mt-3"
+        />
+        <StateError
+          v-else-if="techs.error.value"
+          :message="techs.error.value"
+          class="mt-3"
+          @retry="techs.run"
+        />
+        <StateEmpty
+          v-else-if="list.length === 0"
+          :title="t.product.techEmpty"
+          :message="t.state.shopFallback"
+          class="mt-3"
         >
-          <h3 :id="`core-${group.gender}`" class="text-h3">{{ t.product.groups[group.gender] }}</h3>
-          <ul class="mt-2 grid gap-3 md:grid-cols-2 xl:grid-cols-3" data-testid="tech-list">
-            <li v-for="tech in group.techs" :key="tech.key">
-              <article
-                :id="anchors(tech, group.gender) ? `produk-${tech.key}` : undefined"
-                :aria-labelledby="`produk-${group.gender}-${tech.key}-name`"
-                class="tech-card"
-                :style="{ '--tech-light': tech.color_light, '--tech-dark': tech.color_dark }"
-              >
-                <img
-                  v-if="photoOf.get(tech.key)"
-                  :src="photoOf.get(tech.key)!.image.src"
-                  :srcset="photoOf.get(tech.key)!.image.srcset"
-                  sizes="(min-width: 80rem) 30vw, (min-width: 48rem) 45vw, 100vw"
-                  :width="photoOf.get(tech.key)!.image.width"
-                  :height="photoOf.get(tech.key)!.image.height"
-                  :alt="photoOf.get(tech.key)!.alt"
-                  loading="lazy"
-                  decoding="async"
-                  class="tech-card-photo"
-                />
-                <div class="p-2 md:p-3">
-                  <div class="flex flex-wrap items-baseline justify-between gap-x-2">
-                    <p class="spec-label">
-                      <span aria-hidden="true">{{ pad2(numberOf.get(tech.key) ?? 0) }}</span>
-                      <template v-if="tech.badge && tech.status !== 'usulan'">
-                        <span aria-hidden="true"> / </span>{{ tech.badge }}
-                      </template>
-                    </p>
-                    <span class="spec-label" data-gender>{{ genderLabels(tech.genders) }}</span>
-                  </div>
-                  <h4 :id="`produk-${group.gender}-${tech.key}-name`" class="mt-1 text-h3">
-                    <TechMark :tech="tech" />
-                  </h4>
+          <AppButton variant="secondary" :href="SHOPEE_URL">{{ t.layout.shop }}</AppButton>
+        </StateEmpty>
 
-                  <!-- A proposed system shows only its mark and one sentence (FR-173) -->
-                  <p v-if="tech.status === 'usulan'" class="mt-1 text-muted">
-                    {{ t.tech.proposal }}
-                  </p>
-                  <template v-else>
-                    <p v-if="tech.tagline" class="mt-1">{{ tech.tagline }}</p>
-                    <!-- The card summary keeps the top figure only (FR-174) -->
-                    <TechFigures :tech="tech" :limit="1" class="mt-2" />
-
-                    <template v-if="tech.fits.length > 0">
-                      <p class="spec-label mt-2">{{ t.product.cuts }}</p>
-                      <ul class="mt-1 flex flex-wrap gap-1">
-                        <li v-for="fit in tech.fits" :key="fit" class="chip">{{ fit }}</li>
-                      </ul>
-                    </template>
-                    <p v-else class="mt-2 text-muted">{{ t.product.noCut }}</p>
-
-                    <!-- One button per cut with a link, or one for a tech without cuts (FR-153) -->
-                    <div class="mt-2 flex flex-col gap-1 sm:flex-row sm:flex-wrap">
-                      <template v-for="link in tech.links" :key="link.fit ?? ''">
-                        <ExternalLink
-                          v-if="
-                            link.fit === null
-                              ? tech.fits.length === 0
-                              : tech.fits.includes(link.fit)
-                          "
-                          :href="link.url"
-                          :label="
-                            t.product.buyLabel(
-                              t.buy[link.channel],
-                              link.fit ? `${link.fit} ${tech.name}` : tech.name,
-                            )
-                          "
-                          class="btn btn-secondary"
-                        >
-                          {{
-                            link.fit
-                              ? t.product.buyLabel(t.buy[link.channel], link.fit)
-                              : t.buy[link.channel]
-                          }}
-                        </ExternalLink>
-                      </template>
-                    </div>
-                    <!-- A cut without a link stays named, so no cut disappears from view -->
-                    <p v-if="unlinked(tech).length > 0" class="mt-1 text-muted">
-                      {{ t.product.noLinkFor(unlinked(tech).join(', ')) }}
-                    </p>
-                    <p v-else-if="tech.links.length === 0" class="mt-1 text-muted">
-                      {{ t.product.noLink }}
-                    </p>
-
-                    <RouterLink :to="`${to('/teknologi')}#lab-${tech.key}`" class="text-link mt-1">
-                      {{ t.product.detail(tech.name) }}
-                    </RouterLink>
-                  </template>
-                </div>
-              </article>
-            </li>
-          </ul>
-        </section>
-      </template>
-    </section>
-
-    <section aria-labelledby="graphic-title" class="mt-8">
-      <h2 id="graphic-title" class="text-h2">Graphic</h2>
-      <p class="mt-1 max-w-[56ch] text-muted">{{ t.product.lines.graphic }}</p>
-
-      <StateLoading
-        v-if="collabs.loading.value"
-        :label="t.product.collabLoading"
-        height="400px"
-        class="mt-3"
-      />
-      <StateError
-        v-else-if="collabs.error.value"
-        :message="collabs.error.value"
-        class="mt-3"
-        @retry="collabs.run"
-      />
-      <StateEmpty
-        v-else-if="(collabs.data.value ?? []).length === 0"
-        :title="t.product.collabEmpty"
-        :message="t.state.shopFallback"
-        class="mt-3"
-      >
-        <AppButton variant="secondary" :href="SHOPEE_URL">{{ t.layout.shop }}</AppButton>
-      </StateEmpty>
-      <!-- Name and link only, never a character image (licensed artwork) -->
-      <ul v-else class="mt-3 grid border-t border-line md:grid-cols-2 md:gap-x-6">
-        <li v-for="collab in collabs.data.value" :key="collab.key" class="border-b border-line">
-          <article
-            :id="`produk-${collab.key}`"
-            :aria-labelledby="`produk-${collab.key}-name`"
-            class="flex min-h-[64px] flex-wrap items-center justify-between gap-2 py-1"
+        <template v-else>
+          <section
+            v-for="group in groups"
+            :key="group.gender"
+            :aria-labelledby="`core-${group.gender}`"
+            class="mt-4"
+            :data-group="group.gender"
           >
-            <div>
-              <h3 :id="`produk-${collab.key}-name`">{{ collab.name }}</h3>
-              <span class="spec-label" data-gender>{{ genderLabels(collab.genders) }}</span>
-            </div>
-            <span v-if="!collab.available" class="spec-label">{{ t.product.comingSoon }}</span>
-            <ExternalLink
-              v-else-if="collab.url && collab.channel"
-              :href="collab.url"
-              :label="t.product.buyLabel(t.buy[collab.channel], collab.name)"
-              class="btn btn-secondary"
+            <h3 :id="`core-${group.gender}`" class="text-h3">
+              {{ t.product.groups[group.gender] }}
+            </h3>
+            <ul class="card-grid mt-2 grid gap-3" data-testid="tech-list">
+              <li v-for="tech in group.techs" :key="tech.key">
+                <article
+                  :id="anchors(tech, group.gender) ? `produk-${tech.key}` : undefined"
+                  :aria-labelledby="`produk-${group.gender}-${tech.key}-name`"
+                  class="tech-card"
+                  :style="{ '--tech-light': tech.color_light, '--tech-dark': tech.color_dark }"
+                >
+                  <img
+                    v-if="photoOf.get(tech.key)"
+                    :src="photoOf.get(tech.key)!.image.src"
+                    :srcset="photoOf.get(tech.key)!.image.srcset"
+                    sizes="(min-width: 48rem) 400px, 100vw"
+                    :width="photoOf.get(tech.key)!.image.width"
+                    :height="photoOf.get(tech.key)!.image.height"
+                    :alt="photoOf.get(tech.key)!.alt"
+                    loading="lazy"
+                    decoding="async"
+                    class="tech-card-photo"
+                  />
+                  <div class="p-2 md:p-3">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-2">
+                      <p class="spec-label">
+                        <span aria-hidden="true">{{ pad2(numberOf.get(tech.key) ?? 0) }}</span>
+                        <template v-if="tech.badge && tech.status !== 'usulan'">
+                          <span aria-hidden="true"> / </span>{{ tech.badge }}
+                        </template>
+                      </p>
+                      <span class="spec-label" data-gender>{{ genderLabels(tech.genders) }}</span>
+                    </div>
+                    <h4 :id="`produk-${group.gender}-${tech.key}-name`" class="mt-1 text-h3">
+                      <TechMark :tech="tech" />
+                    </h4>
+
+                    <!-- A proposed system shows only its mark and one sentence (FR-173) -->
+                    <p v-if="tech.status === 'usulan'" class="mt-1 text-muted">
+                      {{ t.tech.proposal }}
+                    </p>
+                    <template v-else>
+                      <p v-if="tech.tagline" class="mt-1">{{ tech.tagline }}</p>
+                      <!-- The card summary keeps the top figure only (FR-174) -->
+                      <TechFigures :tech="tech" :limit="1" class="mt-2" />
+
+                      <TechBuy :tech="tech" :id-prefix="`produk-${group.gender}-${tech.key}`" />
+
+                      <RouterLink
+                        :to="`${to('/teknologi')}#lab-${tech.key}`"
+                        class="text-link mt-1"
+                      >
+                        {{ t.product.detail(tech.name) }}
+                      </RouterLink>
+                    </template>
+                  </div>
+                </article>
+              </li>
+            </ul>
+          </section>
+        </template>
+      </section>
+
+      <!-- Focusable, so a keyboard can scroll the column when no collab has a link yet -->
+      <section aria-labelledby="graphic-title" class="produk-graphic" tabindex="0">
+        <h2 id="graphic-title" class="text-h2">Graphic</h2>
+        <p class="mt-1 max-w-[56ch] text-muted">{{ t.product.lines.graphic }}</p>
+
+        <StateLoading
+          v-if="collabs.loading.value"
+          :label="t.product.collabLoading"
+          height="400px"
+          class="mt-3"
+        />
+        <StateError
+          v-else-if="collabs.error.value"
+          :message="collabs.error.value"
+          class="mt-3"
+          @retry="collabs.run"
+        />
+        <StateEmpty
+          v-else-if="(collabs.data.value ?? []).length === 0"
+          :title="t.product.collabEmpty"
+          :message="t.state.shopFallback"
+          class="mt-3"
+        >
+          <AppButton variant="secondary" :href="SHOPEE_URL">{{ t.layout.shop }}</AppButton>
+        </StateEmpty>
+        <!-- Name and link only, never a character image (licensed artwork) -->
+        <ul v-else class="collab-list mt-3 grid border-t border-line">
+          <li v-for="collab in collabs.data.value" :key="collab.key" class="border-b border-line">
+            <article
+              :id="`produk-${collab.key}`"
+              :aria-labelledby="`produk-${collab.key}-name`"
+              class="flex min-h-[64px] flex-wrap items-center justify-between gap-2 py-1"
             >
-              {{ t.buy[collab.channel] }}
-            </ExternalLink>
-            <span v-else class="text-muted">{{ t.product.noLink }}</span>
-          </article>
-        </li>
-      </ul>
-    </section>
+              <div>
+                <h3 :id="`produk-${collab.key}-name`">{{ collab.name }}</h3>
+                <span class="spec-label" data-gender>{{ genderLabels(collab.genders) }}</span>
+              </div>
+              <span v-if="!collab.available" class="spec-label">{{ t.product.comingSoon }}</span>
+              <ExternalLink
+                v-else-if="collab.url && collab.channel"
+                :href="collab.url"
+                :label="t.product.buyLabel(t.buy[collab.channel], collab.name)"
+                class="btn btn-primary btn-compact"
+              >
+                {{ t.buy[collab.channel] }}
+              </ExternalLink>
+              <span v-else class="text-muted">{{ t.product.noLink }}</span>
+            </article>
+          </li>
+        </ul>
+      </section>
+    </div>
   </div>
 </template>
 
@@ -304,9 +273,38 @@ const stop = watch(loaded, async (ready) => {
   object-fit: cover;
 }
 
-.chip {
-  padding: 4px 12px;
-  border-radius: var(--radius-control);
-  background: var(--raised);
+@media (min-width: 48rem) {
+  .collab-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+  }
+}
+
+.produk-graphic {
+  margin-top: 64px;
+}
+
+/* Graphic stays in view below the fixed header while Core scrolls, and scrolls on its own
+   when its list is taller than the screen */
+@media (min-width: 80rem) {
+  .produk-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 48px;
+    align-items: start;
+  }
+
+  .produk-graphic {
+    position: sticky;
+    top: 96px;
+    max-height: calc(100vh - 120px);
+    margin-top: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .collab-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

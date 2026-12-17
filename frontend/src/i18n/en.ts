@@ -235,6 +235,10 @@ export const en: Messages = {
     noCut: 'No cut options',
     noLink: 'No buy link yet',
     buyLabel: (buy: string, item: string) => `${buy}, ${item}`,
+    buyCut: {
+      shopee: (fit: string) => `Buy ${fit} on Shopee`,
+      shopify: (fit: string) => `Buy ${fit} at the NVM store`,
+    },
     comingSoon: 'Coming soon',
     groups: { men: 'For men', women: 'For women' },
     jump: 'Jump to a tech card',

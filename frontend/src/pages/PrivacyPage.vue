@@ -16,7 +16,7 @@ const { t } = useI18n()
       :lead="t.privacy.lead"
     />
 
-    <div class="mt-6 grid max-w-[720px] gap-6">
+    <div class="mt-6 grid max-w-[60ch] gap-6">
       <section>
         <h2 class="text-h3">{{ t.privacy.dataTitle }}</h2>
         <p class="mt-2 text-muted">{{ t.privacy.dataBody }}</p>

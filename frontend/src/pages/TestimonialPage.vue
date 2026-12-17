@@ -112,7 +112,7 @@ const average = computed(() => {
         class="mt-4"
       />
 
-      <ul v-else class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <ul v-else class="card-grid mt-4 grid gap-4">
         <li v-for="item in filtered" :key="item.id" class="border-t border-line pt-2">
           <p class="spec-label">{{ SOURCE_LABEL[item.source] }}</p>
           <p class="mt-1 text-muted">
@@ -126,7 +126,7 @@ const average = computed(() => {
           <img
             :src="item.image.src"
             :srcset="item.image.srcset"
-            sizes="(min-width: 80rem) 33vw, (min-width: 48rem) 50vw, 100vw"
+            sizes="(min-width: 48rem) 480px, 100vw"
             :width="item.image.width"
             :height="item.image.height"
             :alt="t.testimonial.imageAlt(SOURCE_LABEL[item.source])"

@@ -45,6 +45,7 @@ Acuan kebutuhan: SRS v1.3 (`docs/SRS-NVM-CompanyProfile-v1.3.docx`). Bagian 15 (
 | 29 | v1.3.2: nama tech tanpa simbol merek dagang (FR-165), logo tech (FR-166), migrasi 0007 THERCO dan FLEXE ke Women | S | selesai (commit oleh user), deploy menunggu |
 | 30 | v1.3.3: data tech dari The Lab toko (FR-167 sampai FR-175), migrasi 0008, warna tech, font DIN | M | selesai (commit oleh user), deploy menunggu |
 | 31 | v1.3.4: tanpa ilustrasi dan PWA (FR-176, FR-177), Produk untuk semua kalangan (FR-179 sampai FR-182a), Beranda tanpa kanvas (FR-183a), audit tiga skill (FR-185), favicon baru | M | selesai (commit oleh user), deploy frontend menunggu |
+| 32 | Produk lebih lebar, Graphic di kanan, cara beli satu tombol, logo FLEXE dan AEZY 2 (migrasi 0009) | S | selesai (commit oleh user), deploy menunggu |
 
 ---
 
@@ -302,6 +303,14 @@ Backup, `git pull`, `migrate up` (0006) ke `nvm_compro`, `compose up -d --build`
 4. Produk: indeks lompat logo, kelompok Untuk pria, Untuk wanita, lalu Graphic, kartu FR-181a, foto galeri opsional per key tech (FR-179 sampai FR-182a).
 5. Animasi hanya hover, fokus, dan reveal judul sekali (FR-184a). Mobile dari 320 sampai 1440 px.
 6. AC-38 sampai AC-41, Playwright dan axe dengan dan tanpa DIN, Delivery Gate anti-slop. Tambahan: favicon baru (ico, png 96, svg, apple-touch-icon).
+
+## Sprint 32: Produk lebih lebar, Graphic di kanan, cara beli satu tombol
+
+1. Wadah konten sampai 1680 px dengan padding samping yang sama, paragraf tetap sekitar 60ch, grid kartu `repeat(auto-fill, minmax(320px, 1fr))`. Cek 1440, 1680, 1920.
+2. Mulai 1280 px Produk dua kolom: Core di kiri, Graphic kolom sempit sticky di kanan yang bisa scroll sendiri. Di bawah 1280 Graphic turun ke bawah Core.
+3. Potongan di kartu jadi radiogroup (panah, 44x44, hanya yang punya link, pertama terpilih) dengan satu tombol utama "Beli <potongan> di Shopee". Collab satu tombol gaya sama, lebih kecil.
+4. Logo FLEXE dari `brand-src/tech/nvm-flexe.png`. AEZY 2 memakai logo AEZY dengan teks 2 lewat migrasi 0009 dan seed.
+5. `check.sh`, satu putaran Playwright dan axe di build produksi dengan DIN, migrasi 0009 up, down, up, data uji dibersihkan.
 
 ## Pekerjaan berikutnya
 
@@ -633,3 +642,13 @@ Delivery Gate anti-slop Sprint 26:
 - Test: `e2e/sprint31.spec.ts` (AC-38, AC-39, AC-40 untuk halaman Inggris di lebar tengah, FR-181a, FR-182a, FR-183a, FR-184a tanpa IntersectionObserver dan tanpa JS, favicon). `WIDTHS` ditambah 414. Test ilustrasi dihapus, diganti "tidak ada animasi berjalan saat diam" dan "baris Size ditandai langsung".
 - Hasil: `check.sh` lolos. Dengan DIN: produksi 201/201, dev 169 lolos (32 khusus produksi). Tanpa DIN: produksi 201/201, dev 169. Lighthouse HP: Beranda 95 sampai 97, Produk 94 sampai 96, Accessibility dan Best Practices 100, CLS 0,001. Pembersihan data uji: semua kolom cek 0.
 - Menunggu user: deploy frontend (tanpa migrasi), cek `favicon.svg` di VM memakai image/svg+xml.
+
+### Sprint 32
+
+- Lebar: `.wrap` sampai 1680 px (padding sama), kelas `.card-grid` `repeat(auto-fill, minmax(min(320px, 100%), 1fr))` di kartu Produk dan Testimoni, Galeri memakai kolom 320 px. Privasi dibatasi 60ch (sebelumnya 720 px, sekitar 85ch).
+- Produk mulai 1280 px: Core kiri, Graphic kolom 360 px sticky di bawah header dengan scroll sendiri (`tabindex="0"` supaya bisa digeser dengan keyboard saat belum ada link collab). Di bawah 1280 Graphic di bawah Core.
+- Cara beli: komponen `TechBuy` (radiogroup potongan yang punya link, panah dan Home/End, 44x44, pertama terpilih) dengan satu tombol `btn-primary` "Beli <potongan> di Shopee" (kamus `product.buyCut` per kanal), selebar kartu di bawah 768 px. Potongan tanpa link tetap disebut. Collab memakai `btn-primary btn-compact` (44 px).
+- Logo: FLEXE dari `brand-src/tech/nvm-flexe.png` (365x160), AEZY 2 memakai logo AEZY dengan teks 2 lewat migrasi 0009 (hanya `logo_suffix` aezy-2, up dan down menjaga nilai lain) dan seed. Semua tech yang tampil kini berlogo.
+- Test: `e2e/sprint32.spec.ts` (pilihan potongan mengubah href dan label, satu tombol per kartu, gaya signal dua tema, tanpa scroll horizontal 320, 768, 1280, 1920 di semua rute publik, lebar 1440, 1680, 1920, sticky dan scroll Graphic, logo). Test lama disesuaikan ke radiogroup dan logo baru. `TestMigration0009` di Go.
+- Hasil: `check.sh` lolos. Satu putaran produksi dengan DIN 212/218, enam gagal dari test baru dan axe (wadah scroll tanpa fokus, harapan kolom 1440, ukuran paragraf, Privasi 85ch), diperbaiki lalu spec terkait diulang: 49/49 dan 74/74. Migrasi 0009 up, down, up di `nvm_compro_test` lolos, tech lain tidak berubah. Pembersihan data uji: semua kolom cek 0.
+- Menunggu user: deploy backend (migrasi 0009) dan frontend.

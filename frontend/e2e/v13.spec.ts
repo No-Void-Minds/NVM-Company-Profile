@@ -88,7 +88,7 @@ test.describe('FR-142 Produk sebagai landing', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
   })
 
-  test('keyboard: dari indeks lompat ke kartu, lalu Tab menuju tombol beli pertama', async ({
+  test('keyboard: dari indeks lompat ke kartu, panah memilih potongan, Tab ke tombol beli', async ({
     page,
   }) => {
     await page.goto('/produk')
@@ -99,10 +99,27 @@ test.describe('FR-142 Produk sebagai landing', () => {
       .focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/#produk-aezy$/)
-    // The card has no control before its buy buttons, so the first Tab lands on Regular
+    // The card has no control before its cut choice, so the first Tab lands on the picked cut
     await page.keyboard.press('Tab')
     const card = page.getByRole('article', { name: 'AEZY', exact: true })
-    await expect(card.getByRole('link', { name: /^Beli di Shopee, Regular AEZY/ })).toBeFocused()
+    const regular = card.getByRole('radio', { name: 'Regular' })
+    const polo = card.getByRole('radio', { name: 'Polo' })
+    await expect(regular).toBeFocused()
+    await expect(regular).toHaveAttribute('aria-checked', 'true')
+    // Arrows move choice and focus together and wrap at both ends
+    await page.keyboard.press('ArrowRight')
+    await expect(polo).toBeFocused()
+    await expect(polo).toHaveAttribute('aria-checked', 'true')
+    await expect(regular).toHaveAttribute('aria-checked', 'false')
+    await page.keyboard.press('ArrowRight')
+    await expect(regular).toBeFocused()
+    await page.keyboard.press('ArrowLeft')
+    await expect(polo).toBeFocused()
+    // Only the picked cut is a Tab stop, so the next Tab is the one buy button
+    await page.keyboard.press('Tab')
+    const buy = card.getByRole('link', { name: /^Beli Polo di Shopee, AEZY/ })
+    await expect(buy).toBeFocused()
+    await expect(buy).toHaveAttribute('href', /Polo/i)
   })
 
   test('versi Inggris memakai Cut dan label kanal', async ({ page }) => {
@@ -110,7 +127,9 @@ test.describe('FR-142 Produk sebagai landing', () => {
     await settled(page)
     const card = page.getByRole('article', { name: 'AEZY', exact: true })
     await expect(card.getByText('Available cuts')).toBeVisible()
-    await expect(card.getByRole('link', { name: /^Buy on Shopee/ })).toHaveCount(2)
+    await expect(card.getByRole('radio')).toHaveText(['Regular', 'Polo'])
+    await expect(card.getByRole('link', { name: /^Buy .*on Shopee/ })).toHaveCount(1)
+    await expect(card.getByRole('link', { name: /^Buy Regular on Shopee, AEZY/ })).toBeVisible()
     await expect(page.getByRole('article', { name: 'THERCO', exact: true })).toContainText(
       'No cut options',
     )
@@ -118,13 +137,12 @@ test.describe('FR-142 Produk sebagai landing', () => {
 })
 
 test.describe('FR-165, FR-166 nama dan logo tech', () => {
-  const WITH_LOGO = ['aezy', 'formlock', 'puffmax', 'antshell', 'curflex', 'therco']
-  // AEZY COTTON and FORMLOCK 2 reuse their family logo with a suffix (FR-171)
-  const MARKS = 8
+  const WITH_LOGO = ['aezy', 'formlock', 'puffmax', 'antshell', 'curflex', 'therco', 'flexe']
+  // AEZY 2, AEZY COTTON, and FORMLOCK 2 reuse their family logo with a suffix (FR-171).
+  // Every visible tech now has a logo; MELTWRAP is hidden.
+  const MARKS = 10
 
-  test('Produk dan Teknologi memakai logo bila ada, teks D-DIN bila tidak, nama tetap terbaca', async ({
-    page,
-  }) => {
+  test('Produk dan Teknologi memakai logo, nama tetap terbaca', async ({ page }) => {
     await page.goto('/produk')
     await settled(page)
     const aezy = page.getByRole('article', { name: 'AEZY', exact: true })
@@ -132,8 +150,8 @@ test.describe('FR-165, FR-166 nama dan logo tech', () => {
     await expect(logo).toHaveAttribute('aria-hidden', 'true')
     await expect(aezy.getByRole('heading', { name: 'AEZY', exact: true })).toBeVisible()
     const flexe = page.getByRole('article', { name: 'FLEXE', exact: true })
-    await expect(flexe.locator('.tech-mark-logo')).toHaveCount(0)
-    await expect(flexe.locator('h4')).toHaveText('FLEXE')
+    await expect(flexe.locator('h4 .tech-mark-logo')).toBeVisible()
+    await expect(flexe.getByRole('heading', { name: 'FLEXE', exact: true })).toBeVisible()
     await expect(page.getByTestId('tech-list').locator('.tech-mark-logo')).toHaveCount(MARKS)
 
     // Every listed file exists, so no logo is a broken mask
@@ -270,11 +288,12 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
       await pub.goto('/produk')
       await settled(pub)
       const card = pub.getByRole('article', { name: 'AEZY', exact: true })
-      await expect(card.getByRole('link', { name: /^Beli di toko NVM, Regular/ })).toHaveAttribute(
-        'href',
-        SHOPIFY_REGULAR,
-      )
-      await expect(card.getByRole('link', { name: /^Beli di Shopee, Polo/ })).toBeVisible()
+      await expect(
+        card.getByRole('link', { name: /^Beli Regular di toko NVM, AEZY/ }),
+      ).toHaveAttribute('href', SHOPIFY_REGULAR)
+      // Polo has no Shopify link yet, so it falls back to Shopee and the label says so
+      await card.getByRole('radio', { name: 'Polo' }).click()
+      await expect(card.getByRole('link', { name: /^Beli Polo di Shopee, AEZY/ })).toBeVisible()
       await expect(pub.getByText(/Harga dan stok selalu mengikuti toko NVM/)).toBeVisible()
       await visitor.close()
 

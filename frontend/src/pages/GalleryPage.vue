@@ -128,7 +128,7 @@ const { channel: storeChannel, url: storeUrl } = useStore()
             <img
               :src="item.image.src"
               :srcset="item.image.srcset"
-              sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw"
+              sizes="(min-width: 40rem) 480px, 100vw"
               :width="item.image.width"
               :height="item.image.height"
               :alt="item.alt"
@@ -188,7 +188,7 @@ const { channel: storeChannel, url: storeUrl } = useStore()
 
 <style scoped>
 .masonry {
-  columns: 1;
+  columns: 320px;
   column-gap: 16px;
 }
 
@@ -207,17 +207,5 @@ const { channel: storeChannel, url: storeUrl } = useStore()
 
 .tap-icon:active {
   background: var(--raised);
-}
-
-@media (min-width: 40rem) {
-  .masonry {
-    columns: 2;
-  }
-}
-
-@media (min-width: 64rem) {
-  .masonry {
-    columns: 3;
-  }
 }
 </style>

@@ -128,16 +128,16 @@ test.describe('AC-39 Produk untuk semua kalangan', () => {
     await expect(page.locator('#produk-curflex')).toBeInViewport()
   })
 
-  test('kartu: nomor, potongan sebagai chip, tombol beli selebar kartu di HP, tautan detail', async ({
+  test('kartu: nomor, potongan sebagai pilihan, tombol beli selebar kartu di HP, tautan detail', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto('/produk')
     await settled(page)
     const card = page.getByRole('article', { name: 'AEZY', exact: true })
-    await expect(card.locator('.chip')).toHaveText(['Regular', 'Fitted', 'Polo'])
+    await expect(card.getByRole('radio')).toHaveText(['Regular', 'Polo'])
     await expect(card).toContainText('01')
-    const button = card.getByRole('link', { name: /^Beli di Shopee, Regular AEZY/ })
+    const button = card.getByRole('link', { name: /^Beli Regular di Shopee, AEZY/ })
     const [buttonBox, cardBox] = [await button.boundingBox(), await card.boundingBox()]
     // Full width inside the 16 px padding on each side
     expect(buttonBox!.width).toBeGreaterThanOrEqual(cardBox!.width - 2 * 16 - 2)
@@ -145,7 +145,7 @@ test.describe('AC-39 Produk untuk semua kalangan', () => {
     await expect(detail).toHaveAttribute('href', '/teknologi#lab-aezy')
     // FR-181a: body text of the card is at least 16 px
     const sizes = await card
-      .locator('p:not(.spec-label), li.chip, a')
+      .locator('p:not(.spec-label), [role="radio"], a')
       .evaluateAll((all) => all.map((el) => parseFloat(getComputedStyle(el).fontSize)))
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16)
   })

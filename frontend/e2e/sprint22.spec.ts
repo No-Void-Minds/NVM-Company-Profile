@@ -7,10 +7,10 @@ test.describe('Sprint 22 layout HP', () => {
     await page.goto('/produk')
     await settled(page)
     const card = page.getByRole('article', { name: 'AEZY', exact: true })
-    await expect(card.getByRole('link', { name: /^Beli di Shopee, Regular/ })).toBeVisible()
-    await expect(card.getByRole('link', { name: /^Beli di Shopee, Polo/ })).toBeVisible()
-    // Fitted has no link yet and still shows, as a cut chip and in the no-link line
-    await expect(card.locator('li.chip').filter({ hasText: 'Fitted' })).toBeVisible()
+    await expect(card.getByRole('radio', { name: 'Regular' })).toBeVisible()
+    await expect(card.getByRole('radio', { name: 'Polo' })).toBeVisible()
+    await expect(card.getByRole('link', { name: /^Beli Regular di Shopee/ })).toBeVisible()
+    // Fitted has no link yet, so it is no choice but still named in the no-link line
     await expect(card.getByText('Belum ada link beli: Fitted')).toBeVisible()
     await expect(page.getByRole('article', { name: 'THERCO', exact: true })).toContainText(
       'Tanpa pilihan potongan',
@@ -25,7 +25,7 @@ test.describe('Sprint 22 layout HP', () => {
     await settled(page)
     const button = page
       .getByRole('article', { name: 'FORMLOCK', exact: true })
-      .getByRole('link', { name: /^Beli di Shopee, Oversized/ })
+      .getByRole('link', { name: /^Beli .*di Shopee/ })
     const box = await button.boundingBox()
     expect(box && box.x + box.width).toBeLessThanOrEqual(320)
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)

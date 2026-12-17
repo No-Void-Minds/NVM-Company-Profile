@@ -54,15 +54,16 @@ test.describe('FR-132 kartu Produk', () => {
     await settled(page)
     const card = page.getByRole('article', { name: 'AEZY', exact: true })
     const regular = card.getByRole('link', {
-      name: 'Beli di Shopee, Regular AEZY (buka di tab baru)',
+      name: 'Beli Regular di Shopee, AEZY (buka di tab baru)',
     })
     await expect(regular).toHaveAttribute('href', AEZY_REGULAR)
     await expect(regular).toHaveAttribute('target', '_blank')
     await expect(regular).toHaveAttribute('rel', 'noopener noreferrer')
     // AEZY Fitted exists as a cut but has no link yet
-    await expect(card.getByRole('link', { name: /Fitted/ })).toHaveCount(0)
+    await expect(card.getByRole('radio', { name: 'Fitted' })).toHaveCount(0)
     await expect(card.getByText('Belum ada link beli')).toHaveCount(1)
-    await expect(card.getByRole('link', { name: /^Beli di Shopee/ })).toHaveCount(2)
+    // One buy button per card, whatever the number of cuts (Sprint 32)
+    await expect(card.getByRole('link', { name: /^Beli .*di Shopee/ })).toHaveCount(1)
 
     await expect(
       page
@@ -77,8 +78,10 @@ test.describe('FR-132 kartu Produk', () => {
   test('versi Inggris', async ({ page }) => {
     await page.goto('/en/produk')
     await settled(page)
+    const card = page.getByRole('article', { name: 'AEZY', exact: true })
+    await card.getByRole('radio', { name: 'Polo' }).click()
     await expect(
-      page.getByRole('link', { name: 'Buy on Shopee, Polo AEZY (opens in a new tab)' }),
+      card.getByRole('link', { name: 'Buy Polo on Shopee, AEZY (opens in a new tab)' }),
     ).toHaveAttribute('href', AEZY_POLO)
     await expect(page.getByText('No buy link yet').first()).toBeAttached()
   })

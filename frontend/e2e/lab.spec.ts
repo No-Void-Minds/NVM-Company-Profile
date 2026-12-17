@@ -139,9 +139,10 @@ test.describe('AC-35 warna tech', () => {
       await expect(cotton.locator('.tech-mark-logo')).toBeVisible()
       const formlock2 = page.getByRole('article', { name: 'FORMLOCK 2', exact: true })
       await expect(formlock2.locator('.tech-mark-suffix')).toHaveText('2')
-      // No file yet: the name shows as colored text, without the suffix (FR-171)
+      // Migration 0009: AEZY 2 reuses the AEZY logo with the suffix 2, like FORMLOCK 2
       const aezy2 = page.getByRole('article', { name: 'AEZY 2', exact: true })
-      await expect(aezy2.locator('.tech-mark-logo, .tech-mark-suffix')).toHaveCount(0)
+      await expect(aezy2.locator('.tech-mark-suffix')).toHaveText('2')
+      await expect(aezy2.locator('.tech-mark-logo')).toBeVisible()
       expect(await axeViolations(page)).toEqual([])
 
       await page.goto('/teknologi#lab-formlock-2')
@@ -156,8 +157,7 @@ test.describe('AC-35 warna tech', () => {
     const tech = shown.find((t) => t.key === 'aezy')!
     const button = page
       .getByRole('article', { name: 'AEZY', exact: true })
-      .getByRole('link', { name: /^Beli di Shopee/ })
-      .first()
+      .getByRole('link', { name: /^Beli Regular di Shopee/ })
     await expect(button).not.toHaveCSS('color', rgb(tech.color_light))
   })
 })

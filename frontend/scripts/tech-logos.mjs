@@ -18,6 +18,7 @@ const SOURCES = {
   antshell: 'antshell-white.png',
   curflex: 'curflex-white.png',
   therco: 'therco-white.png',
+  flexe: 'nvm-flexe.png',
 }
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')

@@ -238,6 +238,34 @@ func TestMigration0007(t *testing.T) {
 	}
 }
 
+// 0009 (Sprint 32) only gives AEZY 2 the suffix 2, matching the seed, and down only undoes
+// the value it set.
+func TestMigration0009(t *testing.T) {
+	up := readFile(t, "../../migrations/0009_aezy2_suffix.up.sql")
+	down := readFile(t, "../../migrations/0009_aezy2_suffix.down.sql")
+	statements := regexp.MustCompile(`(?m)^[A-Z]+ .*$`)
+	if got := statements.FindAllString(up, -1); len(got) != 1 ||
+		got[0] != "UPDATE techs SET logo_suffix = '2' WHERE key = 'aezy-2' AND logo_suffix = '';" {
+		t.Errorf("0009 up: %q", got)
+	}
+	if got := statements.FindAllString(down, -1); len(got) != 1 ||
+		got[0] != "UPDATE techs SET logo_suffix = '' WHERE key = 'aezy-2' AND logo_suffix = '2';" {
+		t.Errorf("0009 down: %q", got)
+	}
+	var rows []struct {
+		Key        string `json:"key"`
+		LogoSuffix string `json:"logo_suffix"`
+	}
+	if err := json.Unmarshal([]byte(readFile(t, "seed/techs.json")), &rows); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range rows {
+		if r.Key == "aezy-2" && r.LogoSuffix != "2" {
+			t.Errorf("seed aezy-2 logo_suffix %q, harus 2", r.LogoSuffix)
+		}
+	}
+}
+
 // 0008 (SRS 15.11, AC-37) fills the store Lab data exactly as the seed JSON says and never
 // touches on_rack, visible, genders, fits, or the buy links. Down drops every column it added.
 func TestMigration0008MatchesSeed(t *testing.T) {

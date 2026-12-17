@@ -242,6 +242,11 @@ export const id = {
     noCut: 'Tanpa pilihan potongan',
     noLink: 'Belum ada link beli',
     buyLabel: (buy: string, item: string) => `${buy}, ${item}`,
+    // The one buy button of a card names the picked cut and follows the channel (FR-154)
+    buyCut: {
+      shopee: (fit: string) => `Beli ${fit} di Shopee`,
+      shopify: (fit: string) => `Beli ${fit} di toko NVM`,
+    },
     comingSoon: 'Coming soon',
     // Core grouped by the genders field (FR-180a)
     groups: { men: 'Untuk pria', women: 'Untuk wanita' },

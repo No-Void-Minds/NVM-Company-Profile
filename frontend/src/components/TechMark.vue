@@ -3,12 +3,13 @@ import { computed } from 'vue'
 import type { Tech } from '@/api/types'
 
 // Logo file in public/brand/tech and its width / height, printed by scripts/tech-logos.mjs
-// (FR-166). AEZY COTTON and FORMLOCK 2 reuse their family logo with a suffix (FR-171). Keys
+// (FR-166). AEZY 2, AEZY COTTON and FORMLOCK 2 reuse their family logo with a suffix (FR-171). Keys
 // without an entry have no file yet, so no request is made for them.
 const AEZY = { file: 'aezy', ratio: 422 / 160 }
 const FORMLOCK = { file: 'formlock', ratio: 800 / 160 }
 const TECH_LOGOS: Record<string, { file: string; ratio: number }> = {
   aezy: AEZY,
+  'aezy-2': AEZY,
   'aezy-cotton': AEZY,
   formlock: FORMLOCK,
   'formlock-2': FORMLOCK,
@@ -16,6 +17,7 @@ const TECH_LOGOS: Record<string, { file: string; ratio: number }> = {
   antshell: { file: 'antshell', ratio: 379 / 160 },
   curflex: { file: 'curflex', ratio: 946 / 160 },
   therco: { file: 'therco', ratio: 864 / 160 },
+  flexe: { file: 'flexe', ratio: 365 / 160 },
 }
 
 const props = defineProps<{

@@ -223,6 +223,8 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `product.noCut` | No cut options | Tanpa pilihan potongan |
 | `product.noLink` | No buy link yet | Belum ada link beli |
 | `product.buyLabel` | {buy}, {item} | {buy}, {item} |
+| `product.buyCut.shopee` | Buy {fit} on Shopee | Beli {fit} di Shopee |
+| `product.buyCut.shopify` | Buy {fit} at the NVM store | Beli {fit} di toko NVM |
 | `product.comingSoon` | Coming soon | Coming soon |
 | `product.groups.men` | For men | Untuk pria |
 | `product.groups.women` | For women | Untuk wanita |

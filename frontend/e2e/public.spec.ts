@@ -205,12 +205,12 @@ test.describe('AC-04, AC-05 Size', () => {
 })
 
 test.describe('Produk', () => {
-  test('kartu tech dengan tombol beli per potongan, BR-04 Coming soon', async ({ page }) => {
+  test('kartu tech dengan satu tombol beli, BR-04 Coming soon', async ({ page }) => {
     await page.goto('/produk')
     await settled(page)
     const card = page.getByRole('article', { name: 'AEZY', exact: true })
     await expect(card.getByRole('heading', { name: 'AEZY' })).toBeVisible()
-    await expect(card.getByRole('link', { name: /^Beli di Shopee, Regular AEZY/ })).toHaveAttribute(
+    await expect(card.getByRole('link', { name: /^Beli Regular di Shopee, AEZY/ })).toHaveAttribute(
       'href',
       'https://shopee.co.id/No-Void-Minds-AEZY-Regular-T-Shirt-Core-i.462123491.25438116155',
     )

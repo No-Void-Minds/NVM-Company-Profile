@@ -16,15 +16,22 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Wide screens use most of their width (Sprint 32); paragraphs keep their own ch limit */
   .wrap {
     width: 100%;
-    max-width: 1440px;
+    max-width: 1680px;
     margin-inline: auto;
     padding-inline: 24px;
   }
 
   .section {
     padding-block: 56px;
+  }
+
+  /* As many 320px columns as fit, so wide screens get more cards instead of empty room.
+     min() keeps one column inside a 320px phone. */
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   }
 
   .skip-link {
@@ -93,6 +100,12 @@
 
   .btn-primary:not(:disabled):active {
     background: var(--fg);
+  }
+
+  /* A smaller buy button for collab rows, same look as the main one */
+  .btn-compact {
+    min-height: 44px;
+    padding: 8px 16px;
   }
 
   .btn-secondary {
