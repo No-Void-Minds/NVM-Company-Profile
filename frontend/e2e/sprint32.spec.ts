@@ -166,7 +166,7 @@ test.describe('cara beli satu tombol', () => {
     await expect(page.getByText(/Tanpa pilihan potongan|Belum ada link beli:/)).toHaveCount(0)
   })
 
-  test('setiap tech tepat satu kali, tech dua gender di kelompok ketiga', async ({ page }) => {
+  test('setiap tech tepat satu kali dalam satu grid, tech dua gender juga', async ({ page }) => {
     // The seed has no tech for both genders, so FLEXE gets both in the browser only
     let techs: Tech[] = []
     await page.route('**/api/techs?*', async (route) => {
@@ -181,25 +181,13 @@ test.describe('cara beli satu tombol', () => {
     await expect(
       page.getByRole('article', { name: 'FLEXE', exact: true }).locator('[data-gender]'),
     ).toHaveText('Pria, Wanita')
-    for (const tech of techs) {
+    await expect(page.getByTestId('tech-list')).toHaveCount(1)
+    const cards = page.getByTestId('tech-list').getByRole('article')
+    await expect(cards).toHaveCount(techs.length)
+    for (const [index, tech] of techs.entries()) {
       await expect(page.getByRole('article', { name: tech.name, exact: true })).toHaveCount(1)
-      const group = tech.genders.length > 1 ? 'unisex' : tech.genders[0]
-      await expect(
-        page
-          .locator(`section[data-group="${group}"]`)
-          .getByRole('article', { name: tech.name, exact: true }),
-      ).toHaveCount(1)
+      await expect(cards.nth(index)).toHaveAccessibleName(tech.name)
     }
-    const unisex = page.locator('section[data-group="unisex"]')
-    const both = techs.filter((tech) => tech.genders.length > 1)
-    expect(both.length).toBeGreaterThan(0)
-    await expect(unisex.locator('h3')).toHaveText('Untuk pria dan wanita')
-    await expect(unisex.getByRole('article')).toHaveCount(both.length)
-    await expect(page.locator('section[data-group] h3')).toHaveText([
-      'Untuk pria',
-      'Untuk wanita',
-      'Untuk pria dan wanita',
-    ])
   })
 
   test('di 768 ke atas tombol beli selebar isinya', async ({ page }) => {

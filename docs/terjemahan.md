@@ -225,9 +225,6 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `product.buyCut.shopee` | Buy {fit} on Shopee | Beli {fit} di Shopee |
 | `product.buyCut.shopify` | Buy {fit} at the NVM store | Beli {fit} di toko NVM |
 | `product.comingSoon` | Coming soon | Coming soon |
-| `product.groups.men` | For men | Untuk pria |
-| `product.groups.women` | For women | Untuk wanita |
-| `product.groups.unisex` | For men and women | Untuk pria dan wanita |
 | `product.genders.men` | Men | Pria |
 | `product.genders.women` | Women | Wanita |
 | `product.jump` | Jump to a tech card | Lompat ke kartu tech |

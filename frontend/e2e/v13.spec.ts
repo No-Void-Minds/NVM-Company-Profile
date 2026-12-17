@@ -378,14 +378,9 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
       const pub = await visitor.newPage()
       await pub.goto('/produk')
       await settled(pub)
-      // Made for both genders, FLEXE shows once, in the men and women group
+      // Made for both genders, FLEXE still shows once
       const cards = pub.getByRole('article', { name: 'FLEXE', exact: true })
       await expect(cards).toHaveCount(1)
-      await expect(
-        pub
-          .locator('section[data-group="unisex"]')
-          .getByRole('article', { name: 'FLEXE', exact: true }),
-      ).toHaveCount(1)
       await expect(cards.first().locator('[data-gender]')).toHaveText('Pria, Wanita')
       await expect(pub.locator('#produk-flexe')).toHaveCount(1)
       await visitor.close()
