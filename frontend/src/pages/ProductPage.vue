@@ -39,16 +39,16 @@ const hasScores = (tech: Tech) => Boolean(tech.score_comparator) && tech.scores.
 // Same numbering as the Teknologi index, which lists the same API order
 const numberOf = computed(() => new Map(list.value.map((tech, index) => [tech.key, index + 1])))
 
-// A tech made for both genders shows in both groups. Only its first card carries the id that
-// the jump index and old ?tech= links point at.
+// Men only, women only, then both, so every tech shows exactly once
+const GROUPS = ['men', 'women', 'unisex'] as const
+const groupOf = (tech: Tech): (typeof GROUPS)[number] =>
+  GENDERS.every((g) => tech.genders.includes(g)) ? 'unisex' : tech.genders[0]!
 const groups = computed(() =>
-  GENDERS.map((gender) => ({
+  GROUPS.map((gender) => ({
     gender,
-    techs: list.value.filter((tech) => tech.genders.includes(gender)),
+    techs: list.value.filter((tech) => groupOf(tech) === gender),
   })).filter((group) => group.techs.length > 0),
 )
-const anchors = (tech: Tech, gender: Gender) =>
-  GENDERS.find((g) => tech.genders.includes(g)) === gender
 
 // First gallery photo whose category is the tech key, in any letter case (FR-182a)
 const photoOf = computed(() => {
@@ -143,7 +143,7 @@ const stop = watch(loaded, async (ready) => {
             <ul class="card-grid mt-2 grid gap-3" data-testid="tech-list">
               <li v-for="tech in group.techs" :key="tech.key">
                 <article
-                  :id="anchors(tech, group.gender) ? `produk-${tech.key}` : undefined"
+                  :id="`produk-${tech.key}`"
                   :aria-labelledby="`produk-${group.gender}-${tech.key}-name`"
                   class="tech-card"
                   :style="{ '--tech-light': tech.color_light, '--tech-dark': tech.color_dark }"

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import type { Collab } from '../src/api/types'
+import type { Collab, Tech } from '../src/api/types'
 import {
   axeViolations,
   expect,
@@ -164,6 +164,42 @@ test.describe('cara beli satu tombol', () => {
     await expect(therco.getByRole('list', { name: 'Keunggulan' }).locator('li')).toHaveCount(3)
     await expect(therco.getByRole('table')).toHaveCount(0)
     await expect(page.getByText(/Tanpa pilihan potongan|Belum ada link beli:/)).toHaveCount(0)
+  })
+
+  test('setiap tech tepat satu kali, tech dua gender di kelompok ketiga', async ({ page }) => {
+    // The seed has no tech for both genders, so FLEXE gets both in the browser only
+    let techs: Tech[] = []
+    await page.route('**/api/techs?*', async (route) => {
+      const res = await route.fetch()
+      techs = ((await res.json()) as Tech[]).map((tech) =>
+        tech.key === 'flexe' ? { ...tech, genders: ['men', 'women'] } : tech,
+      )
+      await route.fulfill({ response: res, json: techs })
+    })
+    await page.goto('/produk')
+    await settled(page)
+    await expect(
+      page.getByRole('article', { name: 'FLEXE', exact: true }).locator('[data-gender]'),
+    ).toHaveText('Pria, Wanita')
+    for (const tech of techs) {
+      await expect(page.getByRole('article', { name: tech.name, exact: true })).toHaveCount(1)
+      const group = tech.genders.length > 1 ? 'unisex' : tech.genders[0]
+      await expect(
+        page
+          .locator(`section[data-group="${group}"]`)
+          .getByRole('article', { name: tech.name, exact: true }),
+      ).toHaveCount(1)
+    }
+    const unisex = page.locator('section[data-group="unisex"]')
+    const both = techs.filter((tech) => tech.genders.length > 1)
+    expect(both.length).toBeGreaterThan(0)
+    await expect(unisex.locator('h3')).toHaveText('Untuk pria dan wanita')
+    await expect(unisex.getByRole('article')).toHaveCount(both.length)
+    await expect(page.locator('section[data-group] h3')).toHaveText([
+      'Untuk pria',
+      'Untuk wanita',
+      'Untuk pria dan wanita',
+    ])
   })
 
   test('di 768 ke atas tombol beli selebar isinya', async ({ page }) => {

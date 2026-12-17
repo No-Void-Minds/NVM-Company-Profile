@@ -248,7 +248,7 @@ export const id = {
     },
     comingSoon: 'Coming soon',
     // Core grouped by the genders field (FR-180a)
-    groups: { men: 'Untuk pria', women: 'Untuk wanita' },
+    groups: { men: 'Untuk pria', women: 'Untuk wanita', unisex: 'Untuk pria dan wanita' },
     // Gender label on Produk cards and Graphic rows, in the page language
     genders: { men: 'Pria', women: 'Wanita' },
     jump: 'Lompat ke kartu tech',

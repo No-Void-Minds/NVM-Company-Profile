@@ -369,7 +369,7 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
       const saved = page.waitForResponse(
         (res) => res.url().endsWith('/api/admin/techs/flexe') && res.request().method() === 'PATCH',
       )
-      await flexe.getByRole('checkbox', { name: 'Men', exact: true }).check()
+      await flexe.getByRole('checkbox', { name: 'Pria', exact: true }).check()
       expect((await saved).ok()).toBe(true)
 
       const visitor = await browser.newContext({
@@ -378,9 +378,14 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
       const pub = await visitor.newPage()
       await pub.goto('/produk')
       await settled(pub)
-      // Made for both genders, FLEXE now shows in both groups (FR-180a)
+      // Made for both genders, FLEXE shows once, in the men and women group
       const cards = pub.getByRole('article', { name: 'FLEXE', exact: true })
-      await expect(cards).toHaveCount(2)
+      await expect(cards).toHaveCount(1)
+      await expect(
+        pub
+          .locator('section[data-group="unisex"]')
+          .getByRole('article', { name: 'FLEXE', exact: true }),
+      ).toHaveCount(1)
       await expect(cards.first().locator('[data-gender]')).toHaveText('Pria, Wanita')
       await expect(pub.locator('#produk-flexe')).toHaveCount(1)
       await visitor.close()

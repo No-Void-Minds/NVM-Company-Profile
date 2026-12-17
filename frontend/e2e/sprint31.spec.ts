@@ -107,21 +107,30 @@ test.describe('AC-39 Produk untuk semua kalangan', () => {
       await expect(page.locator(href)).toHaveCount(1)
     }
 
-    for (const gender of ['men', 'women'] as const) {
-      const expected = techs.filter((tech) => tech.genders.includes(gender)).map((t) => t.name)
+    const TITLES = { men: 'Untuk pria', women: 'Untuk wanita', unisex: 'Untuk pria dan wanita' }
+    const groupOf = (genders: string[]) => (genders.length > 1 ? 'unisex' : genders[0])
+    for (const gender of ['men', 'women', 'unisex'] as const) {
+      const expected = techs.filter((tech) => groupOf(tech.genders) === gender).map((t) => t.name)
       const group = page.locator(`section[data-group="${gender}"]`)
-      await expect(group.locator('h3')).toHaveText(gender === 'men' ? 'Untuk pria' : 'Untuk wanita')
+      if (expected.length === 0) {
+        await expect(group).toHaveCount(0)
+        continue
+      }
+      await expect(group.locator('h3')).toHaveText(TITLES[gender])
       const cards = group.getByRole('article')
       await expect(cards).toHaveCount(expected.length)
       for (const [index, name] of expected.entries()) {
         await expect(cards.nth(index)).toHaveAccessibleName(name)
       }
     }
-    // Graphic comes after both Core groups
+    // Graphic comes after the Core groups, which keep the order men, women, both
     const order = await page
       .locator('section[data-group] h3, #graphic-title')
       .evaluateAll((all) => all.map((el) => el.textContent?.trim()))
-    expect(order).toEqual(['Untuk pria', 'Untuk wanita', 'Graphic'])
+    expect(order).toEqual(
+      [...Object.values(TITLES), 'Graphic'].filter((title) => order.includes(title)),
+    )
+    expect(order.at(-1)).toBe('Graphic')
 
     await page.setViewportSize({ width: 375, height: 812 })
     await jump.getByRole('link', { name: 'CURFLEX' }).click()

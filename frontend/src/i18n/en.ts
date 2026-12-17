@@ -239,7 +239,7 @@ export const en: Messages = {
       shopify: (fit: string) => `Buy ${fit} at the NVM store`,
     },
     comingSoon: 'Coming soon',
-    groups: { men: 'For men', women: 'For women' },
+    groups: { men: 'For men', women: 'For women', unisex: 'For men and women' },
     genders: { men: 'Men', women: 'Women' },
     jump: 'Jump to a tech card',
     detail: (tech: string) => `See ${tech} details`,

@@ -12,7 +12,7 @@ import { useAsync } from '@/composables/useAsync'
 
 const CHANNELS: Channel[] = ['shopee', 'shopify']
 const CHANNEL_LABEL: Record<Channel, string> = { shopee: 'Shopee', shopify: 'Shopify' }
-const GENDER_LABEL: Record<Gender, string> = { men: 'Men', women: 'Women' }
+const GENDER_LABEL: Record<Gender, string> = { men: 'Pria', women: 'Wanita' }
 
 const techs = useAsync(() => adminApi.techs())
 const collabs = useAsync(() => adminApi.collabs())
@@ -115,7 +115,7 @@ function nextGenders(current: Gender[], gender: Gender, event: Event): Gender[] 
     : GENDERS.filter((g) => g === gender || current.includes(g))
   if (next.length === 0) {
     ;(event.target as HTMLInputElement).checked = true
-    actionError.value = 'Pilih minimal satu gender: Men atau Women.'
+    actionError.value = 'Pilih minimal satu gender: Pria atau Wanita.'
     return null
   }
   return next
