@@ -10,7 +10,11 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div role="status" class="knit-bg w-full" :style="{ minHeight: height }">
+  <div
+    role="status"
+    class="skeleton w-full border border-line bg-surface"
+    :style="{ minHeight: height }"
+  >
     <span class="sr-only">{{ label ?? t.state.loading }}</span>
   </div>
 </template>

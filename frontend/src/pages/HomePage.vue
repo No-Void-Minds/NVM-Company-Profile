@@ -1,38 +1,27 @@
 <script setup lang="ts">
 import { useSystemCount } from '@/composables/useSystemCount'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import type { Gender } from '@/api/types'
 import AppButton from '@/components/AppButton.vue'
-import KnitDivider from '@/components/KnitDivider.vue'
 import SectionHeading from '@/components/SectionHeading.vue'
 import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
+import TechIndex from '@/components/TechIndex.vue'
 import { GENDERS, pad2, SHOPEE_URL } from '@/composables/site'
 import { useAsync } from '@/composables/useAsync'
 import { useStore } from '@/composables/useStore'
 import { formatDate, useI18n } from '@/i18n'
-import { KnitField } from '@/motion/KnitField'
 
 const { lang, t, to } = useI18n()
-const hero = ref<HTMLElement | null>(null)
-const canvas = ref<HTMLCanvasElement | null>(null)
-let field: KnitField | null = null
-
-onMounted(() => {
-  if (!hero.value || !canvas.value) return
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  field = new KnitField(canvas.value, hero.value, reduced)
-  field.start()
-})
-onBeforeUnmount(() => field?.destroy())
 
 // The counts follow the gender filter (FR-148, FR-183)
 const labGender = ref<Gender | null>(null)
 const stats = useAsync(() => api.labStats(labGender.value ?? undefined))
 watch(labGender, () => void stats.run())
-// These two only decide whether a section exists, so a failure just hides it (FR-13).
+// These only decide whether a part shows, so a failure just hides it (FR-13).
+const techs = useAsync(() => api.techs(lang.value).catch(() => []))
 const gallery = useAsync(() => api.gallery(lang.value).catch(() => []))
 const testimonials = useAsync(() => api.testimonials().catch(() => []))
 
@@ -45,17 +34,21 @@ const { channel: storeChannel, url: storeUrl } = useStore()
 </script>
 
 <template>
-  <section ref="hero" class="hero measure-grid relative overflow-hidden border-b border-line">
-    <canvas ref="canvas" aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
-    <div class="wrap pointer-events-none relative py-8 lg:py-12">
-      <!-- Brand slogan, kept in English on both sites (FR-161) -->
-      <h1 class="text-h1" :lang="lang === 'id' ? 'en' : undefined">Engineered to perfection.</h1>
-      <p class="mt-3 max-w-[44ch] bg-bg text-h3">{{ t.home.lead }}</p>
-      <div class="pointer-events-auto mt-4 flex flex-wrap gap-2">
-        <AppButton :to="to('/teknologi')">{{ t.cta.seeSystems(systemCount) }}</AppButton>
-        <AppButton variant="secondary" :href="storeUrl">{{ t.buy[storeChannel] }}</AppButton>
-      </div>
+  <section class="wrap border-b border-line pt-6 pb-4 lg:pt-12">
+    <!-- Brand slogan, kept in English on both sites (FR-161) -->
+    <h1 class="text-h1" :lang="lang === 'id' ? 'en' : undefined">Engineered to perfection.</h1>
+    <p class="mt-3 max-w-[44ch] text-h3">{{ t.home.lead }}</p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <AppButton :to="to('/teknologi')">{{ t.cta.seeSystems(systemCount) }}</AppButton>
+      <AppButton variant="secondary" :href="storeUrl">{{ t.buy[storeChannel] }}</AppButton>
     </div>
+    <!-- The colored logos carry the identity the canvas used to (FR-183a) -->
+    <TechIndex
+      :techs="techs.data.value ?? []"
+      target="teknologi"
+      :label="t.home.systems"
+      class="mt-6"
+    />
   </section>
 
   <section aria-labelledby="lab-index-title" class="wrap section">
@@ -112,27 +105,24 @@ const { channel: storeChannel, url: storeUrl } = useStore()
     </dl>
   </section>
 
-  <KnitDivider />
-
   <section class="wrap section grid gap-6 lg:grid-cols-[3fr_2fr] lg:gap-12">
     <div>
-      <SectionHeading number="01" :title="t.home.lineTitle" />
+      <SectionHeading :title="t.home.lineTitle" />
       <p class="mt-3 max-w-[56ch] text-muted">{{ t.home.lineBody }}</p>
       <AppButton :to="to('/produk')" variant="secondary" class="mt-4">
         {{ t.home.lineCta }}
       </AppButton>
     </div>
     <div class="border-t border-line pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
-      <SectionHeading number="02" :title="t.home.b2bTitle" />
+      <SectionHeading :title="t.home.b2bTitle" />
       <p class="mt-3 text-muted">{{ t.home.b2bBody }}</p>
       <AppButton :to="to('/b2b')" variant="secondary" class="mt-4">{{ t.home.b2bCta }}</AppButton>
     </div>
   </section>
 
   <template v-if="testimonialPreview.length > 0">
-    <KnitDivider />
     <section class="wrap section">
-      <SectionHeading number="03" :title="t.home.buyersTitle" />
+      <SectionHeading :title="t.home.buyersTitle" />
       <ul class="mt-4 grid gap-4 lg:grid-cols-3">
         <li v-for="item in testimonialPreview" :key="item.id" class="border-t border-line pt-2">
           <p class="spec-label">
@@ -148,9 +138,8 @@ const { channel: storeChannel, url: storeUrl } = useStore()
   </template>
 
   <template v-if="galleryPreview.length > 0">
-    <KnitDivider />
     <section class="wrap section">
-      <SectionHeading number="04" :title="t.home.galleryTitle" />
+      <SectionHeading :title="t.home.galleryTitle" />
       <ul class="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
         <li v-for="item in galleryPreview" :key="item.id">
           <img
@@ -172,20 +161,3 @@ const { channel: storeChannel, url: storeUrl } = useStore()
     </section>
   </template>
 </template>
-
-<style scoped>
-/* Vertical swipes must still scroll the page on touch screens */
-.hero {
-  touch-action: pan-y;
-  min-height: min(80svh, 720px);
-  display: flex;
-  align-items: flex-end;
-}
-
-/* On a phone the field stays behind the text, but the next section starts in the first screen */
-@media (max-width: 47.99rem) {
-  .hero {
-    min-height: min(60svh, 520px);
-  }
-}
-</style>

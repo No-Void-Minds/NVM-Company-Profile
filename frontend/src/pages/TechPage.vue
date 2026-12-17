@@ -197,9 +197,7 @@ function choose(key: string) {
           :aria-label="t.tech.panel"
           tabindex="0"
         >
-          <Transition name="index-sync" mode="out-in">
-            <TechDetail :key="activeTech.key" :tech="activeTech" :number="activeIndex + 1" />
-          </Transition>
+          <TechDetail :key="activeTech.key" :tech="activeTech" :number="activeIndex + 1" />
         </aside>
       </div>
     </template>
@@ -242,16 +240,6 @@ function choose(key: string) {
   border: 1px solid var(--line);
   background: var(--surface);
   padding: 32px;
-}
-
-.index-sync-enter-active,
-.index-sync-leave-active {
-  transition: opacity 120ms ease;
-}
-
-.index-sync-enter-from,
-.index-sync-leave-to {
-  opacity: 0;
 }
 
 @media (hover: hover) {

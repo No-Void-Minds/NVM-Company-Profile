@@ -44,6 +44,7 @@ Acuan kebutuhan: SRS v1.3 (`docs/SRS-NVM-CompanyProfile-v1.3.docx`). Bagian 15 (
 | 28 | v1.3.1: Produk kembali landing (semua tech dan collab sekaligus, label gender), pemilih bertingkat dihapus | S | selesai (commit oleh user) |
 | 29 | v1.3.2: nama tech tanpa simbol merek dagang (FR-165), logo tech (FR-166), migrasi 0007 THERCO dan FLEXE ke Women | S | selesai (commit oleh user), deploy menunggu |
 | 30 | v1.3.3: data tech dari The Lab toko (FR-167 sampai FR-175), migrasi 0008, warna tech, font DIN | M | selesai (commit oleh user), deploy menunggu |
+| 31 | v1.3.4: tanpa ilustrasi dan PWA (FR-176, FR-177), Produk untuk semua kalangan (FR-179 sampai FR-182a), Beranda tanpa kanvas (FR-183a), audit tiga skill (FR-185), favicon baru | M | selesai (commit oleh user), deploy frontend menunggu |
 
 ---
 
@@ -292,6 +293,15 @@ Backup, `git pull`, `migrate up` (0006) ke `nvm_compro`, `compose up -d --build`
 3. Warna tech di TechMark (FR-170, FR-171), Produk berisi ringkasan FR-174, status usulan FR-173.
 4. Font DIN berbayar di luar repo, D-DIN sebagai cadangan. Test lolos dengan dan tanpa folder DIN.
 5. AC-34 sampai AC-36, Playwright dan axe lokal, data uji dibersihkan.
+
+## Sprint 31: Tanpa ilustrasi, Produk untuk semua kalangan (v1.3.4)
+
+1. Audit tiga skill (anti-slop After, ponytail-audit, checklist UX ui-ux-pro-max) di semua halaman publik sebelum perubahan, dicatat di `docs/audit-sprint31.md` beserta dial desain (FR-185).
+2. Hapus Knit Field, KnitDivider, swatch, Fabric Probe, ticker, penggaris Size, dan ikon PWA 192 dan 512 (FR-176, FR-177).
+3. Beranda: hero dari judul, lead, dan deretan logo tech berwarna sebagai tautan (FR-183a). Section lain dirapikan dengan prinsip yang sama.
+4. Produk: indeks lompat logo, kelompok Untuk pria, Untuk wanita, lalu Graphic, kartu FR-181a, foto galeri opsional per key tech (FR-179 sampai FR-182a).
+5. Animasi hanya hover, fokus, dan reveal judul sekali (FR-184a). Mobile dari 320 sampai 1440 px.
+6. AC-38 sampai AC-41, Playwright dan axe dengan dan tanpa DIN, Delivery Gate anti-slop. Tambahan: favicon baru (ico, png 96, svg, apple-touch-icon).
 
 ## Pekerjaan berikutnya
 
@@ -611,3 +621,15 @@ Delivery Gate anti-slop Sprint 26:
 - Font: DIN 300, 400, 500, 700 (woff2) di depan D-DIN. h1, h2, tombol, pilihan, dan navigasi 500. `frontend/public/fonts/din/` di `.gitignore`, Dockerfile dan `.dockerignore` tidak membuangnya. README langkah 5 Deploy LAN: salin empat woff2 saja, karena isi folder ikut tersaji publik. Vite dev dan `e2e/serve-dist.mjs` kini memberi 404 untuk font yang tidak ada (sama dengan nginx), dan 404 file DIN tidak dihitung sebagai error konsol.
 - Test: `e2e/lab.spec.ts` (AC-34 semua angka dan skor dibandingkan dengan seed di panel dan kartu, dua bahasa; AC-35 warna tech dua tema plus axe; AC-36 enam pilihan dan wind ANTSHELL; FR-173 usulan lewat respons API yang diubah; FR-174 urutan dan bagian kosong). Test lama disesuaikan ke data toko (hot 04, soft 04, tagline, label gender lewat `data-gender`). Test hover swatch kini mengukur selisih piksel (tengah peragaan lebih dari 5 persen, akhir kurang dari 1 persen), karena Chrome merasterisasi frame diam yang sama sedikit berbeda antara GPU dan CPU (dibuktikan dengan probe, ukuran kanvas sama).
 - Hasil: `check.sh` lolos, build bersih. Dengan DIN: dev 161 lolos (30 khusus produksi), produksi 191/191. Tanpa DIN: dev 161, produksi 191/191. Lebar 320 sampai 1440, dua tema, dua bahasa, axe 0. Pembersihan data uji: semua kolom cek 0 (cek baru: status tech).
+
+### Sprint 31
+
+- Audit: anti-slop (After), ponytail-audit, dan checklist UX ui-ux-pro-max sebelum perubahan, 14 temuan, dial ENERGY 1, RHYTHM 2, MOTION 1, hasil dan Delivery Gate di `docs/audit-sprint31.md` (semua PASS).
+- Dihapus: `motion/` (Knit Field, swatch, Fabric Probe), `KnitDivider`, `SwatchView`, `FabricProbeView`, `SiteTicker` (bergerak terus dan memotong isinya), `SizeRuler` (menunjuk angka cm, bukan posisi di tabel), `useReducedMotion`, pola `knit-bg` dan `measure-grid`, ikon 192 dan 512, kunci kamus `probe.*`, ticker, dan `tech.genderLabel`. Gerak yang bukan hover atau fokus ikut hilang: penanda Size yang meluncur, cross-fade panel dan tema, `scroll-behavior: smooth`.
+- Beranda: hero dari judul, lead, dua CTA, dan `TechIndex` (deretan logo tech berwarna ke `/teknologi#lab-<key>`, tinggi tetap, geser di dalam wadahnya). Nomor section dihapus karena meloncat saat testimoni kosong dan bersaing dengan nomor tech.
+- Produk: indeks lompat, Core dikelompokkan Untuk pria dan Untuk wanita (tech dua gender tampil di keduanya, id di kartu pertama), lalu Graphic tanpa gambar. Kartu: garis atas warna tech, nomor, badge, logo, tagline, satu angka, potongan sebagai chip, tombol beli per potongan selebar kartu di HP, sisa potongan tanpa link disebut, "Lihat detail <TECH>". Foto galeri opsional dengan kategori = key tech, rasio 4:3, lazy.
+- Keputusan: tombol primer jadi `--signal` (satu aksen untuk CTA). `body` tidak lagi memakai `overflow-x: clip`, jadi luberan terlihat oleh test. Padding samping HP 24 px. Hasil Size digulir hanya pada Enter, karena gulir saat blur membuat klik ke tab lain meleset. Filter Galeri memakai `.choice` supaya status terpilih terlihat. `useInView` aman tanpa IntersectionObserver.
+- Favicon (tambahan): empat tautan ikon baru di `index.html`, `favicon-32.png` dihapus, nginx dan `serve-dist` menyajikan `favicon.svg` (mime.types bawaan, image/svg+xml) dan `favicon-96.png`. `scripts/favicon.mjs` dan sumbernya dihapus karena akan menimpa ikon baru.
+- Test: `e2e/sprint31.spec.ts` (AC-38, AC-39, AC-40 untuk halaman Inggris di lebar tengah, FR-181a, FR-182a, FR-183a, FR-184a tanpa IntersectionObserver dan tanpa JS, favicon). `WIDTHS` ditambah 414. Test ilustrasi dihapus, diganti "tidak ada animasi berjalan saat diam" dan "baris Size ditandai langsung".
+- Hasil: `check.sh` lolos. Dengan DIN: produksi 201/201, dev 169 lolos (32 khusus produksi). Tanpa DIN: produksi 201/201, dev 169. Lighthouse HP: Beranda 95 sampai 97, Produk 94 sampai 96, Accessibility dan Best Practices 100, CLS 0,001. Pembersihan data uji: semua kolom cek 0.
+- Menunggu user: deploy frontend (tanpa migrasi), cek `favicon.svg` di VM memakai image/svg+xml.

@@ -71,8 +71,6 @@ export const en: Messages = {
     newTab: '(opens in a new tab)',
     darkTheme: 'Dark theme',
     switchLang: 'Baca halaman ini dalam Bahasa Indonesia',
-    pauseTicker: 'Pause the ticker',
-    playTicker: 'Play the ticker',
   },
 
   nav: {
@@ -218,18 +216,6 @@ export const en: Messages = {
     buyTitle: 'Buy',
     buyLabel: (name: string, fit: string, store: string) => `${fit} ${name} at ${store}`,
     sizeCta: (name: string, fit: string) => `Find your ${name} ${fit} size`.replace(/\s+/g, ' '),
-    genderLabel: (genders: string) => `For ${genders}`,
-  },
-
-  probe: {
-    label: 'Illustration, not a test result',
-    play: 'Show how the fabric behaves',
-    hot: 'Airflow passing through the knit',
-    shape: 'The grid holds its shape when pushed',
-    move: 'The grid stretches in four directions',
-    soft: 'Points swell, adding loft',
-    wind: 'A layer covers the surface',
-    layer: 'A shell over the grid',
   },
 
   product: {
@@ -250,6 +236,10 @@ export const en: Messages = {
     noLink: 'No buy link yet',
     buyLabel: (buy: string, item: string) => `${buy}, ${item}`,
     comingSoon: 'Coming soon',
+    groups: { men: 'For men', women: 'For women' },
+    jump: 'Jump to a tech card',
+    noLinkFor: (fits: string) => `No buy link yet: ${fits}`,
+    detail: (tech: string) => `See ${tech} details`,
   },
 
   b2b: {

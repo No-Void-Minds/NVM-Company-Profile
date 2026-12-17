@@ -5,7 +5,6 @@ import type { InquiryInput, InquiryKind } from '@/api/types'
 import AppButton from '@/components/AppButton.vue'
 import FormField from '@/components/FormField.vue'
 import IconSvg from '@/components/IconSvg.vue'
-import KnitDivider from '@/components/KnitDivider.vue'
 import SectionHeading from '@/components/SectionHeading.vue'
 import {
   serverFieldErrors,
@@ -130,8 +129,6 @@ async function submit() {
       </section>
     </div>
   </div>
-
-  <KnitDivider />
 
   <section ref="formSection" aria-labelledby="form-title" class="wrap section">
     <div v-if="successCode" class="max-w-[640px]">

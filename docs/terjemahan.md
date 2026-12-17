@@ -48,8 +48,6 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `layout.newTab` | (opens in a new tab) | (buka di tab baru) |
 | `layout.darkTheme` | Dark theme | Tema gelap |
 | `layout.switchLang` | Baca halaman ini dalam Bahasa Indonesia | Read this page in English |
-| `layout.pauseTicker` | Pause the ticker | Jeda teks berjalan |
-| `layout.playTicker` | Play the ticker | Jalankan teks berjalan |
 
 ## nav
 
@@ -207,20 +205,6 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `tech.buyTitle` | Buy | Beli |
 | `tech.buyLabel` | {fit} {name} at {store} | {fit} {name} di {store} |
 | `tech.sizeCta` | Find your {name} {fit} size | Cari ukuran {name} {fit} |
-| `tech.genderLabel` | For {genders} | Untuk {genders} |
-
-## probe
-
-| Kunci | Teks EN | Teks ID |
-|---|---|---|
-| `probe.label` | Illustration, not a test result | Ilustrasi, bukan hasil uji |
-| `probe.play` | Show how the fabric behaves | Peragakan sifat kain |
-| `probe.hot` | Airflow passing through the knit | Aliran udara melewati rajutan |
-| `probe.shape` | The grid holds its shape when pushed | Grid menahan bentuk saat digeser |
-| `probe.move` | The grid stretches in four directions | Grid melar ke empat arah |
-| `probe.soft` | Points swell, adding loft | Titik mengembang, memberi loft |
-| `probe.wind` | A layer covers the surface | Lapisan menutup permukaan |
-| `probe.layer` | A shell over the grid | Cangkang di atas grid |
 
 ## product
 
@@ -240,6 +224,11 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `product.noLink` | No buy link yet | Belum ada link beli |
 | `product.buyLabel` | {buy}, {item} | {buy}, {item} |
 | `product.comingSoon` | Coming soon | Coming soon |
+| `product.groups.men` | For men | Untuk pria |
+| `product.groups.women` | For women | Untuk wanita |
+| `product.jump` | Jump to a tech card | Lompat ke kartu tech |
+| `product.noLinkFor` | No buy link yet: {fits} | Belum ada link beli: {fits} |
+| `product.detail` | See {tech} details | Lihat detail {tech} |
 
 ## b2b
 

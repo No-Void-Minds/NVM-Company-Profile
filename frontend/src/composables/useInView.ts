@@ -5,7 +5,8 @@ export function useInView(target: Ref<Element | null>, options: { once?: boolean
   let observer: IntersectionObserver | null = null
 
   onMounted(() => {
-    if (!target.value) return
+    // Without an observer nothing is revealed, and what is on the page simply stays visible
+    if (!target.value || !('IntersectionObserver' in window)) return
     observer = new IntersectionObserver(([entry]) => {
       inView.value = entry.isIntersecting
       if (entry.isIntersecting && options.once) observer?.disconnect()

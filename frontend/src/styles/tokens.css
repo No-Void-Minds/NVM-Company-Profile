@@ -119,13 +119,11 @@
     color: var(--fg);
     font-family: var(--font-sans);
     font-size: 100%;
-    scroll-behavior: smooth;
     scroll-padding-top: 96px;
   }
 
   body {
     min-width: 320px;
-    overflow-x: clip;
     font-size: var(--text-body);
     line-height: 1.6;
   }
@@ -164,22 +162,9 @@
   :disabled {
     cursor: not-allowed;
   }
-
-  /* Set for 150 ms by useTheme only, so other transitions keep their own timing */
-  html.theme-switching,
-  html.theme-switching * {
-    transition:
-      background-color 150ms ease,
-      color 150ms ease,
-      border-color 150ms ease !important;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {

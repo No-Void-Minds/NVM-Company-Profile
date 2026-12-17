@@ -266,10 +266,11 @@ code $B/password                                            # 200
 code $B/en/password                                         # 200
 
 # Favicon, dengan cache 30 hari
-for f in favicon.ico favicon-32.png apple-touch-icon.png icon-192.png icon-512.png; do
+for f in favicon.ico favicon-96.png favicon.svg apple-touch-icon.png; do
   echo "$f $(code $B/$f)"                                   # 200
 done
-curl -sI $B/favicon-32.png | grep -i '^cache-control:'      # public, max-age=2592000
+curl -sI $B/favicon.svg | grep -i '^content-type:'          # image/svg+xml
+curl -sI $B/favicon-96.png | grep -i '^cache-control:'      # public, max-age=2592000
 
 # Robots dan sitemap
 curl -s $B/robots.txt                                       # User-agent: * / Disallow: /

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useSystemCount } from '@/composables/useSystemCount'
 import AppButton from '@/components/AppButton.vue'
-import KnitDivider from '@/components/KnitDivider.vue'
 import SectionHeading from '@/components/SectionHeading.vue'
 import { pad2 } from '@/composables/site'
 import { useI18n } from '@/i18n'
@@ -17,8 +16,6 @@ const systemCount = useSystemCount()
     <!-- The slogan is the Home title, so it is not repeated here as a heading (FR-161) -->
     <p class="mt-4 max-w-[56ch] text-muted">{{ t.brand.engineeredBody }}</p>
   </div>
-
-  <KnitDivider />
 
   <section class="wrap section">
     <SectionHeading :title="t.brand.stagesTitle" />

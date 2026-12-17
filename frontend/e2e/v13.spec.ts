@@ -88,12 +88,20 @@ test.describe('FR-142 Produk sebagai landing', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
   })
 
-  test('keyboard: dari nama tech, Tab menuju tombol beli potongan pertama', async ({ page }) => {
+  test('keyboard: dari indeks lompat ke kartu, lalu Tab menuju tombol beli pertama', async ({
+    page,
+  }) => {
     await page.goto('/produk')
     await settled(page)
-    const card = page.getByRole('article', { name: 'AEZY', exact: true })
-    await card.getByRole('link', { name: 'AEZY', exact: true }).focus()
+    await page
+      .getByRole('navigation', { name: 'Lompat ke kartu tech' })
+      .getByRole('link', { name: 'AEZY', exact: true })
+      .focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/#produk-aezy$/)
+    // The card has no control before its buy buttons, so the first Tab lands on Regular
     await page.keyboard.press('Tab')
+    const card = page.getByRole('article', { name: 'AEZY', exact: true })
     await expect(card.getByRole('link', { name: /^Beli di Shopee, Regular AEZY/ })).toBeFocused()
   })
 
@@ -120,12 +128,12 @@ test.describe('FR-165, FR-166 nama dan logo tech', () => {
     await page.goto('/produk')
     await settled(page)
     const aezy = page.getByRole('article', { name: 'AEZY', exact: true })
-    const logo = aezy.locator('h3 .tech-mark-logo')
+    const logo = aezy.locator('h4 .tech-mark-logo')
     await expect(logo).toHaveAttribute('aria-hidden', 'true')
-    await expect(aezy.getByRole('link', { name: 'AEZY', exact: true })).toBeVisible()
+    await expect(aezy.getByRole('heading', { name: 'AEZY', exact: true })).toBeVisible()
     const flexe = page.getByRole('article', { name: 'FLEXE', exact: true })
     await expect(flexe.locator('.tech-mark-logo')).toHaveCount(0)
-    await expect(flexe.locator('h3')).toHaveText('FLEXE')
+    await expect(flexe.locator('h4')).toHaveText('FLEXE')
     await expect(page.getByTestId('tech-list').locator('.tech-mark-logo')).toHaveCount(MARKS)
 
     // Every listed file exists, so no logo is a broken mask
@@ -350,9 +358,11 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
       const pub = await visitor.newPage()
       await pub.goto('/produk')
       await settled(pub)
-      await expect(
-        pub.getByRole('article', { name: 'FLEXE', exact: true }).locator('[data-gender]'),
-      ).toHaveText('Men, Women')
+      // Made for both genders, FLEXE now shows in both groups (FR-180a)
+      const cards = pub.getByRole('article', { name: 'FLEXE', exact: true })
+      await expect(cards).toHaveCount(2)
+      await expect(cards.first().locator('[data-gender]')).toHaveText('Men, Women')
+      await expect(pub.locator('#produk-flexe')).toHaveCount(1)
       await visitor.close()
 
       await page.goto('/admin/audit')

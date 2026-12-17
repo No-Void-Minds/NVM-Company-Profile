@@ -3,10 +3,8 @@ import { computed } from 'vue'
 import type { Tech } from '@/api/types'
 import AppButton from '@/components/AppButton.vue'
 import ExternalLink from '@/components/ExternalLink.vue'
-import FabricProbeView from '@/components/FabricProbeView.vue'
 import ScoreDots from '@/components/ScoreDots.vue'
 import SpecLabel from '@/components/SpecLabel.vue'
-import SwatchView from '@/components/SwatchView.vue'
 import TechFigures from '@/components/TechFigures.vue'
 import TechMark from '@/components/TechMark.vue'
 import { pad2 } from '@/composables/site'
@@ -57,14 +55,7 @@ const sizeLink = computed(() => ({
     <p v-if="proposal" class="mt-2 text-muted">{{ t.tech.proposal }}</p>
 
     <template v-else>
-      <!-- Remounted per tech, so weave plays the Re-weave whenever the tech changes -->
-      <figure class="mt-2" data-swatch-host>
-        <span class="block h-[96px] border border-line">
-          <SwatchView :tech="tech" weave />
-        </span>
-        <figcaption class="spec-label mt-1">{{ t.probe.label }}</figcaption>
-      </figure>
-      <p v-if="tech.tagline" class="mt-2 text-h3">{{ tech.tagline }}</p>
+      <p v-if="tech.tagline" class="mt-3 text-h3">{{ tech.tagline }}</p>
       <p v-if="tech.technology_label" class="mt-1">
         {{ t.tech.engineered(tech.technology_label) }}
         <template v-if="tech.partner"> <br />{{ t.tech.coEngineered(tech.partner) }} </template>
@@ -127,8 +118,6 @@ const sizeLink = computed(() => ({
           <dd>{{ row.value }}</dd>
         </div>
       </dl>
-
-      <FabricProbeView :needs="tech.needs" />
 
       <!-- One link per cut, or one for a tech without cuts, on the channel the API chose (FR-153) -->
       <div v-if="tech.links.length > 0" class="mt-4">

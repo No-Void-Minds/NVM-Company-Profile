@@ -286,13 +286,13 @@ test.describe('AC-10 state', () => {
     })
   }
 
-  test('skeleton garis rajut saat memuat', async ({ page }) => {
+  test('skeleton saat memuat', async ({ page }) => {
     await page.route(TECHS_API, async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 800))
       await route.continue()
     })
     await page.goto('/teknologi')
-    await expect(page.locator('[role="status"].knit-bg')).toBeVisible()
+    await expect(page.locator('[role="status"].skeleton')).toBeVisible()
     await settled(page)
   })
 })
@@ -311,73 +311,26 @@ test.describe('AC-11 reduced motion', () => {
       expect(running).toBe(0)
     })
   }
-
-  test('ticker diam tanpa tombol, kanvas tidak bereaksi', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/')
-    await settled(page)
-    await expect(page.locator('.ticker-track')).toHaveCSS('animation-name', 'none')
-    await expect(page.getByRole('button', { name: /teks berjalan/ })).toHaveCount(0)
-
-    const canvas = page.locator('section canvas').first()
-    const before = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())
-    expect(before.length).toBeGreaterThan(1000)
-    await page.mouse.move(600, 300)
-    await page.mouse.move(700, 350, { steps: 5 })
-    await page.waitForTimeout(200)
-    expect(await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())).toBe(before)
-  })
-
-  test('Fabric Probe jadi diagram diam berlabel', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/teknologi')
-    await settled(page)
-    // Both the swatch and the probe carry the label
-    await expect(page.getByText('Ilustrasi, bukan hasil uji')).toHaveCount(2)
-    await expect(page.getByText('Ilustrasi, bukan hasil uji').first()).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Peragakan sifat kain' })).toHaveCount(0)
-  })
 })
 
+// FR-184a: nothing moves on its own, only hover, focus, and the one heading reveal
 test.describe('NFR-04 tanpa reduced motion', () => {
-  test('Knit Field bereaksi lalu berhenti sendiri', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/')
-    await settled(page)
-    const canvas = page.locator('section canvas').first()
-    const before = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())
-    await page.mouse.move(500, 300)
-    await page.mouse.move(640, 360, { steps: 8 })
-    await page.waitForTimeout(120)
-    expect(await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())).not.toBe(before)
-
-    // Pointer leaves the hero: the spring settles and the frame loop must stop.
-    await page.mouse.move(640, 880)
-    await page.waitForTimeout(3000)
-    const settledFrame = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())
-    await page.waitForTimeout(300)
-    expect(await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())).toBe(settledFrame)
-  })
-
-  test('hanya ticker yang berjalan saat diam, dan bisa dijeda', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/')
-    await settled(page)
-    await page.mouse.move(0, 890)
-    await page.waitForTimeout(800)
-    const running = () =>
-      page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)
-    expect(await running()).toBe(1)
-    await page.getByRole('button', { name: 'Jeda teks berjalan' }).click()
-    await page.mouse.move(0, 890)
-    await expect(page.getByRole('button', { name: 'Jalankan teks berjalan' })).toBeVisible()
-    await page.locator('body').click({ position: { x: 1, y: 880 } })
-    await page.waitForTimeout(200)
-    expect(await running()).toBe(0)
-  })
+  for (const route of ['/', '/produk', '/teknologi', '/size']) {
+    test(`tidak ada animasi berjalan saat diam di ${route}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto(route)
+      await settled(page)
+      await page.mouse.move(0, 890)
+      await page.waitForTimeout(800)
+      const running = await page.evaluate(
+        () => document.getAnimations().filter((a) => a.playState === 'running').length,
+      )
+      expect(running).toBe(0)
+    })
+  }
 })
 
-// AC-13 and AC-18: every public page in both languages, both themes, 5 widths.
+// AC-13, AC-18, and AC-40: every public page in both languages, both themes, 6 widths.
 // Axe wcag2aa includes color-contrast, which is the contrast check of AC-18.
 test.describe('AC-13, AC-18 target sentuh, axe, kontras', () => {
   test.describe.configure({ timeout: 240_000 })

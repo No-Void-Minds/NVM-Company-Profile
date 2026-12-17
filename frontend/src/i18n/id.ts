@@ -73,8 +73,6 @@ export const id = {
     darkTheme: 'Tema gelap',
     // Written in the target language, the link carries lang="en"
     switchLang: 'Read this page in English',
-    pauseTicker: 'Jeda teks berjalan',
-    playTicker: 'Jalankan teks berjalan',
   },
 
   nav: {
@@ -225,18 +223,6 @@ export const id = {
     buyTitle: 'Beli',
     buyLabel: (name: string, fit: string, store: string) => `${fit} ${name} di ${store}`,
     sizeCta: (name: string, fit: string) => `Cari ukuran ${name} ${fit}`.trim(),
-    genderLabel: (genders: string) => `Untuk ${genders}`,
-  },
-
-  probe: {
-    label: 'Ilustrasi, bukan hasil uji',
-    play: 'Peragakan sifat kain',
-    hot: 'Aliran udara melewati rajutan',
-    shape: 'Grid menahan bentuk saat digeser',
-    move: 'Grid melar ke empat arah',
-    soft: 'Titik mengembang, memberi loft',
-    wind: 'Lapisan menutup permukaan',
-    layer: 'Cangkang di atas grid',
   },
 
   product: {
@@ -257,6 +243,11 @@ export const id = {
     noLink: 'Belum ada link beli',
     buyLabel: (buy: string, item: string) => `${buy}, ${item}`,
     comingSoon: 'Coming soon',
+    // Core grouped by the genders field (FR-180a)
+    groups: { men: 'Untuk pria', women: 'Untuk wanita' },
+    jump: 'Lompat ke kartu tech',
+    noLinkFor: (fits: string) => `Belum ada link beli: ${fits}`,
+    detail: (tech: string) => `Lihat detail ${tech}`,
   },
 
   b2b: {

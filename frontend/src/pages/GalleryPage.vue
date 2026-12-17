@@ -99,7 +99,7 @@ const { channel: storeChannel, url: storeUrl } = useStore()
       >
         <button
           type="button"
-          class="btn btn-secondary min-h-[44px]"
+          class="choice"
           :aria-pressed="category === null"
           @click="category = null"
         >
@@ -109,7 +109,7 @@ const { channel: storeChannel, url: storeUrl } = useStore()
           v-for="name in categories"
           :key="name"
           type="button"
-          class="btn btn-secondary min-h-[44px]"
+          class="choice"
           :aria-pressed="category === name"
           @click="category = name"
         >

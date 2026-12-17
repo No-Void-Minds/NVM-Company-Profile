@@ -40,8 +40,8 @@ nvm-company-profile/
     public/fonts/  public/brand/
     fonts-src/                      sumber OTF, tidak ikut dist
     e2e/                            Playwright
-    scripts/                        prerender, terjemahan, favicon, cek nginx
-    brand-src/                      sumber favicon, tidak ikut dist
+    scripts/                        prerender, terjemahan, logo tech, cek nginx
+    brand-src/                      sumber logo tech, tidak ikut dist
     nginx.conf  Dockerfile  package.json  vite.config.ts
   deploy/docker-compose.yml
   docs/sprint.md  docs/terjemahan.md  docs/SRS-NVM-CompanyProfile-v1.2.docx
@@ -65,7 +65,7 @@ Jangan pakai 8080, 8081, 8090, 5173, 5174 (dipakai NVM-Internal dan nvm-doomsday
 ## Konten
 
 - Fakta brand hanya dari SRS bagian 3 dan file `backend/internal/db/seed/*.json`. Jangan menambah statistik, testimoni, nama klien, logo mitra, harga, stok angka, atau klaim performa.
-- Program member (NVM ALPHA dan ANGELS) tidak dipakai. Jangan muncul di ticker atau di mana pun.
+- Program member (NVM ALPHA dan ANGELS) tidak dipakai. Jangan muncul di mana pun.
 - Tujuan beli memakai saklar `buy_channel` di admin (FR-150 sampai FR-157), default Shopee. Toko Shopee: `https://shopee.co.id/novoidminds`. Link per tech, cut, dan kanal di tabel `tech_links`, link koleksi collab di `collabs.url` (Shopee) dan `collabs.url_shopify`, diisi lewat admin. Link Shopee hanya `https://shopee.co.id`, link Shopify hanya ke `shopify_host` saat disimpan, keduanya disimpan apa adanya. Saklar shopify tanpa link Shopify jatuh ke Shopee. Label tombol mengikuti `channel` dari API.
 - Produk tersusun Gender (Men, Women), Lini (Core, Graphic), Tech atau Collab, lalu Cut (SRS 15.3). Gender di `techs.genders` dan `collabs.genders`, diubah lewat admin.
 - Istilah fit di UI publik ditulis Cut (EN) dan Potongan (ID). Nama data dan field API tetap `fits`.
@@ -80,8 +80,8 @@ Jangan pakai 8080, 8081, 8090, 5173, 5174 (dipakai NVM-Internal dan nvm-doomsday
 
 - Token warna semantik di `frontend/src/styles/tokens.css`: `--bg`, `--surface`, `--raised`, `--fg`, `--muted`, `--line-strong`, `--line`, `--signal`. Tema terang (default, SRS 14.2): `#F3F2EE`, `#FFFFFF`, `#E8E6E0`, `#111317`, `#4A505A`, `#5A606A`, `#D4D1CA`, `#B83218`. Tema gelap (`data-theme="dark"`, token v1.1): `#08090B`, `#0D0F12`, `#15181D`, `#E8EBEF`, `#9AA1AB`, `#6B7380`, `#2A2F36`, `#FF5A36`. `#FF5A36` dilarang di tema terang. Komponen memakai token, bukan hex. Jangan tambah warna lain.
 - Radius 2px untuk kontrol, 0 untuk panel. Jarak kelipatan 8px. Skala huruf pakai `clamp()`.
-- Motif: garis rajut (grid titik tersambung) di hero, pemisah section, panel tech, skeleton loading; ditambah swatch per tech dan garis ukur (SRS 14.1).
-- Animasi: hanya yang ada di SRS 6.4 dan 14.5. Semua punya versi `prefers-reduced-motion`. Canvas berhenti lewat IntersectionObserver dan `visibilitychange`. Tanpa glow, glassmorphism, gradien neon, emoji, ikon sparkle atau robot. Ikon pakai SVG inline.
+- Motif (SRS 15.12, FR-178): nomor indeks tech 01 sampai 11, label spec JetBrains Mono, logo dan garis warna tech di kartu. Tanpa ilustrasi buatan kode: tidak ada kanvas, pola latar, gradien, glow, atau gambar dekoratif (FR-176). Tanpa PWA (FR-177).
+- Animasi (FR-184a): hanya transisi hover dan fokus, dan reveal judul sekali per section. Semua mati di `prefers-reduced-motion`, tidak ada loop, dan konten tetap terlihat tanpa JavaScript atau IntersectionObserver. Tanpa glow, glassmorphism, gradien neon, emoji, ikon sparkle atau robot. Ikon pakai SVG inline.
 
 ## Gerbang kualitas (AntiSlop)
 

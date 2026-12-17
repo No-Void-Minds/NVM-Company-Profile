@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, ApiError } from '@/api/client'
 import type { Gender, Tech } from '@/api/types'
@@ -7,7 +7,6 @@ import AppButton from '@/components/AppButton.vue'
 import FormField from '@/components/FormField.vue'
 import IconSvg from '@/components/IconSvg.vue'
 import SectionHeading from '@/components/SectionHeading.vue'
-import SizeRuler from '@/components/SizeRuler.vue'
 import StateEmpty from '@/components/state/StateEmpty.vue'
 import StateError from '@/components/state/StateError.vue'
 import StateLoading from '@/components/state/StateLoading.vue'
@@ -124,37 +123,14 @@ function onTabKeydown(event: KeyboardEvent) {
   void nextTick(() => document.getElementById(`tab-${mode.value}`)?.focus())
 }
 
-// Size marker: one bar slides to the chosen rows instead of each row lighting up alone.
-const tableWrap = ref<HTMLElement | null>(null)
-const markerStyle = ref<Record<string, string> | null>(null)
 const resultLine = ref<HTMLElement | null>(null)
 
-// Runs on change (Enter or leaving the field), never while typing, and only scrolls, so focus
-// stays put. CSS scroll-behavior makes it instant under reduced motion.
+// Runs on Enter (the done key on a phone keyboard), not on blur: a jump while the pointer is
+// down on another control would make that click land elsewhere. Only scrolls, focus stays put.
 function showResult() {
   void nextTick(() => {
     if (result.value) resultLine.value?.scrollIntoView({ block: 'start' })
   })
-}
-
-function placeMarker() {
-  const wrap = tableWrap.value
-  const rows = wrap?.querySelectorAll<HTMLElement>('tr[data-selected="true"]')
-  if (!wrap || !rows || rows.length === 0) {
-    markerStyle.value = null
-    return
-  }
-  const origin = wrap.getBoundingClientRect()
-  const top = rows[0].getBoundingClientRect().top - origin.top
-  const bottom = rows[rows.length - 1].getBoundingClientRect().bottom - origin.top
-  markerStyle.value = { transform: `translateY(${top}px)`, height: `${bottom - top}px` }
-}
-
-watch([selected, parsed, mode], () => void nextTick(placeMarker))
-
-if (!import.meta.env.SSR) {
-  window.addEventListener('resize', placeMarker)
-  onBeforeUnmount(() => window.removeEventListener('resize', placeMarker))
 }
 </script>
 
@@ -257,7 +233,7 @@ if (!import.meta.env.SSR) {
                 max="260"
                 class="field-input"
                 :aria-describedby="f.describedby"
-                @change="showResult"
+                @keydown.enter="showResult"
               />
             </FormField>
           </div>
@@ -280,7 +256,7 @@ if (!import.meta.env.SSR) {
                 step="0.5"
                 class="field-input"
                 :aria-describedby="f.describedby"
-                @change="showResult"
+                @keydown.enter="showResult"
               />
             </FormField>
             <FormField id="size-length" v-slot="f" :label="t.size.length">
@@ -294,7 +270,7 @@ if (!import.meta.env.SSR) {
                 step="0.5"
                 class="field-input"
                 :aria-describedby="f.describedby"
-                @change="showResult"
+                @keydown.enter="showResult"
               />
             </FormField>
           </div>
@@ -341,28 +317,13 @@ if (!import.meta.env.SSR) {
             </template>
           </p>
 
-          <!-- Height in Mode A, tee width in Mode B: the number the table is matched on -->
-          <SizeRuler
-            :value="mode === 'height' ? height : garmentWidth"
-            :min="mode === 'height' ? 140 : 40"
-            :max="mode === 'height' ? 210 : 70"
-            class="mt-2"
-          />
-
           <div
-            ref="tableWrap"
             class="scroll-x relative mt-2 border border-line"
             tabindex="0"
             role="region"
             :aria-label="t.size.tableRegion"
           >
-            <div
-              v-if="markerStyle"
-              class="size-marker"
-              :style="markerStyle"
-              aria-hidden="true"
-            ></div>
-            <table class="spec-table size-table relative min-w-[560px]">
+            <table class="spec-table size-table min-w-[560px]">
               <caption class="sr-only">
                 {{
                   chart.data.value?.title
@@ -439,20 +400,6 @@ if (!import.meta.env.SSR) {
   border-bottom-color: var(--fg);
 }
 
-.size-marker {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  min-width: 560px;
-  background: var(--raised);
-  border-left: 2px solid var(--signal);
-  /* Waits for the ruler needle (400 ms), then points at the row */
-  transition:
-    transform 240ms ease 400ms,
-    height 240ms ease 400ms;
-}
-
 /* The size column stays in view while the other columns scroll under it */
 .size-table th:first-child,
 .size-table td:first-child {
@@ -462,14 +409,12 @@ if (!import.meta.env.SSR) {
   background: var(--bg);
 }
 
-.size-table tr[data-selected='true'] td:first-child {
+/* The visitor's place in the chart: the chosen rows, marked at once (FR-176, FR-184a) */
+.size-table tr[data-selected='true'] td {
   background: var(--raised);
-  box-shadow: inset 2px 0 var(--signal);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .size-marker {
-    transition-delay: 0s;
-  }
+.size-table tr[data-selected='true'] td:first-child {
+  box-shadow: inset 2px 0 var(--signal);
 }
 </style>

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test as base, type Browser, type Page } from '@playwright/test'
 
-export const WIDTHS = [320, 375, 768, 1024, 1440]
+export const WIDTHS = [320, 375, 414, 768, 1024, 1440]
 
 export const PUBLIC_ROUTES = [
   '/',
@@ -151,7 +151,7 @@ export async function adminPage(browser: Browser, width = 1440) {
 
 export async function settled(page: Page) {
   await page.waitForLoadState('networkidle')
-  await expect(page.locator('[role="status"].knit-bg')).toHaveCount(0)
+  await expect(page.locator('[role="status"].skeleton')).toHaveCount(0)
 }
 
 // One WCAG 2.2 AA tag set for every axe run, each violation as "id (count) first target"

@@ -18,13 +18,17 @@ const shown = computed(() =>
 
 <template>
   <div v-if="shown.length > 0" class="tech-figures">
-    <ul class="grid gap-2 sm:grid-cols-2" :aria-label="t.tech.metrics">
+    <ul
+      class="grid gap-2"
+      :class="{ 'sm:grid-cols-2': shown.length > 1 }"
+      :aria-label="t.tech.metrics"
+    >
       <li v-for="metric in shown" :key="metric.label" class="border-t border-line pt-1">
         <p class="text-h3 leading-tight">{{ t.tech.upTo(metric.value) }}</p>
         <p class="font-bold">{{ metric.label }}</p>
         <p class="text-muted">{{ metric.note }}</p>
       </li>
     </ul>
-    <p class="spec-label mt-1">{{ t.tech.compared(tech.metric_comparator) }}</p>
+    <p class="mt-1 text-muted">{{ t.tech.compared(tech.metric_comparator) }}</p>
   </div>
 </template>

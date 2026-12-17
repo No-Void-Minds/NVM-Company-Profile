@@ -26,6 +26,7 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
+  '.svg': 'image/svg+xml',
   '.ttf': 'font/ttf',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
@@ -49,7 +50,7 @@ function resolve(pathname) {
 }
 
 // Mirrors the auth_request locations in nginx.conf (FR-121)
-const FAVICON = /^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|icon-(192|512)\.png)$/
+const FAVICON = /^\/(favicon\.ico|favicon-96\.png|favicon\.svg|apple-touch-icon\.png)$/
 const OPEN =
   /^\/(assets|fonts)\/|^\/brand\/nvm-logo\.png$|^\/admin|^\/api\/(health|gate)$|^\/api\/admin\/|^\/(sitemap\.xml|robots\.txt)$|^\/(en\/)?password(\/|\/index\.html)?$/
 const GATED_API = /^\/(api|media)\//

@@ -47,7 +47,7 @@ async function submit() {
 </script>
 
 <template>
-  <div class="gate measure-grid">
+  <div class="gate">
     <header class="wrap flex h-8 items-center justify-between gap-2">
       <BrandLogo />
       <div class="flex items-center">
