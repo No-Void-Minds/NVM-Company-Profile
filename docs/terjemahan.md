@@ -220,7 +220,6 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `product.collabLoading` | Loading collabs | Memuat daftar collab |
 | `product.collabEmpty` | The collab list is not available yet | Daftar collab belum tersedia |
 | `product.cuts` | Available cuts | Potongan tersedia |
-| `product.noCut` | No cut options | Tanpa pilihan potongan |
 | `product.noLink` | No buy link yet | Belum ada link beli |
 | `product.buyLabel` | {buy}, {item} | {buy}, {item} |
 | `product.buyCut.shopee` | Buy {fit} on Shopee | Beli {fit} di Shopee |
@@ -228,8 +227,9 @@ Tolong cek bahwa terjemahan setia dan tidak menambah klaim (FR-114).
 | `product.comingSoon` | Coming soon | Coming soon |
 | `product.groups.men` | For men | Untuk pria |
 | `product.groups.women` | For women | Untuk wanita |
+| `product.genders.men` | Men | Pria |
+| `product.genders.women` | Women | Wanita |
 | `product.jump` | Jump to a tech card | Lompat ke kartu tech |
-| `product.noLinkFor` | No buy link yet: {fits} | Belum ada link beli: {fits} |
 | `product.detail` | See {tech} details | Lihat detail {tech} |
 
 ## b2b

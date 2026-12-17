@@ -232,7 +232,6 @@ export const en: Messages = {
     collabLoading: 'Loading collabs',
     collabEmpty: 'The collab list is not available yet',
     cuts: 'Available cuts',
-    noCut: 'No cut options',
     noLink: 'No buy link yet',
     buyLabel: (buy: string, item: string) => `${buy}, ${item}`,
     buyCut: {
@@ -241,8 +240,8 @@ export const en: Messages = {
     },
     comingSoon: 'Coming soon',
     groups: { men: 'For men', women: 'For women' },
+    genders: { men: 'Men', women: 'Women' },
     jump: 'Jump to a tech card',
-    noLinkFor: (fits: string) => `No buy link yet: ${fits}`,
     detail: (tech: string) => `See ${tech} details`,
   },
 

@@ -10,11 +10,12 @@ test.describe('Sprint 22 layout HP', () => {
     await expect(card.getByRole('radio', { name: 'Regular' })).toBeVisible()
     await expect(card.getByRole('radio', { name: 'Polo' })).toBeVisible()
     await expect(card.getByRole('link', { name: /^Beli Regular di Shopee/ })).toBeVisible()
-    // Fitted has no link yet, so it is no choice but still named in the no-link line
-    await expect(card.getByText('Belum ada link beli: Fitted')).toBeVisible()
-    await expect(page.getByRole('article', { name: 'THERCO', exact: true })).toContainText(
-      'Tanpa pilihan potongan',
-    )
+    // Fitted has no link yet, so it is no choice
+    await expect(card.getByRole('radio', { name: 'Fitted' })).toHaveCount(0)
+    // A tech without cuts shows its buy button straight away
+    await expect(
+      page.getByRole('article', { name: 'THERCO', exact: true }).locator('[data-buy]'),
+    ).toBeVisible()
   })
 
   test('Produk 320: kartu tech satu kolom, tombol beli muat tanpa scroll halaman', async ({

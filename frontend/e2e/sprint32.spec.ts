@@ -106,6 +106,40 @@ test.describe('cara beli satu tombol', () => {
     })
   }
 
+  test('1440: tombol beli sejajar untuk kartu dalam satu baris', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/produk')
+    await settled(page)
+    for (const list of await page.getByTestId('tech-list').all()) {
+      const rows = new Map<number, number[]>()
+      for (const item of await list.locator('> li').all()) {
+        const buy = item.locator('[data-buy]')
+        if ((await buy.count()) === 0) continue
+        const top = Math.round((await item.boundingBox())!.y)
+        rows.set(top, [...(rows.get(top) ?? []), (await buy.boundingBox())!.y])
+      }
+      for (const tops of rows.values()) {
+        expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1)
+      }
+    }
+  })
+
+  test('kartu: deskripsi dua baris, satu sorotan, tanpa teks potongan kosong', async ({ page }) => {
+    await page.goto('/produk')
+    await settled(page)
+    for (const card of await page.locator('article.tech-card').all()) {
+      const figures = await card.locator('.tech-figures').count()
+      const features = await card.getByRole('list', { name: 'Keunggulan' }).count()
+      expect(figures + features).toBeLessThanOrEqual(1)
+      if (features) {
+        expect(
+          await card.getByRole('list', { name: 'Keunggulan' }).locator('li').count(),
+        ).toBeLessThanOrEqual(3)
+      }
+    }
+    await expect(page.getByText(/Tanpa pilihan potongan|Belum ada link beli:/)).toHaveCount(0)
+  })
+
   test('di 768 ke atas tombol beli selebar isinya', async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 900 })
     await page.goto('/produk')

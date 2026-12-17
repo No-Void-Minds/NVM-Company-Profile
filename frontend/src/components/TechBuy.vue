@@ -11,7 +11,6 @@ const props = defineProps<{ tech: Tech; idPrefix: string }>()
 const { t } = useI18n()
 
 const linked = computed(() => props.tech.fits.filter((fit) => techLink(props.tech, fit)))
-const unlinked = computed(() => props.tech.fits.filter((fit) => !techLink(props.tech, fit)))
 const picked = ref<string | null>(null)
 // The first cut is picked until the visitor picks another, also after the data reloads
 const current = computed(() =>
@@ -65,7 +64,6 @@ function onKey(event: KeyboardEvent, index: number) {
         </button>
       </div>
     </template>
-    <p v-else-if="tech.fits.length === 0" class="mt-2 text-muted">{{ t.product.noCut }}</p>
 
     <ExternalLink
       v-if="link"
@@ -80,12 +78,7 @@ function onKey(event: KeyboardEvent, index: number) {
     >
       {{ current ? t.product.buyCut[link.channel](current) : t.buy[link.channel] }}
     </ExternalLink>
-
-    <!-- A cut without a link stays named, so no cut disappears from view -->
-    <p v-if="unlinked.length > 0" class="mt-1 text-muted">
-      {{ t.product.noLinkFor(unlinked.join(', ')) }}
-    </p>
-    <p v-else-if="!link" class="mt-1 text-muted">{{ t.product.noLink }}</p>
+    <p v-if="!link" class="mt-1 text-muted">{{ t.product.noLink }}</p>
   </div>
 </template>
 

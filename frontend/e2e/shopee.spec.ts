@@ -61,7 +61,7 @@ test.describe('FR-132 kartu Produk', () => {
     await expect(regular).toHaveAttribute('rel', 'noopener noreferrer')
     // AEZY Fitted exists as a cut but has no link yet
     await expect(card.getByRole('radio', { name: 'Fitted' })).toHaveCount(0)
-    await expect(card.getByText('Belum ada link beli')).toHaveCount(1)
+    await expect(card.getByText('Belum ada link beli')).toHaveCount(0)
     // One buy button per card, whatever the number of cuts (Sprint 32)
     await expect(card.getByRole('link', { name: /^Beli .*di Shopee/ })).toHaveCount(1)
 

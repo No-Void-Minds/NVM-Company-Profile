@@ -214,8 +214,8 @@ test.describe('Produk', () => {
       'href',
       'https://shopee.co.id/No-Void-Minds-AEZY-Regular-T-Shirt-Core-i.462123491.25438116155',
     )
-    await expect(card.locator('[data-gender]')).toHaveText('Men')
-    await expect(card.getByText('Belum ada link beli')).toHaveCount(1)
+    await expect(card.locator('[data-gender]')).toHaveText('Pria')
+    await expect(card.getByText('Belum ada link beli')).toHaveCount(0)
 
     const moana = page.getByRole('article', { name: 'Moana' })
     await expect(moana.getByText('Coming soon')).toBeVisible()

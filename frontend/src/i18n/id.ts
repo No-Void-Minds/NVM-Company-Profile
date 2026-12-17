@@ -239,7 +239,6 @@ export const id = {
     collabLoading: 'Memuat daftar collab',
     collabEmpty: 'Daftar collab belum tersedia',
     cuts: 'Potongan tersedia',
-    noCut: 'Tanpa pilihan potongan',
     noLink: 'Belum ada link beli',
     buyLabel: (buy: string, item: string) => `${buy}, ${item}`,
     // The one buy button of a card names the picked cut and follows the channel (FR-154)
@@ -250,8 +249,9 @@ export const id = {
     comingSoon: 'Coming soon',
     // Core grouped by the genders field (FR-180a)
     groups: { men: 'Untuk pria', women: 'Untuk wanita' },
+    // Gender label on Produk cards and Graphic rows, in the page language
+    genders: { men: 'Pria', women: 'Wanita' },
     jump: 'Lompat ke kartu tech',
-    noLinkFor: (fits: string) => `Belum ada link beli: ${fits}`,
     detail: (tech: string) => `Lihat detail ${tech}`,
   },
 

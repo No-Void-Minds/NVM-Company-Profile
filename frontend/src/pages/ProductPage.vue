@@ -30,7 +30,10 @@ watch(lang, () => {
 })
 
 const list = computed(() => techs.data.value ?? [])
-const genderLabels = (genders: Gender[]) => genders.map((g) => t.value.gender[g]).join(', ')
+const genderLabels = (genders: Gender[]) =>
+  genders.map((g) => t.value.product.genders[g]).join(', ')
+// One highlight per card: the top figure when there is one, else up to three feature names
+const hasFigure = (tech: Tech) => Boolean(tech.metric_comparator) && tech.metrics.length > 0
 // Same numbering as the Teknologi index, which lists the same API order
 const numberOf = computed(() => new Map(list.value.map((tech, index) => [tech.key, index + 1])))
 
@@ -155,7 +158,7 @@ const stop = watch(loaded, async (ready) => {
                     decoding="async"
                     class="tech-card-photo"
                   />
-                  <div class="p-2 md:p-3">
+                  <div class="flex flex-1 flex-col p-2 md:p-3">
                     <div class="flex flex-wrap items-baseline justify-between gap-x-2">
                       <p class="spec-label">
                         <span aria-hidden="true">{{ pad2(numberOf.get(tech.key) ?? 0) }}</span>
@@ -175,17 +178,32 @@ const stop = watch(loaded, async (ready) => {
                     </p>
                     <template v-else>
                       <p v-if="tech.tagline" class="mt-1">{{ tech.tagline }}</p>
+                      <!-- Two lines on screen, the whole text stays in the DOM for screen readers -->
+                      <p v-if="tech.description" class="mt-1 line-clamp-2 text-muted">
+                        {{ tech.description }}
+                      </p>
                       <!-- The card summary keeps the top figure only (FR-174) -->
-                      <TechFigures :tech="tech" :limit="1" class="mt-2" />
-
-                      <TechBuy :tech="tech" :id-prefix="`produk-${group.gender}-${tech.key}`" />
-
-                      <RouterLink
-                        :to="`${to('/teknologi')}#lab-${tech.key}`"
-                        class="text-link mt-1"
+                      <TechFigures v-if="hasFigure(tech)" :tech="tech" :limit="1" class="mt-2" />
+                      <ul
+                        v-else-if="tech.features.length > 0"
+                        class="mt-2 list-disc pl-3"
+                        :aria-label="t.tech.features"
                       >
-                        {{ t.product.detail(tech.name) }}
-                      </RouterLink>
+                        <li v-for="feature in tech.features.slice(0, 3)" :key="feature.name">
+                          {{ feature.name }}
+                        </li>
+                      </ul>
+
+                      <!-- Pushed to the card bottom, so buy buttons line up across a row -->
+                      <div class="mt-auto pt-1">
+                        <TechBuy :tech="tech" :id-prefix="`produk-${group.gender}-${tech.key}`" />
+                        <RouterLink
+                          :to="`${to('/teknologi')}#lab-${tech.key}`"
+                          class="text-link mt-1"
+                        >
+                          {{ t.product.detail(tech.name) }}
+                        </RouterLink>
+                      </div>
                     </template>
                   </div>
                 </article>
@@ -254,6 +272,8 @@ const stop = watch(loaded, async (ready) => {
 /* The thin tech-color line on top ties the card to its logo (FR-178, FR-181a) */
 .tech-card {
   --tech: var(--tech-light, var(--line-strong));
+  display: flex;
+  flex-direction: column;
   height: 100%;
   border: 1px solid var(--line);
   border-top: 4px solid var(--tech);

@@ -53,16 +53,16 @@ test.describe('FR-142 Produk sebagai landing', () => {
     await expect(core.getByRole('article')).toHaveCount(10)
     const label = (name: string) =>
       page.getByRole('article', { name, exact: true }).locator('[data-gender]')
-    await expect(label('AEZY')).toHaveText('Men')
-    await expect(label('CURFLEX')).toHaveText('Women')
-    await expect(label('THERCO')).toHaveText('Women')
-    await expect(label('FLEXE')).toHaveText('Women')
+    await expect(label('AEZY')).toHaveText('Pria')
+    await expect(label('CURFLEX')).toHaveText('Wanita')
+    await expect(label('THERCO')).toHaveText('Wanita')
+    await expect(label('FLEXE')).toHaveText('Wanita')
     await expect(page.getByText('MELTWRAP')).toHaveCount(0)
     const graphic = page.getByRole('region', { name: 'Graphic' })
     await expect(graphic.getByRole('article')).toHaveCount(10)
-    await expect(label('Marvel')).toHaveText('Men')
+    await expect(label('Marvel')).toHaveText('Pria')
     for (const item of await page.getByRole('article').all()) {
-      await expect(item.locator('[data-gender]')).toHaveText(/^(Men|Women)(, (Men|Women))?$/)
+      await expect(item.locator('[data-gender]')).toHaveText(/^(Pria|Wanita)(, (Pria|Wanita))?$/)
     }
   })
 
@@ -130,9 +130,10 @@ test.describe('FR-142 Produk sebagai landing', () => {
     await expect(card.getByRole('radio')).toHaveText(['Regular', 'Polo'])
     await expect(card.getByRole('link', { name: /^Buy .*on Shopee/ })).toHaveCount(1)
     await expect(card.getByRole('link', { name: /^Buy Regular on Shopee, AEZY/ })).toBeVisible()
-    await expect(page.getByRole('article', { name: 'THERCO', exact: true })).toContainText(
+    await expect(page.getByRole('article', { name: 'THERCO', exact: true })).not.toContainText(
       'No cut options',
     )
+    await expect(card.locator('[data-gender]')).toHaveText('Men')
   })
 })
 
@@ -380,7 +381,7 @@ test.describe('FR-150 sampai FR-157 saklar tujuan beli (admin)', () => {
       // Made for both genders, FLEXE now shows in both groups (FR-180a)
       const cards = pub.getByRole('article', { name: 'FLEXE', exact: true })
       await expect(cards).toHaveCount(2)
-      await expect(cards.first().locator('[data-gender]')).toHaveText('Men, Women')
+      await expect(cards.first().locator('[data-gender]')).toHaveText('Pria, Wanita')
       await expect(pub.locator('#produk-flexe')).toHaveCount(1)
       await visitor.close()
 
